@@ -1,0 +1,10 @@
+# WebToAPK backend — faixas flexíveis (compatível com Python 3.10 até 3.14).
+# Os pins exatos antigos (fastapi==0.111.0 / pydantic==2.7.0) não possuem
+# wheels para Python 3.14 e quebram o build (pydantic-core 2.18.1).
+fastapi>=0.115,<1.0
+uvicorn[standard]>=0.30
+pydantic>=2.9
+aiofiles>=23.2.1
+python-multipart>=0.0.9
+beautifulsoup4>=4.12.3
+cssutils>=2.11.1

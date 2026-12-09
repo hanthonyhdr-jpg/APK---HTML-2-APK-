@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Instalador Interativo — Conversor de HTML para APK Android</title>
+<style>
+  :root {
+    --bg: #070b12;
+    --panel: #101724;
+    --panel2: #162033;
+    --line: #23314c;
+    --txt: #e6edf7;
+    --mut: #94a3b8;
+    --acc: #38bdf8;
+    --ok: #4ade80;
+    --warn: #fbbf24;
+    --err: #fb7185;
+    --grad: linear-gradient(135deg, #38bdf8, #22c55e);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: radial-gradient(900px 500px at 50% -10%, rgba(56,189,248,.13), transparent 70%), var(--bg);
+    color: var(--txt);
+    line-height: 1.55;
+    padding: 22px 16px 64px;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+  header {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 22px 24px;
+  }
+  header h1 { font-size: clamp(20px, 3vw, 25px); color: #fff; margin-bottom: 6px; }
+  header p { color: var(--mut); font-size: 14px; }
+
+  .conn-bar {
+    margin-top: 14px; padding: 12px 14px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    border: 1px solid var(--line); background: rgba(15,23,42,.7); font-size: 13px;
+  }
+  .conn-bar.online { border-color: rgba(74,222,128,.45); background: rgba(34,197,94,.09); }
+  .conn-bar.offline { border-color: rgba(251,191,36,.42); background: rgba(245,158,11,.08); }
+  .conn-acts { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 20px;
+  }
+  .card h2 { font-size: 17px; margin-bottom: 12px; color: #fff; display: flex; align-items: center; gap: 8px; }
+  .profiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+  .prof {
+    text-align: left; cursor: pointer; background: var(--panel2); border: 1px solid var(--line);
+    border-radius: 14px; padding: 14px; color: var(--txt); transition: .15s;
+  }
+  .prof:hover { border-color: var(--acc); transform: translateY(-1px); }
+  .prof.active { border-color: var(--ok); box-shadow: 0 0 0 1px var(--ok) inset; background: rgba(34,197,94,.08); }
+  .prof b { display: block; font-size: 15px; margin-bottom: 4px; }
+  .prof small { display: block; color: var(--mut); font-size: 12px; }
+  .prof .sz { margin-top: 8px; font-size: 12px; font-weight: 700; color: var(--acc); }
+
+  .checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 10px; margin-top: 12px; }
+  .chk {
+    display: flex; align-items: flex-start; gap: 10px; padding: 12px;
+    border-radius: 12px; background: var(--panel2); border: 1px solid var(--line); cursor: pointer;
+  }
+  .chk:hover { border-color: var(--acc); }
+  .chk input { width: 18px; height: 18px; margin-top: 2px; accent-color: #22c55e; flex: none; }
+  .chk-body { flex: 1; min-width: 0; }
+  .chk-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .chk b { font-size: 13.5px; color: #fff; }
+  .chk span { display: block; font-size: 12px; color: var(--mut); margin-top: 2px; }
+
+  .st-pill {
+    font: 700 10.5px Consolas, monospace; padding: 2px 8px; border-radius: 999px; white-space: nowrap; flex: none;
+  }
+  .st-pill.ok { color: var(--ok); background: rgba(74,222,128,.14); border: 1px solid rgba(74,222,128,.35); }
+  .st-pill.pend { color: var(--warn); background: rgba(251,191,36,.12); border: 1px solid rgba(251,191,36,.35); }
+
+  .summary {
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+    margin-top: 16px; padding: 14px 16px; border-radius: 12px;
+    background: rgba(56,189,248,.07); border: 1px solid rgba(56,189,248,.25);
+  }
+  .metrics { display: flex; flex-wrap: wrap; gap: 18px; font-size: 13px; }
+  .metrics strong { color: var(--ok); font-size: 15px; }
+
+  .cmdbox {
+    margin-top: 14px; background: #05080f; border: 1px solid var(--line); border-radius: 12px;
+    padding: 14px; display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  }
+  .cmdbox code {
+    font-family: Consolas, "Cascadia Code", monospace; font-size: 13px; color: #7dd3fc;
+    word-break: break-all; flex: 1;
+  }
+  .btn {
+    border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 700; cursor: pointer;
+    background: var(--grad); color: #05110a; font-size: 13px; transition: .15s;
+  }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn.sec { background: #1e293b; color: #e6edf7; border: 1px solid var(--line); }
+  .btn.danger { background: #3b1720; color: #fda4af; border: 1px solid rgba(251,113,133,.35); }
+  .btn:active:not(:disabled) { transform: scale(.97); }
+
+  .live-wrap {
+    margin-top: 14px; border: 1px solid var(--acc); border-radius: 12px; overflow: hidden; background: #05080f;
+  }
+  .live-head {
+    padding: 9px 14px; background: rgba(56,189,248,.12); font-size: 12.5px; font-weight: 700;
+    color: var(--acc); display: flex; align-items: center; justify-content: space-between;
+  }
+  .live-log {
+    padding: 12px 14px; max-height: 260px; overflow: auto; font: 11.5px/1.5 Consolas, monospace;
+    color: #bae6fd; white-space: pre-wrap; word-break: break-word; margin: 0;
+  }
+
+  .steps { display: flex; flex-direction: column; gap: 12px; margin-top: 10px; }
+  .step {
+    background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px;
+  }
+  .step-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+  .step h3 { font-size: 14px; color: var(--acc); margin: 0; display: flex; align-items: center; gap: 8px; }
+  .step-acts { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn-sm {
+    border: 1px solid var(--line); border-radius: 8px; padding: 6px 11px; font-size: 12px; font-weight: 700;
+    cursor: pointer; background: rgba(16, 23, 36, .95); color: var(--txt);
+  }
+  .btn-sm:hover:not(:disabled) { border-color: var(--acc); }
+  .btn-sm:disabled { opacity: .45; cursor: not-allowed; }
+  .btn-sm.run { background: var(--grad); color: #05110a; border: 0; }
+  .step pre {
+    margin-top: 8px; background: #05080f; border: 1px solid var(--line); border-radius: 8px;
+    padding: 10px; overflow-x: auto; font: 12px/1.5 Consolas, monospace; color: #cbd5e1;
+  }
+
+  .faq details {
+    background: var(--panel2); border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 14px; margin-bottom: 8px;
+  }
+  .faq summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+  .faq p { margin-top: 8px; font-size: 13px; color: var(--mut); }
+  footer { text-align: center; color: var(--mut); font-size: 12px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>HeroJuvicks WebToAPK Studio — Instalador Interativo</h1>
+    <p>Instalação completa do <b>Conversor de HTML para APK Android</b>. Escolha um perfil ou marque os módulos desejados e clique em <b>Instalar</b> direto nesta tela.</p>
+
+    <div class="conn-bar offline" id="connBar">
+      <span id="connTxt">Verificando conexão com o instalador local…</span>
+      <div class="conn-acts">
+        <button type="button" class="btn-sm" id="btnRefresh">🔄 Atualizar Status</button>
+        <button type="button" class="btn-sm" id="btnOpenPanel" hidden>🚀 Abrir Painel</button>
+        <button type="button" class="btn-sm" id="btnShutdown" hidden style="color:#fda4af">✕ Encerrar Instalador</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="card">
+    <h2>1. Escolha um Perfil Pronto</h2>
+    <div class="profiles" id="profiles">
+      <button type="button" class="prof active" data-prof="minimo">
+        <b>⚡ Mínimo (Recomendado)</b>
+        <small>Compila APKs + Interface Web em localhost:7777</small>
+        <div class="sz">~2,5 GB · ~5–8 min</div>
+      </button>
+      <button type="button" class="prof" data-prof="desktop">
+        <b>🖥️ Completo Desktop</b>
+        <small>Tudo do Mínimo + Janela nativa PyQt6</small>
+        <div class="sz">~3,0 GB · ~7–10 min</div>
+      </button>
+      <button type="button" class="prof" data-prof="completo">
+        <b>📱 Completo + Emulador</b>
+        <small>Tudo + Emulador Android API 34 + Teste HelloAPK</small>
+        <div class="sz">~12 GB · ~15–25 min</div>
+      </button>
+      <button type="button" class="prof" data-prof="reparar">
+        <b>🩺 Apenas Reparar</b>
+        <small>Corrige JAVA_HOME, ANDROID_HOME e PATH</small>
+        <div class="sz">0 GB · ~1 min</div>
+      </button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>2. Selecione os Módulos e Inicie a Instalação</h2>
+    <div class="checks" id="checks"></div>
+
+    <div class="summary">
+      <div class="metrics">
+        <div>Módulos selecionados: <strong id="mCount">0</strong></div>
+        <div>Espaço estimado: <strong id="mSize">0 GB</strong></div>
+        <div>Tempo estimado: <strong id="mTime">~1 min</strong></div>
+      </div>
+      <button type="button" class="btn" id="btnRunAll">▶ Instalar Selecionados Agora</button>
+    </div>
+
+    <div class="cmdbox">
+      <code id="cmdOut">.\INSTALAR.bat -Perfil minimo -AutoYes</code>
+      <button type="button" class="btn sec" id="btnCopy">📋 Copiar Comando</button>
+    </div>
+
+    <div class="live-wrap" id="liveWrap" hidden>
+      <div class="live-head">
+        <span id="liveTitle">Progresso da Instalação</span>
+        <span id="liveState">Aguardando…</span>
+      </div>
+      <pre class="live-log" id="liveLog"></pre>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>3. Instalar Etapa por Etapa (Individualmente)</h2>
+    <div class="steps" id="stepsList"></div>
+  </section>
+
+  <section class="card faq">
+    <h2>4. Solução Rápida de Problemas</h2>
+    <details>
+      <summary>Abri o arquivo HTML direto da pasta e o navegador baixou um arquivo .bat</summary>
+      <p>Por segurança, navegadores bloqueiam arquivos <code>file://</code> de rodar instaladores sozinhos. Por isso, no modo offline geramos o <code>executar_selecao_herojuvicks.bat</code> já configurado com a sua seleção — basta clicar nele nos downloads. Ou abra <code>INSTALAR.bat</code> na pasta do projeto para instalar 100% direto dentro desta página com log ao vivo!</p>
+    </details>
+    <details>
+      <summary>Erro "JAVA_HOME is set to an invalid directory"</summary>
+      <p>Selecione o perfil <b>🩺 Apenas Reparar</b> acima e clique em <b>Instalar Selecionados Agora</b>. O instalador localiza e corrige automaticamente o JDK 17.</p>
+    </details>
+    <details>
+      <summary>O Emulador Android não abre (erro de virtualização)</summary>
+      <p>Ative <b>Intel VT-x</b> ou <b>AMD-V (SVM Mode)</b> na BIOS/UEFI do computador. O emulador é opcional: você pode instalar o APK direto no seu celular pela pasta <code>APKpronto\</code>.</p>
+    </details>
+  </section>
+
+  <footer>HeroJuvicks WebToAPK Studio · Conversor de HTML para APK Android</footer>
+</div>
+
+<script>
+(() => {
+  const MODULES = [
+    { id: 'win',       name: 'Etapa 1 · Otimizações Windows',  desc: 'Habilita LongPaths e valida WinGet',                  gb: 0.0, min: 1,
+      step: 'Prepara caminhos longos no Windows e verifica o gerenciador de pacotes WinGet.',
+      cmd:  'Set-ItemProperty -Path "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\FileSystem" -Name LongPathsEnabled -Value 1' },
+    { id: 'node',      name: 'Etapa 2 · Node.js LTS + Motor',  desc: 'Node 18+ e npm install em bundler/',                  gb: 0.2, min: 2,
+      step: 'Instala Node.js LTS e as dependências do motor Capacitor 6 em bundler/.',
+      cmd:  'winget install --id OpenJS.NodeJS.LTS -e\ncd bundler && npm install' },
+    { id: 'python',    name: 'Etapa 3 · Python 3.12 + Backend',desc: 'Servidor Web FastAPI (http://localhost:7777)',        gb: 0.3, min: 2,
+      step: 'Instala Python 3.12 e cria o ambiente virtual do servidor FastAPI.',
+      cmd:  'winget install --id Python.Python.3.12 -e\npy -3.12 -m venv backend\\.venv\nbackend\\.venv\\Scripts\\python.exe -m pip install -r backend\\requirements.txt' },
+    { id: 'jdk',       name: 'Etapa 4 · JDK 17 (Temurin)',     desc: 'Obrigatório para Gradle / Android Gradle Plugin 8',   gb: 0.4, min: 2,
+      step: 'Instala o Eclipse Temurin JDK 17 e configura JAVA_HOME + PATH.',
+      cmd:  'winget install --id EclipseAdoptium.Temurin.17.JDK -e' },
+    { id: 'sdk',       name: 'Etapa 5 · Android SDK (API 34)', desc: 'cmdline-tools, platform-tools, build-tools 34',       gb: 1.6, min: 4,
+      step: 'Baixa o Android Command-line Tools, aceita licenças e instala build-tools 34 + android-34.',
+      cmd:  'sdkmanager --sdk_root="%ANDROID_HOME%" --licenses\nsdkmanager --sdk_root="%ANDROID_HOME%" "platform-tools" "build-tools;34.0.0" "platforms;android-34"' },
+    { id: 'desktop',   name: 'Etapa 6 · App Desktop (PyQt6)',  desc: 'Janela nativa no Windows (ABRIR_JANELA.bat)',         gb: 0.5, min: 2,
+      step: 'Cria o .venv raiz e instala PyQt6 + QtWebEngine para a janela nativa.',
+      cmd:  'py -3.12 -m venv .venv\n.venv\\Scripts\\python.exe -m pip install -r desktop\\requirements.txt' },
+    { id: 'emulator',  name: 'Etapa 7 · Emulador Android 34',  desc: 'Imagem Google APIs x86_64 + AVD HeroJuvicks_API34',   gb: 9.0, min: 12,
+      step: 'Instala o emulador Android, a imagem API 34 e cria o dispositivo virtual.',
+      cmd:  'sdkmanager --sdk_root="%ANDROID_HOME%" "emulator" "system-images;android-34;google_apis;x86_64"\navdmanager create avd -n HeroJuvicks_API34 -k "system-images;android-34;google_apis;x86_64" -d "pixel_6"' },
+    { id: 'shortcuts', name: 'Etapa 8 · Atalhos Desktop',      desc: 'Cria atalhos diretos na Área de Trabalho',            gb: 0.0, min: 0.5,
+      step: 'Cria atalhos prontos para o Painel de Controle e para o App Desktop.',
+      cmd:  '# Criado automaticamente por INSTALAR.bat' },
+    { id: 'smoketest', name: 'Etapa 9 · Teste Rápido (APK)',   desc: 'Compila HelloAPK para validar tudo de ponta a ponta', gb: 0.2, min: 3,
+      step: 'Compila o app mínimo setup/templates/hello-apk para confirmar que o build está OK.',
+      cmd:  'node bundler\\bkp\\index.js --input setup\\templates\\hello-apk --output workspace\\jobs\\smoke-test\\output' }
+  ];
+
+  const PROFILES = {
+    minimo:   ['win','node','python','jdk','sdk','shortcuts'],
+    desktop:  ['win','node','python','jdk','sdk','desktop','shortcuts'],
+    completo: ['win','node','python','jdk','sdk','desktop','emulator','shortcuts','smoketest'],
+    reparar:  ['jdk','sdk']
+  };
+
+  let activeProfile = 'minimo';
+  const selected = new Set(PROFILES.minimo);
+  let apiBase = '';
+  let apiMode = '';
+  let statusMap = {};
+  let isBusy = false;
+  let pollId = 0;
+
+  const checksEl  = document.getElementById('checks');
+  const stepsEl   = document.getElementById('stepsList');
+  const cmdOut    = document.getElementById('cmdOut');
+  const mCount    = document.getElementById('mCount');
+  const mSize     = document.getElementById('mSize');
+  const mTime     = document.getElementById('mTime');
+  const connBar   = document.getElementById('connBar');
+  const connTxt   = document.getElementById('connTxt');
+  const btnRunAll = document.getElementById('btnRunAll');
+  const btnPanel  = document.getElementById('btnOpenPanel');
+  const btnShut   = document.getElementById('btnShutdown');
+  const liveWrap  = document.getElementById('liveWrap');
+  const liveTitle = document.getElementById('liveTitle');
+  const liveState = document.getElementById('liveState');
+  const liveLog   = document.getElementById('liveLog');
+
+  function detectProjectDirFromFileUrl() {
+    if (window.location.protocol !== 'file:') return '';
+    try {
+      let p = decodeURIComponent(window.location.pathname || '');
+      if (/^\/[A-Za-z]:/.test(p)) p = p.slice(1);
+      p = p.replace(/\//g, '\\');
+      // Remove \docs\GUIA_INSTALACAO.html
+      const idx = p.toLowerCase().lastIndexOf('\\docs\\');
+      return idx > 0 ? p.slice(0, idx) : '';
+    } catch { return ''; }
+  }
+
+  function downloadRunnerBat(ids, label) {
+    const dir = detectProjectDirFromFileUrl();
+    const csv = ids.join(',');
+    const lines = [
+      '@echo off',
+      'setlocal',
+      'title HeroJuvicks - Instalando: ' + label,
+      dir ? ('cd /d "' + dir + '"') : 'rem Coloque este .bat na pasta raiz do projeto se mover o arquivo',
+      'if not exist "setup\\INSTALADOR_INTERATIVO.ps1" (',
+      '    echo [ERRO] Nao foi possivel localizar setup\\INSTALADOR_INTERATIVO.ps1.',
+      '    echo Execute INSTALAR.bat diretamente na pasta do projeto.',
+      '    pause',
+      '    exit /b 1',
+      ')',
+      'call INSTALAR.bat -Modulos "' + csv + '" -AutoYes',
+      'pause'
+    ];
+    const blob = new Blob([lines.join('\r\n') + '\r\n'], { type: 'application/octet-stream' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'executar_selecao_herojuvicks.bat';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+
+  async function probeServer() {
+    const candidates = [];
+    if (window.location.protocol.startsWith('http')) candidates.push(window.location.origin);
+    ['http://127.0.0.1:7788', 'http://127.0.0.1:7777'].forEach(u => {
+      if (!candidates.includes(u)) candidates.push(u);
+    });
+    apiBase = '';
+    apiMode = '';
+    for (const base of candidates) {
+      try {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 1400);
+        const r = await fetch(base + '/api/setup/status', { signal: ctrl.signal });
+        clearTimeout(t);
+        if (r.ok) {
+          const d = await r.json();
+          apiBase = base;
+          apiMode = base.includes(':7788') ? 'installer-server' : 'studio-backend';
+          statusMap = {};
+          (d.steps || []).forEach(s => { statusMap[s.id] = s; });
+          break;
+        }
+      } catch {}
+    }
+
+    if (apiBase) {
+      connBar.className = 'conn-bar online';
+      connTxt.textContent = '🟢 Instalador Direto Ativo — clique em qualquer botão para instalar direto no seu computador!';
+      btnPanel.hidden = (apiMode !== 'installer-server');
+      btnShut.hidden = (apiMode !== 'installer-server');
+    } else {
+      connBar.className = 'conn-bar offline';
+      connTxt.textContent = '🟡 Modo Offline (file://) — ao clicar em Instalar será baixado um .bat pronto com sua seleção. Para instalar direto aqui com log ao vivo, abra INSTALAR.bat.';
+      btnPanel.hidden = true;
+      btnShut.hidden = true;
+    }
+    render();
+  }
+
+  function matchProfile() {
+    for (const [k, arr] of Object.entries(PROFILES)) {
+      if (arr.length === selected.size && arr.every(id => selected.has(id))) return k;
+    }
+    return '';
+  }
+
+  function render() {
+    activeProfile = matchProfile();
+    document.querySelectorAll('.prof').forEach(b => {
+      b.classList.toggle('active', b.dataset.prof === activeProfile);
+      b.disabled = isBusy;
+    });
+
+    checksEl.textContent = '';
+    let gb = 0, mins = 0;
+    const picked = [];
+    MODULES.forEach(m => {
+      const on = selected.has(m.id);
+      if (on) { gb += m.gb; mins += m.min; picked.push(m); }
+      const st = statusMap[m.id];
+
+      const lbl = document.createElement('label');
+      lbl.className = 'chk';
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = on;
+      cb.disabled = isBusy;
+      cb.onchange = () => {
+        if (cb.checked) selected.add(m.id); else selected.delete(m.id);
+        render();
+      };
+      const body = document.createElement('div');
+      body.className = 'chk-body';
+      const top = document.createElement('div');
+      top.className = 'chk-top';
+      const b = document.createElement('b');
+      b.textContent = m.name + (m.gb > 0 ? ` (~${m.gb} GB)` : '');
+      top.append(b);
+      if (st) {
+        const pill = document.createElement('span');
+        pill.className = 'st-pill ' + (st.ok ? 'ok' : 'pend');
+        pill.textContent = st.ok ? '✓ OK' : 'PENDENTE';
+        top.append(pill);
+      }
+      const s = document.createElement('span');
+      s.textContent = (st && st.detail) ? `${m.desc} · ${st.detail}` : m.desc;
+      body.append(top, s);
+      lbl.append(cb, body);
+      checksEl.append(lbl);
+    });
+
+    mCount.textContent = picked.length;
+    mSize.textContent = gb > 0 ? `~${gb.toFixed(1)} GB` : '0 GB';
+    mTime.textContent = mins > 0 ? `~${Math.max(1, Math.round(mins))} min` : '~1 min';
+    btnRunAll.disabled = isBusy || !picked.length;
+    btnRunAll.textContent = apiBase
+      ? `▶ Instalar Selecionados Agora (${picked.length})`
+      : `⬇ Baixar Instalador da Seleção (${picked.length})`;
+
+    if (!picked.length) {
+      cmdOut.textContent = '# Selecione pelo menos 1 módulo acima';
+    } else if (activeProfile) {
+      cmdOut.textContent = `.\\INSTALAR.bat -Perfil ${activeProfile} -AutoYes`;
+    } else {
+      cmdOut.textContent = `.\\INSTALAR.bat -Modulos "${picked.map(x => x.id).join(',')}" -AutoYes`;
+    }
+
+    stepsEl.textContent = '';
+    if (!picked.length) {
+      const p = document.createElement('p');
+      p.style.color = 'var(--mut)';
+      p.textContent = 'Nenhum módulo selecionado.';
+      stepsEl.append(p);
+      return;
+    }
+    picked.forEach((m, idx) => {
+      const st = statusMap[m.id];
+      const div = document.createElement('div');
+      div.className = 'step';
+      const head = document.createElement('div');
+      head.className = 'step-head';
+      const h = document.createElement('h3');
+      h.textContent = m.name;
+      if (st) {
+        const pill = document.createElement('span');
+        pill.className = 'st-pill ' + (st.ok ? 'ok' : 'pend');
+        pill.textContent = st.ok ? '✓ INSTALADO' : 'PENDENTE';
+        h.append(pill);
+      }
+      const acts = document.createElement('div');
+      acts.className = 'step-acts';
+      const btnRun = document.createElement('button');
+      btnRun.type = 'button';
+      btnRun.className = 'btn-sm run';
+      btnRun.disabled = isBusy;
+      btnRun.textContent = apiBase ? '▶ Instalar Agora' : '⬇ Baixar .bat desta Etapa';
+      btnRun.onclick = () => triggerStep([m.id], m.name);
+
+      const btnCp = document.createElement('button');
+      btnCp.type = 'button';
+      btnCp.className = 'btn-sm';
+      btnCp.textContent = '📋 Copiar';
+      const singleCmd = `.\\INSTALAR.bat -Modulos "${m.id}" -AutoYes`;
+      btnCp.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(singleCmd);
+          btnCp.textContent = '✓ Copiado';
+          setTimeout(() => { btnCp.textContent = '📋 Copiar'; }, 1500);
+        } catch { window.prompt('Comando da etapa:', singleCmd); }
+      };
+      acts.append(btnRun, btnCp);
+      head.append(h, acts);
+
+      const p = document.createElement('p');
+      p.style.fontSize = '13px';
+      p.style.color = 'var(--mut)';
+      p.textContent = m.step;
+      const pre = document.createElement('pre');
+      pre.textContent = m.cmd;
+      div.append(head, p, pre);
+      stepsEl.append(div);
+    });
+  }
+
+  async function triggerStep(ids, label) {
+    if (isBusy || !ids.length) return;
+    liveWrap.hidden = false;
+    liveTitle.textContent = 'Instalando: ' + label;
+
+    if (!apiBase) {
+      downloadRunnerBat(ids, label);
+      liveState.textContent = 'Arquivo .bat baixado!';
+      liveLog.textContent =
+        `Arquivo "executar_selecao_herojuvicks.bat" gerado com sua selecao (${ids.join(', ')}).\n\n` +
+        `• Clique no arquivo baixado na barra de downloads do navegador para iniciar agora.\n` +
+        `• Dica: da proxima vez, abra INSTALAR.bat na pasta do projeto para rodar tudo direto aqui na tela com log em tempo real!`;
+      return;
+    }
+
+    isBusy = true;
+    liveState.textContent = '⏳ Em andamento…';
+    liveLog.textContent = `Iniciando ${label} (${ids.join(', ')})...\n`;
+    render();
+
+    try {
+      const r = await fetch(apiBase + '/api/setup/run', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ modulos: ids })
+      });
+      const d = await r.json();
+      if (!r.ok) {
+        isBusy = false;
+        liveState.textContent = '⚠ Aviso';
+        liveLog.textContent += '[AVISO] ' + (d.message || 'Falha ao iniciar.');
+        render();
+        return;
+      }
+      clearInterval(pollId);
+      pollId = setInterval(async () => {
+        try {
+          const sr = await fetch(apiBase + '/api/setup/task/' + d.task_id);
+          const sd = await sr.json();
+          liveLog.textContent = sd.log || 'Executando…';
+          liveLog.scrollTop = liveLog.scrollHeight;
+          if (sd.status !== 'running') {
+            clearInterval(pollId);
+            isBusy = false;
+            liveState.textContent = sd.status === 'success' ? '✓ Concluído!' : '⚠ Encerrado com avisos';
+            await probeServer();
+          }
+        } catch {
+          clearInterval(pollId);
+          isBusy = false;
+          liveState.textContent = 'Conexão perdida';
+          render();
+        }
+      }, 750);
+    } catch (err) {
+      isBusy = false;
+      liveState.textContent = 'Erro';
+      liveLog.textContent += '[ERRO] ' + err.message;
+      render();
+    }
+  }
+
+  document.querySelectorAll('.prof').forEach(b => {
+    b.onclick = () => {
+      selected.clear();
+      (PROFILES[b.dataset.prof] || []).forEach(id => selected.add(id));
+      render();
+    };
+  });
+
+  btnRunAll.onclick = () => {
+    const ids = MODULES.filter(m => selected.has(m.id)).map(m => m.id);
+    if (!ids.length) return;
+    triggerStep(ids, `Etapas selecionadas (${ids.length})`);
+  };
+
+  document.getElementById('btnCopy').onclick = async () => {
+    const txt = cmdOut.textContent;
+    try {
+      await navigator.clipboard.writeText(txt);
+      const btn = document.getElementById('btnCopy');
+      btn.textContent = '✓ Copiado!';
+      setTimeout(() => { btn.textContent = '📋 Copiar Comando'; }, 1800);
+    } catch { window.prompt('Copie o comando:', txt); }
+  };
+
+  document.getElementById('btnRefresh').onclick = () => probeServer();
+  btnPanel.onclick = () => {
+    if (apiBase) fetch(apiBase + '/api/setup/open-panel', { method: 'POST' }).catch(() => {});
+  };
+  btnShut.onclick = async () => {
+    if (!apiBase) return;
+    try { await fetch(apiBase + '/api/setup/shutdown', { method: 'POST' }); } catch {}
+    connBar.className = 'conn-bar offline';
+    connTxt.textContent = 'Instalador encerrado. Você já pode fechar esta aba.';
+    btnShut.hidden = true;
+    btnPanel.hidden = true;
+    apiBase = '';
+    render();
+  };
+
+  render();
+  probeServer();
+})();
+</script>
+</body>
+</html>

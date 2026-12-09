@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Como Instalar — Conversor de HTML para APK Android</title>
+<style>
+  :root {
+    --bg: #080d17;
+    --card: #111a2b;
+    --card2: #172338;
+    --line: #263858;
+    --txt: #eef4fc;
+    --mut: #a3b4cc;
+    --blue: #38bdf8;
+    --green: #4ade80;
+    --yellow: #fbbf24;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: radial-gradient(800px 420px at 50% -10%, rgba(56,189,248,.14), transparent 70%), var(--bg);
+    color: var(--txt);
+    line-height: 1.65;
+    padding: 28px 16px 64px;
+  }
+  .wrap { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+
+  .hero {
+    background: linear-gradient(150deg, #13213a, #0e1727);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 30px 26px;
+    text-align: center;
+  }
+  .badge {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .6px;
+    text-transform: uppercase;
+    background: rgba(74,222,128,.14);
+    color: var(--green);
+    border: 1px solid rgba(74,222,128,.35);
+    margin-bottom: 14px;
+  }
+  .hero h1 { font-size: clamp(23px, 4vw, 31px); line-height: 1.25; color: #fff; margin-bottom: 12px; }
+  .hero p { font-size: 16px; color: var(--mut); max-width: 60ch; margin: 0 auto; }
+  .hero strong { color: #fff; }
+
+  .req-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 10px;
+    margin-top: 20px;
+  }
+  .req-box {
+    background: rgba(8,13,23,.55);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+  .req-box b { display: block; color: var(--blue); font-size: 12px; text-transform: uppercase; margin-bottom: 2px; }
+
+  .step {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 24px;
+  }
+  .step-head { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+  .num {
+    width: 44px; height: 44px; flex: none; border-radius: 50%;
+    display: grid; place-items: center;
+    background: linear-gradient(135deg, #38bdf8, #22c55e);
+    color: #05130c; font-weight: 800; font-size: 20px;
+  }
+  .step-head h2 { font-size: 20px; color: #fff; line-height: 1.25; }
+  .step-head small { display: block; color: var(--mut); font-size: 13px; font-weight: 400; margin-top: 2px; }
+
+  .lead { font-size: 15px; color: var(--txt); margin-bottom: 14px; }
+  .file-chip {
+    display: inline-block;
+    background: #0a1220;
+    border: 1px solid var(--blue);
+    color: #7dd3fc;
+    font-family: Consolas, monospace;
+    font-weight: 700;
+    font-size: 14px;
+    padding: 3px 10px;
+    border-radius: 8px;
+  }
+
+  .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 14px 0; }
+  .opt {
+    background: var(--card2);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 15px;
+  }
+  .opt.rec { border-color: var(--green); background: rgba(74,222,128,.07); }
+  .opt h3 { font-size: 15px; color: #fff; margin-bottom: 6px; }
+  .opt p { font-size: 13px; color: var(--mut); }
+  .opt .meta { margin-top: 10px; font-size: 12px; font-weight: 700; color: var(--blue); }
+  .opt.rec .meta { color: var(--green); }
+
+  .checklist { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+  .checklist li {
+    display: flex; align-items: flex-start; gap: 10px;
+    background: var(--card2); border: 1px solid var(--line);
+    border-radius: 12px; padding: 12px 14px; font-size: 14px;
+  }
+  .checklist .ic { font-size: 18px; line-height: 1.2; flex: none; }
+
+  .tip {
+    margin-top: 14px;
+    background: rgba(56,189,248,.08);
+    border: 1px solid rgba(56,189,248,.32);
+    border-radius: 12px;
+    padding: 13px 15px;
+    font-size: 14px;
+    color: var(--txt);
+  }
+  .tip.warn { background: rgba(251,191,36,.08); border-color: rgba(251,191,36,.38); }
+  .tip b { color: #fff; }
+
+  .faq h2 { font-size: 19px; margin-bottom: 12px; color: #fff; }
+  .faq details {
+    background: var(--card2);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 13px 16px;
+    margin-bottom: 10px;
+  }
+  .faq summary { cursor: pointer; font-weight: 700; font-size: 14.5px; color: #fff; }
+  .faq p { margin-top: 8px; font-size: 14px; color: var(--mut); }
+
+  .cmd {
+    margin-top: 10px;
+    background: #060a12;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .cmd code { font: 12.5px Consolas, monospace; color: #7dd3fc; word-break: break-all; }
+  .btn-copy {
+    border: 0; border-radius: 8px; padding: 7px 12px; cursor: pointer;
+    background: #1e2d47; color: #fff; font-weight: 700; font-size: 12px;
+  }
+  .btn-copy:hover { background: #2a3f63; }
+
+  footer { text-align: center; color: var(--mut); font-size: 13px; margin-top: 6px; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <!-- APRESENTAÇÃO CLARA -->
+  <header class="hero">
+    <span class="badge">Guia Simples de Instalação</span>
+    <h1>Instalação Completa do Conversor de HTML para APK Android</h1>
+    <p>
+      Este pacote serve para fazer a <strong>instalação completa do Conversor de HTML para APK Android (HeroJuvicks Studio)</strong> no seu computador.
+      Com ele, você transforma qualquer página ou sistema em <strong>HTML</strong> em um <strong>aplicativo Android (.apk)</strong> pronto para instalar no celular — tudo em poucos cliques.
+    </p>
+    <div class="req-strip">
+      <div class="req-box"><b>Computador</b>Windows 10 ou 11</div>
+      <div class="req-box"><b>Internet</b>Só na 1ª instalação</div>
+      <div class="req-box"><b>Espaço livre</b>Pelo menos 3 GB</div>
+      <div class="req-box"><b>Tempo médio</b>5 a 10 minutos</div>
+    </div>
+  </header>
+
+  <!-- PASSO 1 -->
+  <section class="step">
+    <div class="step-head">
+      <div class="num">1</div>
+      <div>
+        <h2>Abra o Instalador Automático</h2>
+        <small>Ele baixa e configura tudo sozinho no computador novo</small>
+      </div>
+    </div>
+    <p class="lead">
+      Dentro desta pasta do projeto, encontre o arquivo <span class="file-chip">INSTALAR.bat</span> e dê <b>dois cliques</b> nele.
+    </p>
+    <ul class="checklist">
+      <li><span class="ic">🪟</span><div>Se o Windows perguntar <b>"Deseja permitir que este aplicativo faça alterações?"</b>, clique em <b>Sim</b>.</div></li>
+      <li><span class="ic">✅</span><div>Uma janela visual do instalador vai abrir e mostrar automaticamente o que já está pronto e o que falta instalar no seu computador.</div></li>
+    </ul>
+    <div class="tip warn">
+      <b>Importante:</b> Se você baixou o projeto compactado (arquivo <b>.zip</b>), lembre-se de <b>extrair toda a pasta</b> primeiro (botão direito no ZIP → <i>Extrair Tudo</i>) antes de abrir o <span class="file-chip">INSTALAR.bat</span>.
+    </div>
+  </section>
+
+  <!-- PASSO 2 -->
+  <section class="step">
+    <div class="step-head">
+      <div class="num">2</div>
+      <div>
+        <h2>Escolha o Modo de Instalação e Clique em Instalar</h2>
+        <small>Você escolhe se quer o básico, o app de computador ou com celular virtual</small>
+      </div>
+    </div>
+    <p class="lead">Na janela que abriu, escolha uma das 3 opções abaixo e clique no botão verde <b>Instalar Selecionadas</b>:</p>
+
+    <div class="options">
+      <div class="opt rec">
+        <h3>⚡ Perfil Mínimo (Recomendado)</h3>
+        <p>Instala tudo o que o computador precisa para criar seus APKs Android usando o navegador (Chrome ou Edge).</p>
+        <div class="meta">Mais leve e rápido · ~2,5 GB</div>
+      </div>
+      <div class="opt">
+        <h3>🖥️ Perfil Desktop</h3>
+        <p>Igual ao Mínimo, mas instala também uma janela própria no Windows para abrir o conversor como um programa normal.</p>
+        <div class="meta">Prático no dia a dia · ~3 GB</div>
+      </div>
+      <div class="opt">
+        <h3>📱 Perfil Completo + Emulador</h3>
+        <p>Instala tudo + um <b>celular Android virtual</b> na tela do computador para você testar seus APKs sem precisar do celular físico.</p>
+        <div class="meta">Mais pesado · ~12 GB</div>
+      </div>
+    </div>
+
+    <div class="tip">
+      <b>Prefere instalar uma parte de cada vez?</b><br>
+      Na mesma janela do <span class="file-chip">INSTALAR.bat</span>, cada etapa tem o seu próprio botão <b>Iniciar Etapa 1</b>, <b>Iniciar Etapa 2</b>, até a <b>Etapa 9</b>. Basta clicar na etapa que quiser e acompanhar a mensagem <b>[OK] INSTALADO</b>.
+    </div>
+  </section>
+
+  <!-- PASSO 3 -->
+  <section class="step">
+    <div class="step-head">
+      <div class="num">3</div>
+      <div>
+        <h2>Abra o Conversor e Crie seu Primeiro Aplicativo Android (.apk)</h2>
+        <small>Agora o computador já está 100% pronto para gerar APKs</small>
+      </div>
+    </div>
+    <ul class="checklist">
+      <li><span class="ic">🚀</span><div><b>Abra o programa:</b> dê dois cliques em <span class="file-chip">PAINEL_DE_CONTROLE.bat</span> (ou no atalho <b>HeroJuvicks WebToAPK</b> criado na sua Área de Trabalho).</div></li>
+      <li><span class="ic">📄</span><div><b>Escolha o seu HTML:</b> selecione o arquivo <span class="file-chip">.html</span> do seu projeto, digite o nome do aplicativo e, se quiser, coloque um ícone e uma tela de abertura (imagem ou vídeo).</div></li>
+      <li><span class="ic">⚙️</span><div><b>Clique em Compilar APK:</b> aguarde a barra terminar. Na primeira vez pode levar de 3 a 5 minutos; nas próximas fica bem mais rápido.</div></li>
+      <li><span class="ic">📱</span><div><b>Pegue o aplicativo pronto:</b> o arquivo <span class="file-chip">.apk</span> será salvo automaticamente dentro da pasta <span class="file-chip">APKpronto</span>. Envie para o seu celular (cabo USB, WhatsApp ou Google Drive) e toque nele para instalar!</div></li>
+    </ul>
+  </section>
+
+  <!-- DÚVIDAS COMUNS -->
+  <section class="step faq">
+    <h2>❓ Dúvidas Comuns (Clique para abrir)</h2>
+
+    <details>
+      <summary>O celular disse "App bloqueado / Fontes desconhecidas". O que faço?</summary>
+      <p>Como o aplicativo foi criado por você (e não baixado da Play Store), o Android pede confirmação na primeira vez. Toque em <b>Configurações</b> → ative <b>Permitir desta fonte</b> → volte e toque em <b>Instalar</b>.</p>
+    </details>
+
+    <details>
+      <summary>A instalação ou o 1º aplicativo demorou alguns minutos. Travou?</summary>
+      <p>Não travou! Na primeira vez em um computador novo, o instalador baixa as ferramentas oficiais do Android da internet. Enquanto aparecer texto novo na caixa de progresso, basta aguardar até aparecer <b>Concluído</b>.</p>
+    </details>
+
+    <details>
+      <summary>O Windows Defender / Antivírus mostrou um alerta. É seguro?</summary>
+      <p>Sim. Como os arquivos <span class="file-chip">.bat</span> automatizam a instalação das ferramentas oficiais (Node.js, Python, Java e Android), o Windows pode pedir confirmação. Clique em <b>Mais informações</b> → <b>Executar assim mesmo</b>.</p>
+    </details>
+
+    <details>
+      <summary>Onde ficam os aplicativos Android prontos que eu criar?</summary>
+      <p>Todos os arquivos <span class="file-chip">.apk</span> gerados ficam guardados dentro da pasta <span class="file-chip">APKpronto</span> (aqui mesmo na pasta do projeto). Você também pode abri-la direto pelo botão <b>Abrir pasta APKpronto</b> no painel.</p>
+    </details>
+
+    <details>
+      <summary>Quero testar antes com um exemplo pronto. Tem algum incluso?</summary>
+      <p>Sim! Dentro da pasta <span class="file-chip">examples</span> você já encontra exemplos prontos (como o <b>Controle de TV LG</b> e o <b>Painel Automotivo</b>) para selecionar e testar a conversão em APK imediatamente.</p>
+    </details>
+
+    <details>
+      <summary>⚙️ Opções avançadas (para quem prefere usar terminal / linha de comando)</summary>
+      <p>Se quiser instalar tudo direto pelo PowerShell sem abrir a janela gráfica, use o comando abaixo na pasta do projeto:</p>
+      <div class="cmd">
+        <code id="advCmd">.\INSTALAR.bat -Perfil minimo -AutoYes</code>
+        <button type="button" class="btn-copy" id="btnCopyAdv">Copiar</button>
+      </div>
+      <p style="margin-top:10px">Para abrir o guia técnico completo (com links manuais caso o PC não tenha WinGet), abra <span class="file-chip">INSTALL.md</span> ou <span class="file-chip">docs\GUIA_INSTALACAO.html</span>.</p>
+    </details>
+  </section>
+
+  <footer>HeroJuvicks WebToAPK Studio · Conversor Completo de HTML para APK Android</footer>
+</div>
+
+<script>
+(() => {
+  const btn = document.getElementById('btnCopyAdv');
+  const code = document.getElementById('advCmd');
+  if (btn && code) {
+    btn.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        btn.textContent = 'Copiado!';
+        setTimeout(() => { btn.textContent = 'Copiar'; }, 1500);
+      } catch {
+        window.prompt('Copie o comando:', code.textContent);
+      }
+    };
+  }
+})();
+</script>
+</body>
+</html>

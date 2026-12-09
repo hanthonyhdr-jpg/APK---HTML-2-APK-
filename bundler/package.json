@@ -1,0 +1,41 @@
+{
+  "name": "webto-apk-bundler",
+  "version": "12.9.0",
+  "description": "WebToAPK Node.js Bundler - Capacitor 6 Android APK Engine (HeroJuvicks Studio)",
+  "main": "index.js",
+  "bin": {
+    "webtoapk": "./index.js"
+  },
+  "preferGlobal": true,
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  },
+  "dependencies": {
+    "fs-extra": "^11.2.0",
+    "minimist": "^1.2.8"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^6.2.1",
+    "@capacitor/core": "^6.2.1",
+    "@capacitor/cli": "^6.2.1"
+  },
+  "scripts": {
+    "build": "node index.js",
+    "build:debug": "node index.js --input ./test/input --output ./test/output",
+    "build:release": "node index.js --input ./test/input --output ./test/output --release",
+    "clean": "node index.js --clean",
+    "global:install": "npm install -g ."
+  },
+  "keywords": [
+    "webtoapk",
+    "capacitor",
+    "android",
+    "apk",
+    "webview",
+    "web-to-apk",
+    "pwa-to-apk"
+  ],
+  "author": "HeroJuvicks Studio",
+  "license": "MIT"
+}

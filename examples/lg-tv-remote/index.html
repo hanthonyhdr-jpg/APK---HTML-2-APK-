@@ -1,0 +1,3144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#050505">
+<meta name="hero-widget" content="lg_remote">
+<title>Controle TV LG</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;700&family=Orbitron:wght@700&display=swap" media="print" onload="this.media='all'">
+<style>
+:root{
+  --bg:#050505; --panel:#111111; --panel2:#1a1a1a; --line:#2c2c2c; --txt:#e8e8e8; --mut:#9b9b9b;
+  --cy:#b6ff1a; --mg:#d4ff6b; --ok:#b6ff1a; --er:#ff4d5e; --yl:#ffb020; --bl:#3d7bff; --lime-ink:#0a0f00;
+  --grad:linear-gradient(135deg,#c6ff3d,#8fd600);
+  --nav:66px; --kbh:0px;
+  --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
+  color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:"Exo 2","Segoe UI",system-ui,sans-serif}
+body{min-height:100vh;min-height:100dvh;
+  background:radial-gradient(900px 500px at 50% -10%,rgba(182,255,26,.07) 0,transparent 70%),var(--bg);background-attachment:fixed}
+body.noscroll{overflow:hidden}
+h1{font:700 16px Orbitron,"Segoe UI",system-ui,sans-serif;margin:0;letter-spacing:.14em;color:var(--cy);text-shadow:0 0 10px var(--cy)}
+h2{margin:0}
+.ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ---------- estrutura ---------- */
+.side{display:contents}
+.brand{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:calc(10px + var(--sat)) 14px 10px;background:rgba(5,5,5,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.stchip{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 12px;text-align:left;background:var(--panel);border-radius:12px;max-width:62%}
+.stchip span.t{display:flex;flex-direction:column;min-width:0;line-height:1.2}
+.stchip b{font-size:13px;font-weight:600}
+.stchip small{font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.led{width:10px;height:10px;border-radius:50%;background:var(--er);box-shadow:0 0 8px var(--er);flex:none}
+.led.on{background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.led.wait{background:var(--yl);box-shadow:0 0 10px var(--yl)}
+
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);
+  background:rgba(9,9,9,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:0 0 var(--sab)}
+.tab{background:none;border:0;border-radius:0;min-height:var(--nav);display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:4px;font-size:11px;color:var(--mut);position:relative;padding:0 2px}
+.tab:hover{color:var(--txt)}
+.tab:active{transform:none;box-shadow:none}
+.tab[aria-selected=true]{color:var(--cy)}
+.tab[aria-selected=true]::before{content:"";position:absolute;top:0;left:22%;right:22%;height:2px;background:var(--cy);box-shadow:0 0 10px var(--cy)}
+
+.main{max-width:760px;margin:0 auto;padding:12px 12px calc(var(--nav) + var(--sab) + 18px + var(--kbh))}
+.gate{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;padding:10px 12px;
+  border:1px solid #4a3d10;background:#17140a;border-radius:12px;font-size:13px;color:var(--yl);flex-wrap:wrap}
+.gate-act{display:flex;gap:8px;align-items:center}
+.gate button{min-height:40px;padding:0 14px;border-color:#4a3d10;color:var(--yl)}
+.gate button.pw-on{border-color:#355208;color:var(--ok)}
+
+/* ---------- componentes ---------- */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
+.sec{font-size:13px;font-weight:600;color:var(--mut);margin:0 0 10px}
+.mut{color:var(--mut);font-size:13px;margin:0}
+button{font:inherit;color:var(--txt);background:var(--panel2);border:1px solid var(--line);border-radius:12px;
+  padding:0 12px;min-height:48px;cursor:pointer;transition:transform .06s,box-shadow .15s,border-color .15s;user-select:none;touch-action:manipulation}
+button:hover{border-color:var(--cy)}
+button:active{transform:scale(.95);box-shadow:0 0 14px var(--cy)}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+button[disabled]{opacity:.45;pointer-events:none}
+.go{padding:0 18px;background:var(--grad);color:var(--lime-ink);border:0;font-weight:700}
+.ghost{background:transparent}
+.icon{min-width:48px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+input{flex:1;min-width:0;width:100%;background:#090909;border:1px solid var(--line);color:var(--txt);
+  border-radius:10px;padding:12px;font-size:16px;font-family:Consolas,"Exo 2",monospace;min-height:48px}
+input:focus{outline:2px solid var(--cy);outline-offset:1px}
+input::-webkit-search-cancel-button{display:none}
+label{display:block;font-size:12px;color:var(--mut);margin:0 0 6px}
+.fld{margin-bottom:10px}
+.conn{display:flex;gap:8px;flex-wrap:wrap}
+.conn>input{flex:1 1 160px}
+#msg,.fmsg{font-size:13px;color:var(--mut);margin-top:10px;min-height:18px;line-height:1.45}
+#msg.er,.fmsg.er{color:var(--er)} #msg.ok,.fmsg.ok{color:var(--ok)}
+.row{display:grid;gap:8px}
+.r3{grid-template-columns:repeat(3,1fr)} .r4{grid-template-columns:repeat(4,1fr)} .r2{grid-template-columns:repeat(2,1fr)}
+.pw{color:var(--er);border-color:#4a1626} .pw:active{box-shadow:0 0 14px var(--er)}
+.pw-on{color:var(--ok);border-color:#355208;font-weight:600} .pw-on:hover{border-color:var(--ok)} .pw-on:active{box-shadow:0 0 14px var(--ok)}
+.pw-slp{color:var(--yl);border-color:#4a3d10} .pw-slp:hover{border-color:var(--yl)} .pw-slp:active{box-shadow:0 0 14px var(--yl)}
+.two{display:grid;gap:12px;margin-bottom:12px}
+.col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.ctl{display:grid;gap:12px}
+.dpad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:260px;margin:0 auto;width:100%}
+.dpad button{aspect-ratio:1;font-size:22px;padding:0}
+.dpad .ok{background:var(--grad);color:var(--lime-ink);border:0;font-weight:700;border-radius:50%}
+.rock{display:flex;flex-direction:column;gap:8px;align-items:stretch}
+.rock span{text-align:center;font-size:12px;color:var(--mut)}
+.rock button{min-height:56px;font-size:22px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.c-r{border-color:var(--er);color:var(--er)} .c-g{border-color:var(--ok);color:var(--ok)}
+.c-y{border-color:var(--yl);color:var(--yl)} .c-b{border-color:var(--bl);color:var(--bl)}
+#pad{height:150px;border:1px dashed var(--line);border-radius:12px;display:flex;align-items:center;justify-content:center;
+  color:var(--mut);font-size:13px;touch-action:none;cursor:crosshair}
+#pad.act{border-color:var(--mg);box-shadow:inset 0 0 20px #b6ff1a22}
+body:not(.tv-on) [data-needs-tv]{opacity:.4;pointer-events:none}
+
+/* presets */
+.pres{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.pre{display:flex;align-items:stretch;gap:6px;border:1px solid var(--line);border-radius:12px;background:#0c0c0c;padding:4px}
+.pre.on{border-color:var(--cy);box-shadow:0 0 12px #b6ff1a22}
+.pre-main{flex:1;min-width:0;text-align:left;background:none;border:0;display:flex;flex-direction:column;justify-content:center;padding:6px 10px;min-height:52px}
+.pre-main b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pre-main small{color:var(--mut);font-family:Consolas,monospace;font-size:12px}
+.pre button.sm{min-height:44px;min-width:44px;font-size:13px;padding:0 10px}
+.pre .star[aria-pressed=true]{color:var(--yl);border-color:#4a3d10}
+.tgl{display:flex;align-items:center;gap:12px;min-height:44px;font-size:14px;color:var(--txt);margin:0}
+.tgl input{width:22px;height:22px;min-height:0;flex:none;accent-color:#b6ff1a}
+
+/* pesquisa */
+.sbar{display:flex;gap:8px}
+.seg{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.seg button{min-height:40px;padding:0 16px;border-radius:20px;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--grad);color:var(--lime-ink);border-color:transparent;font-weight:700}
+.note{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:12px 0 0;padding:10px 12px;border:1px solid var(--line);
+  border-radius:12px;font-size:13px;color:var(--mut);line-height:1.4}
+.note button{min-height:40px;white-space:nowrap}
+.h2{font-size:15px;font-weight:600;margin:16px 2px 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:12px}
+.card{display:flex;flex-direction:column;gap:6px;padding:0;background:none;border:0;text-align:left;min-height:0;border-radius:12px}
+.card:hover .poster{border-color:var(--cy)}
+.card:active{box-shadow:none}
+.poster{position:relative;aspect-ratio:2/3;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#0e0e0e;
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:28px;color:var(--mut)}
+.poster img{width:100%;height:100%;object-fit:cover;display:block}
+.badge{position:absolute;left:6px;top:6px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:10px;background:rgba(5,5,5,.86);color:var(--cy);border:1px solid var(--line)}
+.fbadge{position:absolute;right:6px;top:6px;font-size:13px;line-height:1;padding:4px 6px;border-radius:10px;background:rgba(5,5,5,.86);color:var(--yl);border:1px solid #4a3d10}
+.tvlive{margin-bottom:10px}
+.mact.vert{flex-direction:column;align-items:stretch}
+.pbtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 14px;min-height:58px}
+.pbtn b{font-size:15px}
+.pbtn small{color:var(--mut);font-size:12px}
+.pbtn.go small{color:#2a3a00}
+.fcard{display:flex;flex-direction:column;gap:6px;min-width:0}
+.fact{display:flex;gap:6px}
+.fact button{flex:1;min-height:38px;font-size:12px;padding:0 6px;border-radius:10px}
+.abadge{position:absolute;left:6px;right:6px;bottom:6px;text-align:center;font-size:11px;font-weight:600;padding:3px 6px;border-radius:10px;
+  background:rgba(5,5,5,.88);color:var(--mut);border:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.abadge.on{color:var(--ok);border-color:#4d6b0e}
+.favbtn{border-color:#4a3d10;color:var(--yl)}
+.favbtn[aria-pressed=true]{background:#261f06;border-color:var(--yl);font-weight:700}
+.ct{font-size:14px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cm{display:flex;gap:10px;font-size:12px;color:var(--mut)}
+.state{color:var(--mut);font-size:14px;text-align:center;margin:28px 8px}
+.state.er{color:var(--er)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.chip{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:20px;font-size:14px;border:1px solid var(--line);background:var(--panel2);color:var(--txt)}
+span.chip{color:var(--mut)}
+
+/* diagnóstico de busca */
+details.diag{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+details.diag summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--cy);list-style:none;display:flex;align-items:center;justify-content:space-between}
+details.diag summary::-webkit-details-marker{display:none}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-top:10px}
+.dgrid button{min-height:40px;font-size:12px;padding:6px 10px}
+.dapps{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;max-height:140px;overflow:auto}
+.dpill{min-height:32px;font:11px Consolas,monospace;padding:4px 8px;border-radius:8px;background:#090909}
+#dLog{margin-top:10px;height:150px;overflow:auto;background:#050505;border:1px solid var(--line);border-radius:8px;padding:8px;
+  font:11px/1.45 Consolas,monospace;white-space:pre-wrap;word-break:break-word}
+.l-ok{color:var(--ok)} .l-er{color:var(--er)} .l-tx{color:var(--cy)} .l-rx{color:#c9c9c9}
+
+/* detalhes */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.82);display:flex;align-items:flex-end;justify-content:center}
+.mbox{position:relative;width:100%;max-width:680px;max-height:90vh;max-height:90dvh;overflow:auto;background:var(--panel);
+  border:1px solid var(--line);border-radius:18px 18px 0 0;padding:16px 16px calc(16px + var(--sab) + var(--kbh))}
+.mclose{position:absolute;right:10px;top:10px;min-height:44px;min-width:44px;padding:0;border-radius:50%}
+.mhead{display:flex;gap:14px;padding-right:44px}
+.mhead .poster{width:104px;flex:none;font-size:22px}
+.mtxt{min-width:0}
+.mtxt h2{font-size:20px;line-height:1.2;margin-bottom:8px}
+.mmeta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mut)}
+.mover{font-size:14px;line-height:1.55;margin:14px 0;max-width:70ch}
+.mgrp{margin-top:16px}
+.mgrp h3{margin:0 0 8px;font-size:13px;font-weight:600;color:var(--mut)}
+.mact{display:flex;flex-wrap:wrap;gap:8px}
+.mact button{min-height:46px}
+
+/* teclado virtual */
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mut);flex:none}
+.dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+
+.snack{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav) + var(--sab) + 12px);z-index:70;max-width:calc(100% - 24px);
+  padding:10px 16px;border-radius:12px;background:#1a1a1a;border:1px solid var(--line);font-size:14px;box-shadow:0 8px 30px #000a}
+.snack.er{border-color:var(--er);color:var(--er)} .snack.ok{border-color:var(--ok);color:var(--ok)}
+
+/* comando de voz */
+@keyframes micPulse{0%,100%{box-shadow:0 0 0 0 rgba(182,255,26,.45)}50%{box-shadow:0 0 0 10px rgba(182,255,26,0)}}
+.mic-btn{border-color:#355208;color:var(--cy)}
+.mic-btn.listening{background:var(--grad);color:var(--lime-ink);border-color:transparent;font-weight:700;animation:micPulse 1.3s infinite}
+.brand-r{display:flex;align-items:center;gap:8px;max-width:70%}
+.brand-r .stchip{max-width:100%}
+.vbox{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav) + var(--sab) + 68px);z-index:75;
+  display:flex;align-items:center;gap:10px;max-width:calc(100% - 24px);min-width:260px;padding:10px 14px;
+  border-radius:999px;background:rgba(14,18,6,.96);border:1px solid var(--cy);box-shadow:0 8px 30px #000c;backdrop-filter:blur(10px)}
+.vdot{width:10px;height:10px;border-radius:50%;background:var(--cy);box-shadow:0 0 10px var(--cy);flex:none;animation:micPulse 1.1s infinite}
+.vtxt{flex:1;min-width:0;font-size:13px;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vbox button{min-height:32px;min-width:32px;padding:0 8px;border-radius:999px;font-size:12px}
+
+/* tablet */
+@media (min-width:700px){
+  .ctl{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .modal{align-items:center}
+  .mbox{border-radius:18px;padding-bottom:16px}
+}
+@media (min-width:800px){ .two{grid-template-columns:1fr 1fr;align-items:start} }
+
+/* desktop */
+@media (min-width:900px){
+  .app{display:grid;grid-template-columns:250px minmax(0,1fr)}
+  .side{display:flex;flex-direction:column;gap:22px;position:sticky;top:0;height:100vh;height:100dvh;padding:24px 14px;
+    border-right:1px solid var(--line);background:rgba(9,9,9,.7)}
+  .brand{position:static;flex-direction:column;align-items:flex-start;background:none;border:0;backdrop-filter:none;padding:0 6px;gap:16px}
+  .brand-r{max-width:100%;width:100%}
+  .stchip{max-width:100%;flex:1}
+  .vbox{bottom:80px}
+  .tabs{position:static;display:flex;flex-direction:column;gap:4px;background:none;border:0;backdrop-filter:none;padding:0}
+  .tab{flex-direction:row;justify-content:flex-start;gap:12px;min-height:46px;padding:0 14px;border-radius:12px;font-size:15px}
+  .tab[aria-selected=true]{background:var(--panel2);box-shadow:inset 3px 0 0 var(--cy)}
+  .tab[aria-selected=true]::before{display:none}
+  .main{max-width:1060px;padding:28px 28px calc(40px + var(--kbh))}
+  .snack{bottom:24px}
+  .mbox{max-height:84vh}
+}
+@media (prefers-reduced-motion:reduce){button{transition:none}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-ctl" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="3"/><circle cx="12" cy="9" r="2.2"/><path d="M10 15h4M10 18h4"/></symbol>
+  <symbol id="i-sea" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+  <symbol id="i-app" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></symbol>
+  <symbol id="i-kbd" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6.5 10h.01M10 10h.01M13.5 10h.01M17 10h.01M7.5 14h9"/></symbol>
+  <symbol id="i-con" viewBox="0 0 24 24"><path d="M5 12.5a10 10 0 0 1 14 0M8 15.5a6 6 0 0 1 8 0"/><circle cx="12" cy="18.5" r="1"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v3.5M8.5 21.5h7"/></symbol>
+</svg>
+
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <h1>CONTROLE LG</h1>
+      <div class="brand-r">
+        <button class="icon mic-btn" type="button" data-voice="cmd" title="Comando de voz (atalho: tecla V)" aria-label="Ativar comando de voz"><svg class="ico"><use href="#i-mic"/></svg></button>
+        <button class="stchip" id="stchip" data-goto="con" aria-label="Status da conexão. Abrir guia Conexão">
+          <span id="led" class="led"></span>
+          <span class="t"><b id="stt">Desconectado</b><small id="sttSub">Nenhuma TV</small></span>
+        </button>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Seções do controle">
+      <button class="tab" role="tab" id="t-ctl" data-tab="ctl" aria-controls="p-ctl"><svg class="ico"><use href="#i-ctl"/></svg><span>Controle</span></button>
+      <button class="tab" role="tab" id="t-sea" data-tab="sea" aria-controls="p-sea"><svg class="ico"><use href="#i-sea"/></svg><span>Pesquisa</span></button>
+      <button class="tab" role="tab" id="t-app" data-tab="app" aria-controls="p-app"><svg class="ico"><use href="#i-app"/></svg><span>Apps</span></button>
+      <button class="tab" role="tab" id="t-kbd" data-tab="kbd" aria-controls="p-kbd"><svg class="ico"><use href="#i-kbd"/></svg><span>Teclado</span></button>
+      <button class="tab" role="tab" id="t-con" data-tab="con" aria-controls="p-con"><svg class="ico"><use href="#i-con"/></svg><span>Conexão</span></button>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <div class="gate" id="gate" hidden>
+      <span id="gateTxt">Sem conexão com a TV.</span>
+      <div class="gate-act">
+        <button class="pw-on" type="button" data-act="power-on">⏻ Ligar</button>
+        <button type="button" data-goto="con">Conectar</button>
+      </div>
+    </div>
+    <div class="gate" id="imeBanner" style="border-color:#355208;background:#101708;color:var(--ok)" hidden>
+      <span>⌨ Campo de texto aberto na TV.</span>
+      <div class="gate-act">
+        <button class="pw-on" type="button" data-goto="kbd">Abrir Teclado</button>
+        <button type="button" id="imeDismiss">✕</button>
+      </div>
+    </div>
+
+    <!-- ============ CONTROLE ============ -->
+    <section role="tabpanel" id="p-ctl" data-panel="ctl" aria-labelledby="t-ctl" hidden>
+      <div class="ctl">
+        <div class="col">
+          <div class="row r3">
+            <button class="pw-on" type="button" data-act="power-on" aria-label="Ligar TV">⏻ Ligar</button>
+            <button class="pw-slp" type="button" data-act="sleep" data-needs-tv aria-label="Modo Espera (apaga tela e som para poder religar pelo navegador)">🌙 Espera</button>
+            <button class="pw" type="button" data-ssap="system/turnOff" data-needs-tv aria-label="Desligar TV completamente">⏻ Desligar</button>
+          </div>
+          <div class="row r3">
+            <button class="mic-btn" type="button" data-voice="cmd" aria-label="Falar comando de voz">🎤 Voz</button>
+            <button data-ssap="audio/setMute" data-toggle="mute" data-needs-tv aria-label="Mudo">🔇 Mudo</button>
+            <button data-key="INPUT" data-needs-tv aria-label="Entrada">🔌 Entrada</button>
+          </div>
+          <div class="panel" data-needs-tv>
+            <div class="dpad">
+              <button data-key="MENU" aria-label="Menu">☰</button>
+              <button data-key="UP" aria-label="Cima">▲</button>
+              <button data-key="INFO" aria-label="Info">ⓘ</button>
+              <button data-key="LEFT" aria-label="Esquerda">◀</button>
+              <button class="ok" data-key="ENTER">OK</button>
+              <button data-key="RIGHT" aria-label="Direita">▶</button>
+              <button data-key="BACK" aria-label="Voltar">⮌</button>
+              <button data-key="DOWN" aria-label="Baixo">▼</button>
+              <button data-key="EXIT" aria-label="Sair">✕</button>
+            </div>
+            <div class="row r3" style="margin-top:12px">
+              <button data-key="HOME">⌂ Home</button>
+              <button data-key="PLAY" aria-label="Play">▶</button>
+              <button data-key="PAUSE" aria-label="Pause">❚❚</button>
+            </div>
+            <div class="row r4" style="margin-top:8px">
+              <button data-key="REWIND" aria-label="Retroceder">⏪</button>
+              <button data-key="STOP" aria-label="Parar">■</button>
+              <button data-key="FASTFORWARD" aria-label="Avançar">⏩</button>
+              <button data-key="LIST" aria-label="Lista">☷</button>
+            </div>
+          </div>
+        </div>
+        <div class="col" data-needs-tv>
+          <div class="duo">
+            <div class="panel rock">
+              <span>Volume</span>
+              <button data-ssap="audio/volumeUp" aria-label="Volume mais">＋</button>
+              <button data-ssap="audio/volumeDown" aria-label="Volume menos">－</button>
+            </div>
+            <div class="panel rock">
+              <span>Canal</span>
+              <button data-ssap="tv/channelUp" aria-label="Canal mais">▲</button>
+              <button data-ssap="tv/channelDown" aria-label="Canal menos">▼</button>
+            </div>
+          </div>
+          <div class="row r4">
+            <button class="c-r" data-key="RED" aria-label="Vermelho"> </button>
+            <button class="c-g" data-key="GREEN" aria-label="Verde"> </button>
+            <button class="c-y" data-key="YELLOW" aria-label="Amarelo"> </button>
+            <button class="c-b" data-key="BLUE" aria-label="Azul"> </button>
+          </div>
+          <div class="panel">
+            <p class="sec">Mouse (arraste para mover, toque para clicar)</p>
+            <div id="pad">área do mouse</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PESQUISA ============ -->
+    <section role="tabpanel" id="p-sea" data-panel="sea" aria-labelledby="t-sea" hidden>
+      <div class="panel">
+        <div class="conn" style="justify-content:space-between;align-items:center;margin-bottom:8px">
+          <button type="button" class="ghost" data-act="back-tab" style="min-height:38px;padding:0 12px">← Voltar</button>
+          <span class="mut" style="font-size:12px">Busca na TV e Catálogo</span>
+        </div>
+        <div class="sbar">
+          <input id="q" type="search" enterkeyhint="search" placeholder="Digite ou fale o título para buscar" autocomplete="off" spellcheck="false" aria-label="Buscar filmes, séries e conteúdos na TV">
+          <button class="icon" id="qClear" hidden aria-label="Apagar texto da busca" title="Apagar texto">✕</button>
+          <button class="icon mic-btn" type="button" data-voice="sea" title="Buscar por voz" aria-label="Buscar por voz"><svg class="ico"><use href="#i-mic"/></svg></button>
+          <button class="go" id="qGo" data-needs-tv>Buscar na TV</button>
+        </div>
+        <div class="seg" role="group" aria-label="Tipo de conteúdo">
+          <button data-kind="all" aria-pressed="true">Tudo</button>
+          <button data-kind="movie" aria-pressed="false">Filmes</button>
+          <button data-kind="tv" aria-pressed="false">Séries</button>
+          <button data-kind="fav" id="btnFavTab" aria-pressed="false">★ Favoritos</button>
+        </div>
+        <div class="seg" role="group" aria-label="Buscar na TV em">
+          <button data-dest="tv" aria-pressed="true">Toda a TV</button>
+          <button data-dest="youtube" aria-pressed="false">YouTube</button>
+          <button data-dest="netflix" aria-pressed="false">Netflix</button>
+          <button data-dest="prime" aria-pressed="false">Prime Video</button>
+          <button data-dest="disney" aria-pressed="false">Disney+</button>
+          <button data-dest="web" aria-pressed="false">Navegador</button>
+        </div>
+        <p class="mut" style="margin-top:10px">Usa a busca universal da TV (Disney+, Netflix, Prime, YouTube e todos os conteúdos) ou abre direto no app escolhido.</p>
+      </div>
+
+      <!-- Painel de teste/diagnóstico integrado -->
+      <details class="diag" data-needs-tv>
+        <summary><span>Diagnóstico / Testar Busca na TV</span><span>▾</span></summary>
+        <div class="dgrid">
+          <button id="btnListApps">Listar Apps da TV</button>
+          <button id="btnTestVoice">Busca Global (VKB)</button>
+          <button id="btnTestSearch">Testar App Search</button>
+          <button id="btnTestKeySearch">Botão SEARCH</button>
+          <button id="btnTestYt">Testar YouTube TV</button>
+          <button id="btnForceIme">Forçar IME (Digitar+Enter)</button>
+        </div>
+        <div id="dApps" class="dapps"></div>
+        <div id="dLog"></div>
+      </details>
+
+      <div id="sNote" class="note" hidden>
+        <span>Sugestões em modo básico (Apple BR, Wikipédia PT e TVMaze). Com uma chave gratuita do TMDB você vê trailer e onde assistir.</span>
+        <button data-goto="con">Configurar</button>
+      </div>
+      <h2 id="sTitle" class="h2"></h2>
+      <div id="results" class="grid"></div>
+      <p id="sState" class="state" role="status"></p>
+    </section>
+
+    <!-- ============ APPS ============ -->
+    <section role="tabpanel" id="p-app" data-panel="app" aria-labelledby="t-app" hidden>
+      <div class="two">
+        <div class="col">
+          <div class="panel" data-needs-tv>
+            <p class="sec">Aplicativos</p>
+            <div class="row r3">
+              <button data-app="netflix">Netflix</button>
+              <button data-app="youtube.leanback.v4">YouTube</button>
+              <button data-app="amazon">Prime</button>
+              <button data-app="com.disney.disneyplus-prod">Disney+</button>
+              <button data-app="com.apple.appletv">Apple TV</button>
+              <button data-app="spotify-beehive">Spotify</button>
+            </div>
+          </div>
+          <div class="panel" data-needs-tv>
+            <p class="sec">Entradas</p>
+            <div class="row r4">
+              <button data-app="com.webos.app.livetv">TV</button>
+              <button data-app="com.webos.app.hdmi1">HDMI 1</button>
+              <button data-app="com.webos.app.hdmi2">HDMI 2</button>
+              <button data-app="com.webos.app.hdmi3">HDMI 3</button>
+            </div>
+          </div>
+          <div class="panel" data-needs-tv>
+            <p class="sec">Mensagem na tela</p>
+            <div class="conn">
+              <input id="toast" placeholder="Texto para exibir na TV" maxlength="120" autocomplete="off" aria-label="Mensagem para exibir na TV">
+              <button class="go" id="btnToast">Enviar</button>
+            </div>
+          </div>
+        </div>
+        <div class="panel" data-needs-tv>
+          <p class="sec">Números</p>
+          <div class="row r3">
+            <button data-key="1">1</button><button data-key="2">2</button><button data-key="3">3</button>
+            <button data-key="4">4</button><button data-key="5">5</button><button data-key="6">6</button>
+            <button data-key="7">7</button><button data-key="8">8</button><button data-key="9">9</button>
+            <button data-key="DASH">−</button><button data-key="0">0</button><button data-key="ASTERISK">✱</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TECLADO ============ -->
+    <section role="tabpanel" id="p-kbd" data-panel="kbd" aria-labelledby="t-kbd" hidden>
+      <div class="panel" data-needs-tv>
+        <div class="conn" style="justify-content:space-between;align-items:center;margin-bottom:8px">
+          <button type="button" class="ghost" data-act="back-tab" style="min-height:38px;padding:0 12px">← Voltar</button>
+          <div class="kbtop" style="margin:0"><span class="dot" id="kbDot"></span><span id="kbStatus">Digite e toque em Enviar ou Buscar na TV.</span></div>
+        </div>
+        <div class="sbar tvlive">
+          <input id="tvLive" type="text" enterkeyhint="search" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Digite o texto completo para a TV" aria-label="Texto para enviar à TV">
+          <button class="icon" type="button" data-kbact="clear-local" title="Limpar texto aqui" aria-label="Limpar texto aqui">✕</button>
+          <button class="go" type="button" data-kbact="send-enter">Enviar</button>
+        </div>
+        <div class="kbtools" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">
+          <button class="mic-btn" type="button" data-voice="kbd">🎤 Ditar</button>
+          <button type="button" data-kbact="back-char">⌫ Apagar letra</button>
+          <button type="button" data-kbact="clear">🗑 Limpar TV</button>
+          <button type="button" data-kbact="send-only">Só digitar</button>
+          <button type="button" data-key="BACK">⮌ Voltar TV</button>
+          <button type="button" data-key="ENTER">OK</button>
+        </div>
+        <p class="kb-hint" role="status"></p>
+      </div>
+      <p class="mut" style="margin:12px 4px">Abra a busca na TV, digite ou dite a frase completa e toque em <b>Enviar</b> (ou <b>⌫ Apagar letra</b> / <b>🗑 Limpar TV</b>). O app não sai mais da sua aba sozinho.</p>
+    </section>
+
+    <!-- ============ CONEXÃO ============ -->
+    <section role="tabpanel" id="p-con" data-panel="con" aria-labelledby="t-con" hidden>
+      <div class="two">
+        <div class="panel">
+          <p class="sec">Conectar à TV</p>
+          <div class="fld">
+            <label for="pname">Nome do preset (opcional)</label>
+            <input id="pname" maxlength="24" placeholder="Ex.: Sala" autocomplete="off">
+          </div>
+          <div class="fld">
+            <label for="ip">IP da TV</label>
+            <input id="ip" inputmode="decimal" placeholder="Ex.: 192.168.0.50" autocomplete="off" aria-label="IP da TV">
+          </div>
+          <div class="fld">
+            <label for="mac">MAC da TV (para ligar por voz/Wake-on-LAN — capturado automático ao conectar)</label>
+            <input id="mac" maxlength="17" placeholder="Ex.: AA:BB:CC:DD:EE:FF" autocomplete="off" spellcheck="false" aria-label="Endereço MAC da TV">
+            <small id="macHint" class="mut" style="display:block;margin-top:4px;font-size:12px"></small>
+          </div>
+          <div class="conn">
+            <button class="go" id="btnConn">Conectar</button>
+            <button type="button" id="btnDiscover">Procurar TV na rede</button>
+            <button class="ghost" id="btnSave">Salvar preset</button>
+            <button class="ghost" id="btnCancelEdit" hidden>Cancelar edição</button>
+          </div>
+          <div id="discBox" class="chips" style="justify-content:flex-start" hidden></div>
+          <div id="msg" role="status">Digite o IP da TV (Configurações › Rede) ou clique em Procurar TV na rede. A TV vai pedir autorização na primeira vez.</div>
+          <div id="certHelp" class="note" style="flex-direction:column;align-items:stretch;border-color:var(--yl);color:var(--txt)" hidden></div>
+        </div>
+        <div class="panel">
+          <p class="sec">Presets de IP</p>
+          <p id="preEmpty" class="mut">Nenhum preset salvo. Digite um IP, dê um nome e toque em Salvar preset.</p>
+          <ul id="preList" class="pres"></ul>
+        </div>
+      </div>
+      <div class="two">
+        <div class="panel">
+          <p class="sec">Pesquisa de conteúdo (TMDB)</p>
+          <div class="fld">
+            <label for="tmdbKey">Chave de API ou token do TMDB</label>
+            <input id="tmdbKey" type="password" autocomplete="off" spellcheck="false" placeholder="Cole a chave aqui">
+          </div>
+          <div class="conn">
+            <button class="go" id="btnKeySave">Salvar chave</button>
+            <button class="ghost" id="btnKeyClear">Remover</button>
+          </div>
+          <div id="keyMsg" class="fmsg" role="status">Grátis em themoviedb.org › Configurações › API. A chave fica só neste aparelho.</div>
+        </div>
+        <div class="panel" id="widgetPanel" hidden>
+          <p class="sec">Segundo Plano &amp; Widgets (Android)</p>
+          <p class="mut" style="margin-bottom:10px">Comande a TV sem abrir o app pela barra de notificações (inclui botão de voz rápida) ou pelos widgets na tela inicial.</p>
+          <div class="conn" style="margin-bottom:8px">
+            <button class="go" id="btnBgToggle" type="button">🔔 Ativar Controle em Segundo Plano</button>
+          </div>
+          <div class="conn">
+            <button type="button" id="btnPinWidget">📌 Widget Completo (4×2)</button>
+            <button type="button" id="btnPinWidgetMini">📌 Widget Mini (4×1)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Detalhes do conteúdo -->
+<div class="modal" id="modal" hidden>
+  <div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <button class="mclose" id="mClose" aria-label="Fechar detalhes">✕</button>
+    <div class="mhead">
+      <div id="mPoster"></div>
+      <div class="mtxt">
+        <h2 id="mTitle"></h2>
+        <div class="mmeta" id="mMeta"></div>
+        <div class="mmeta" id="mGen" style="margin-top:6px"></div>
+      </div>
+    </div>
+    <p class="mut" id="mState" role="status"></p>
+    <div id="mActions"></div>
+    <p class="mover" id="mOver"></p>
+  </div>
+</div>
+
+<div class="vbox" id="vBox" hidden>
+  <span class="vdot"></span>
+  <span class="vtxt" id="vTxt">Ouvindo… fale seu comando</span>
+  <button type="button" id="vStop" aria-label="Parar microfone">Parar</button>
+</div>
+<div class="snack" id="snack" role="status" aria-live="polite" hidden></div>
+
+<script>
+(() => {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const el = (t, c, x) => { const n = document.createElement(t); if(c) n.className = c; if(x != null) n.textContent = x; return n };
+
+/* ===================== armazenamento permanente (localStorage + IndexedDB) ===================== */
+const mem = {};
+let idbConn = null;
+function openIdb(){
+  if(idbConn) return Promise.resolve(idbConn);
+  if(typeof indexedDB === 'undefined') return Promise.resolve(null);
+  return new Promise(res => {
+    try{
+      const req = indexedDB.open('lgtv_perm_db', 1);
+      req.onupgradeneeded = () => { try{ req.result.createObjectStore('kv') }catch{} };
+      req.onsuccess = () => { idbConn = req.result; res(idbConn) };
+      req.onerror = () => res(null);
+    }catch{ res(null) }
+  });
+}
+function idbSave(k, v){
+  openIdb().then(db => {
+    if(!db) return;
+    try{ db.transaction('kv', 'readwrite').objectStore('kv').put(v, k) }catch{}
+  });
+}
+async function restoreFromIdb(){
+  const db = await openIdb();
+  if(!db) return;
+  await new Promise(res => {
+    try{
+      const tx = db.transaction('kv', 'readonly'), st = tx.objectStore('kv'), req = st.openCursor();
+      req.onsuccess = () => {
+        const c = req.result;
+        if(!c) return res();
+        const k = c.key, v = c.value;
+        if(typeof k === 'string' && v != null){
+          mem[k] = v;
+          try{ if(localStorage.getItem(k) === null) localStorage.setItem(k, v) }catch{}
+        }
+        c.continue();
+      };
+      req.onerror = () => res();
+    }catch{ res() }
+  });
+}
+const store = {
+  get(k){ try{ const v = localStorage.getItem(k); return v === null ? (mem[k] ?? null) : v }catch{ return mem[k] ?? null } },
+  set(k, v){ const s = String(v); mem[k] = s; try{ localStorage.setItem(k, s) }catch{} idbSave(k, s) },
+  getJSON(k, d){ try{ const v = this.get(k); return v ? JSON.parse(v) : d }catch{ return d } },
+  setJSON(k, v){ this.set(k, JSON.stringify(v)) }
+};
+const keys = () => store.getJSON('lgtv_keys', {});
+const getKey = ip => keys()[ip] || '';
+const setKey = (ip, v) => { const k = keys(); if(v) k[ip] = v; else delete k[ip]; store.setJSON('lgtv_keys', k) };
+
+/* ===================== favoritos ===================== */
+let favs = store.getJSON('lgtv_favs', []);
+const favKey = it => `${it.kind || 'movie'}:${(it.title || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '')}`;
+const isFav = it => favs.some(f => favKey(f) === favKey(it));
+function updateFavBtn(){
+  const b = $('#btnFavTab');
+  if(b) b.textContent = favs.length ? `★ Favoritos (${favs.length})` : '★ Favoritos';
+}
+function toggleFav(it){
+  const k = favKey(it);
+  const idx = favs.findIndex(f => favKey(f) === k);
+  if(idx >= 0){
+    favs.splice(idx, 1);
+    snack('Removido dos favoritos.');
+  }else{
+    favs.unshift({
+      src: it.src, id: it.id, kind: it.kind, title: it.title,
+      year: it.year || '', rating: it.rating || '',
+      poster: it.poster || '', overview: it.overview || '', genres: it.genres || [],
+      imdb: it.imdb || '', qid: it.qid || '', v: it.v || 3, savedAt: Date.now(),
+      ...(it.resolvedAt ? {links: it.links || {}, providers: it.providers || [], tmdbId: it.tmdbId || '', appleOrig: !!it.appleOrig, resolvedAt: it.resolvedAt} : {})
+    });
+    snack('Salvo nos favoritos.', 'ok');
+  }
+  saveFavs();
+  updateFavBtn();
+  if(idx < 0){ const nf = favs[0]; resolveFav(nf).then(() => afterFavResolved(nf)) }
+  if(tab === 'sea'){
+    if(sKind === 'fav') runSearch();
+    else $$('#results .card').forEach(c => {
+      if(c.dataset.fkey === k){
+        const old = $('.fbadge', c);
+        if(idx >= 0 && old) old.remove();
+        else if(idx < 0 && !old) $('.poster', c).append(el('span', 'fbadge', '★'));
+      }
+    });
+  }
+  return idx < 0;
+}
+
+/* ===================== estado ===================== */
+const TABS = ['ctl', 'sea', 'app', 'kbd', 'con'];
+let tab = 'ctl', tvOn = false;
+let ws = null, ptr = null, seq = 0, muted = false, screenSleeping = false, wakePending = false, wakeRetrying = false, nativeMode = false, curIp = '', connSeq = 0, jumpOnConnect = false, connecting = false, connectTimer = 0;
+const pend = new Map();
+let presets = store.getJSON('lgtv_presets', []);
+let activeId = store.get('lgtv_active') || '';
+let defaultId = store.get('lgtv_default') || '';
+let editingId = '';
+let tvBuf = '', tvTimer = 0, tvShadow = '', tvFocused = false, tvFailAt = 0;
+let pendingTvSearch = null;
+
+const ipEl = $('#ip'), pname = $('#pname'), msg = $('#msg'), led = $('#led'), stt = $('#stt');
+const modal = $('#modal');
+
+const manifest = {
+  manifestVersion: 1, appVersion: '1.1',
+  signed: {
+    created: '20140509',
+    appId: 'com.lge.test',
+    vendorId: 'com.lge',
+    localizedAppNames: {'': 'LG Remote App', 'ko-KR': '리모컨 앱', 'zxx-XX': 'ЛГ Rэмotэ AПП'},
+    localizedVendorNames: {'': 'LG Electronics'},
+    permissions: ['TEST_SECURE','CONTROL_INPUT_TEXT','CONTROL_MOUSE_AND_KEYBOARD','READ_INSTALLED_APPS','READ_LGE_SDX',
+      'READ_NOTIFICATIONS','SEARCH','WRITE_SETTINGS','WRITE_NOTIFICATION_ALERT','CONTROL_POWER','READ_CURRENT_CHANNEL',
+      'READ_RUNNING_APPS','READ_UPDATE_INFO','UPDATE_FROM_REMOTE_APP','READ_LGE_TV_INPUT_EVENTS','READ_TV_CURRENT_TIME'],
+    serial: '2f930e2d2cfe083771f68e4fe7bb07'
+  },
+  permissions: ['LAUNCH','LAUNCH_WEBAPP','APP_TO_APP','CONTROL_AUDIO','CONTROL_DISPLAY','CONTROL_INPUT_JOYSTICK',
+    'CONTROL_INPUT_MEDIA_PLAYBACK','CONTROL_INPUT_MEDIA_RECORDING','CONTROL_INPUT_TV','CONTROL_INPUT_TEXT',
+    'CONTROL_MOUSE_AND_KEYBOARD','CONTROL_POWER','READ_APP_STATUS','READ_CURRENT_CHANNEL','READ_INPUT_DEVICE_LIST',
+    'READ_NETWORK_STATE','READ_RUNNING_APPS','READ_INSTALLED_APPS','READ_TV_CHANNEL_LIST','READ_POWER_STATE','READ_COUNTRY_INFO',
+    'WRITE_NOTIFICATION_TOAST','SEARCH']
+};
+
+/* ===================== log de diagnóstico ===================== */
+function dlog(txt, cls = ''){
+  const box = $('#dLog'); if(!box) return;
+  const d = el('div', cls, `[${new Date().toLocaleTimeString()}] ${txt}`);
+  box.append(d); box.scrollTop = box.scrollHeight;
+}
+
+/* ===================== feedback ===================== */
+let snackT = 0;
+function snack(t, cls = ''){
+  const s = $('#snack'); s.textContent = t; s.className = 'snack ' + cls; s.hidden = false;
+  clearTimeout(snackT); snackT = setTimeout(() => { s.hidden = true }, 3800);
+}
+const setMsg = (t, cls = '') => { msg.className = cls; msg.textContent = t; if(cls && tab !== 'con') snack(t, cls) };
+const buzz = () => { try{ navigator.vibrate && navigator.vibrate(12) }catch{} };
+
+function updateChip(){
+  const p = presets.find(x => x.ip === curIp);
+  $('#sttSub').textContent = curIp ? ((p ? p.name : 'TV') + ' · ' + curIp) : 'Nenhuma TV';
+}
+function updateGate(){
+  const g = $('#gate');
+  g.hidden = tvOn || tab === 'con';
+  $('#gateTxt').textContent = tab === 'sea'
+    ? 'Para buscar na TV, conecte primeiro.'
+    : 'Sem conexão com a TV.';
+}
+const setState = (s, t) => {
+  led.className = 'led ' + s; stt.textContent = t; tvOn = (s === 'on');
+  document.body.classList.toggle('tv-on', tvOn);
+  updateChip(); updateGate();
+  if(!tvOn){
+    tvFocused = false; setKbBadge(false);
+  }
+};
+
+/* ===================== guias ===================== */
+let homeLoaded = false, prevTab = 'ctl';
+function go(name, skipHist = false){
+  if(!TABS.includes(name)) name = 'ctl';
+  if(name !== tab) prevTab = tab;
+  tab = name;
+  $$('[role=tab]').forEach(b => { const on = b.dataset.tab === name; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1 });
+  $$('[role=tabpanel]').forEach(p => { p.hidden = p.dataset.panel !== name });
+  if(name === 'kbd' && $('#imeBanner')) $('#imeBanner').hidden = true;
+  store.set('lgtv_tab', name);
+  updateGate();
+  if(name === 'sea' && !homeLoaded){ homeLoaded = true; runSearch() }
+  if(!skipHist && name !== 'ctl' && history.pushState){
+    try{ history.pushState({tab: name}, '') }catch{}
+  }
+  window.scrollTo(0, 0);
+}
+function goBackTab(){
+  if(modalOpen()){ closeModal(); return }
+  const target = (prevTab && prevTab !== tab && TABS.includes(prevTab)) ? prevTab : 'ctl';
+  go(target, true);
+}
+window.addEventListener('popstate', () => {
+  if(modalOpen()){ closeModal(); return }
+  if(tab !== 'ctl') go('ctl', true);
+});
+if($('#imeDismiss')) $('#imeDismiss').onclick = () => { $('#imeBanner').hidden = true };
+$('.tabs').addEventListener('click', e => { const b = e.target.closest('[role=tab]'); if(b) go(b.dataset.tab) });
+$('.tabs').addEventListener('keydown', e => {
+  const k = e.key; if(!['ArrowRight','ArrowLeft','ArrowDown','ArrowUp','Home','End'].includes(k)) return;
+  e.preventDefault();
+  let i = TABS.indexOf(tab);
+  if(k === 'Home') i = 0; else if(k === 'End') i = TABS.length - 1;
+  else i = (i + (k === 'ArrowRight' || k === 'ArrowDown' ? 1 : -1) + TABS.length) % TABS.length;
+  go(TABS[i]); $('#t-' + TABS[i]).focus();
+});
+
+/* ===================== conexão SSAP ===================== */
+window.__webosNativeState = (state, text, key) => {
+  if(state === 'connecting' || state === 'pairing'){
+    setState('wait', state === 'pairing' ? 'Autorizar na TV' : (text || 'Conectando…'));
+    setMsg(text || 'Conectando à TV…', state === 'pairing' ? 'ok' : '');
+  }else if(state === 'key_reset'){
+    if(curIp) setKey(curIp, '');
+    renderPresets();
+  }else if(state === 'connected'){
+    nativeMode = true;
+    setState('on', 'Conectado');
+    if(key && curIp) setKey(curIp, key);
+    if(window.HeroWidget && typeof window.HeroWidget.update === 'function'){
+      try{ window.HeroWidget.update('CONTROLE LG', curIp || 'TV LG', 'Conectado') }catch{}
+    }
+    setMsg(text || 'Conectado à TV!', 'ok');
+    renderPresets();
+    afterConnected();
+    subscribeIme();
+    if(wakePending){
+      wakePending = false;
+      wakeRetrying = false;
+      send('com.webos.service.tvpower/power/turnOnScreen', {standbyMode: 'active'}, {wait: true})
+        .catch(() => send('com.webos.service.tvpower/power/turnOnScreen', {}).catch(() => {}));
+      send('audio/setMute', {mute: false}).catch(() => {});
+      screenSleeping = false; muted = false;
+      snack('TV ligada e conectada!', 'ok');
+    }
+    const id = 'r' + (++seq);
+    pend.set(id, {res: payload => {
+      if(payload && payload.socketPath && window.WebOsNative){
+        window.WebOsNative.openPointer(payload.socketPath);
+        ptr = {readyState: 1, send: data => window.WebOsNative.send(JSON.stringify({type: 'pointer', command: data})), close: () => {}};
+      }
+    }, rej: error => dlog('Falha ao solicitar socket de botões: ' + ((error && error.message) || 'erro'), 'l-er')});
+    window.WebOsNative.send(JSON.stringify({type: 'request', id, uri: 'ssap://com.webos.service.networkinput/getPointerInputSocket'}));
+  }else if(state === 'pointer'){
+    ptr = {readyState: 1, send: data => window.WebOsNative.send(JSON.stringify({type: 'pointer', command: data})), close: () => {}};
+    dlog(text || 'Canal de botões conectado.', 'l-ok');
+  }else if(state === 'disconnected'){
+    nativeMode = false; closePtr();
+    if(!wakeRetrying){ setState('', 'Desconectado'); setMsg(text || 'Conexão encerrada.', 'er') }
+  }else if(state === 'error'){
+    nativeMode = false; closePtr();
+    if(!wakeRetrying){
+      wakePending = false; setState('', 'Desconectado'); setMsg(text || 'Falha na conexão nativa.', 'er');
+    }
+  }
+};
+window.__webosNativeMessage = raw => {
+  try{
+    const m = JSON.parse(raw);
+    if(m.id === 'ime_sub'){ if(m.payload) onIme(m.payload); return }
+    if(m.type === 'response' && pend.has(m.id)){
+      dlog(`RX [${m.id}]: ${JSON.stringify(m.payload)}`, m.payload && m.payload.returnValue === false ? 'l-er' : 'l-rx');
+      const p = pend.get(m.id); pend.delete(m.id);
+      (m.payload && m.payload.returnValue === false) ? p.rej(new Error(m.payload.errorText || 'Falha')) : p.res(m.payload || {});
+    }else if(m.type === 'error'){
+      dlog(`ERR [${m.id || '-'}]: ${m.error}`, 'l-er');
+      if(pend.has(m.id)){ const p = pend.get(m.id); pend.delete(m.id); p.rej(new Error(m.error || 'Falha')) }
+      else setMsg('Erro SSAP: ' + (m.error || 'erro desconhecido'), 'er');
+    }
+  }catch{}
+};
+window.__webosNativeEndpointError = detail => { setMsg('Falha de transporte SSAP: ' + detail, 'er') };
+
+function openSocket(url, ms = 8000){
+  let t;
+  return new Promise((res, rej) => {
+    let s;
+    try{ s = new WebSocket(url) }
+    catch(e){ return rej(new Error(`não foi possível criar WebSocket para ${url}: ${e.message}`)) }
+    let settled = false;
+    const finishError = error => {
+      if(settled) return;
+      settled = true; clearTimeout(t);
+      try{ s.close() }catch{}
+      rej(error);
+    };
+    t = setTimeout(() => finishError(new Error(`tempo esgotado em ${url}`)), ms);
+    s.onopen = () => {
+      if(settled){ try{ s.close() }catch{}; return }
+      settled = true; clearTimeout(t); res(s);
+    };
+    s.onerror = () => finishError(new Error(`falha WebSocket em ${url}; detalhes indisponíveis no navegador (TLS, porta ou serviço)`));
+    s.onclose = ev => { if(!settled) finishError(new Error(`conexão fechada em ${url} (código ${ev.code || 'desconhecido'})`)) };
+  });
+}
+
+function request(uri, payload){
+  return new Promise((res, rej) => {
+    if(!ws || ws.readyState !== 1) return rej(new Error('Sem conexão'));
+    const id = 'r' + (++seq);
+    dlog(`TX [${id}]: ssap://${uri} ${payload ? JSON.stringify(payload) : ''}`, 'l-tx');
+    pend.set(id, {res, rej});
+    ws.send(JSON.stringify({type: 'request', id, uri: 'ssap://' + uri, payload}));
+    setTimeout(() => { if(pend.has(id)){ pend.delete(id); rej(new Error('Sem resposta')) } }, 8000);
+  });
+}
+function send(uri, payload, opts = {}){
+  if(nativeMode && window.WebOsNative){
+    const id = 'r' + (++seq);
+    dlog(`TX [${id}]: ssap://${uri} ${payload ? JSON.stringify(payload) : ''}`, 'l-tx');
+    const frame = JSON.stringify({type: 'request', id, uri: 'ssap://' + uri, payload});
+    if(!opts.wait){ window.WebOsNative.send(frame); return Promise.resolve({}) }
+    return new Promise((res, rej) => {
+      pend.set(id, {res, rej}); window.WebOsNative.send(frame);
+      setTimeout(() => { if(pend.has(id)){ pend.delete(id); rej(new Error('Sem resposta')) } }, 8000);
+    });
+  }
+  return request(uri, payload);
+}
+
+function subscribeIme(){
+  const frame = JSON.stringify({type: 'subscribe', id: 'ime_sub', uri: 'ssap://com.webos.service.ime/registerRemoteKeyboard'});
+  try{
+    if(nativeMode && window.WebOsNative) window.WebOsNative.send(frame);
+    else if(ws && ws.readyState === 1) ws.send(frame);
+  }catch{}
+}
+const macs = () => store.getJSON('lgtv_macs', {});
+function parseMacList(v){
+  const out = [];
+  const list = Array.isArray(v) ? v : String(v || '').split(/[,;\s]+/);
+  for(const item of list){
+    const hex = String(item || '').replace(/[^0-9A-Fa-f]/g, '').toUpperCase();
+    if(hex.length === 12 && hex !== '000000000000'){
+      const fmt = hex.replace(/(.{2})(?=.)/g, '$1:');
+      if(!out.includes(fmt)) out.push(fmt);
+    }
+  }
+  return out;
+}
+function getAllMacs(ip){
+  const out = [];
+  const add = v => parseMacList(v).forEach(m => { if(!out.includes(m)) out.push(m) });
+  if(ip){
+    add(macs()[ip]);
+    if(window.WebOsNative && typeof window.WebOsNative.getSavedMac === 'function'){
+      try{ add(window.WebOsNative.getSavedMac(ip)) }catch{}
+    }
+    if($('#mac') && ipEl.value.trim() === ip) add($('#mac').value);
+  }
+  return out;
+}
+const getMac = ip => getAllMacs(ip)[0] || '';
+function updateMacHint(ip){
+  const h = $('#macHint'); if(!h) return;
+  const list = getAllMacs(ip || curIp || ipEl.value.trim());
+  if(list.length){
+    h.textContent = list.length > 1
+      ? `✓ MACs salvos (${list.join(' / ')}) — pronto para ligar por voz.`
+      : `✓ MAC salvo (${list[0]}) — pronto para ligar por voz.`;
+    h.style.color = 'var(--ok)';
+  }else{
+    h.textContent = '⚠ Sem MAC salvo ainda. Conecte 1x com a TV ligada ou digite o MAC da TV (Configurações › Rede).';
+    h.style.color = 'var(--yl)';
+  }
+}
+const setMac = (ip, v) => {
+  if(!ip) return;
+  const incoming = parseMacList(v);
+  if(!incoming.length) return;
+  const m = macs();
+  const merged = parseMacList([].concat(incoming, parseMacList(m[ip])));
+  m[ip] = merged.join(',');
+  store.setJSON('lgtv_macs', m);
+  if(window.WebOsNative && typeof window.WebOsNative.saveMac === 'function'){
+    try{ window.WebOsNative.saveMac(ip, m[ip]) }catch{}
+  }
+  if($('#mac') && ipEl.value.trim() === ip) $('#mac').value = merged[0];
+  updateMacHint(ip);
+};
+async function detectTvMac(){
+  if(!curIp) return;
+  const found = [];
+  const grab = v => parseMacList(v).forEach(x => { if(!found.includes(x)) found.push(x) });
+  // 1. Endpoint oficial do webOS que retorna wifiInfo.macAddress e wiredInfo.macAddress
+  try{
+    const info = await send('com.webos.service.connectionmanager/getinfo', undefined, {wait: true});
+    if(info){
+      grab(info.wifiInfo && info.wifiInfo.macAddress);
+      grab(info.wiredInfo && info.wiredInfo.macAddress);
+      grab(info.macAddress);
+    }
+  }catch{}
+  // 2. Fallback: connectionmanager/getstatus
+  try{
+    const st = await send('com.webos.service.connectionmanager/getstatus', undefined, {wait: true});
+    if(st){
+      grab(st.wifi && st.wifi.macAddress);
+      grab(st.wired && st.wired.macAddress);
+      grab(st.macAddress);
+    }
+  }catch{}
+  // 3. Fallback: system/getSystemInfo
+  try{
+    const sys = await send('system/getSystemInfo', undefined, {wait: true});
+    if(sys){
+      grab(sys.macAddress);
+      grab(sys.wifiInfo && sys.wifiInfo.macAddress);
+      grab(sys.wiredInfo && sys.wiredInfo.macAddress);
+    }
+  }catch{}
+  // 4. Fallback nativo Android: tabela ARP / ip neigh
+  if(window.WebOsNative && typeof window.WebOsNative.resolveMac === 'function'){
+    try{ grab(window.WebOsNative.resolveMac(curIp)) }catch{}
+  }
+  if(found.length){
+    setMac(curIp, found);
+    dlog('MAC(s) da TV capturado(s): ' + found.join(', '), 'l-ok');
+  }else{
+    updateMacHint(curIp);
+  }
+}
+function afterConnected(){
+  loadInstalledApps();
+  detectTvMac();
+  if($('#mac') && curIp){ $('#mac').value = getMac(curIp); updateMacHint(curIp) }
+  const known = presets.some(p => p.ip === curIp);
+  if(jumpOnConnect){ jumpOnConnect = false; if(tab === 'con') go('ctl') }
+  if(!known) setMsg('Conectado à TV. Toque em Salvar preset na guia Conexão para guardar este IP.', 'ok');
+}
+
+/* --- verificação e liberação de certificado TLS direto no navegador --- */
+let certTimer = 0, certWin = null, waitingCertIp = '';
+function stopCertWatch(){
+  if(certTimer){ clearInterval(certTimer); certTimer = 0 }
+  waitingCertIp = '';
+}
+async function probeHttp(url, ms = 850){
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), ms);
+  try{
+    await fetch(url, {mode: 'no-cors', cache: 'no-store', signal: ctrl.signal});
+    clearTimeout(t);
+    return true;
+  }catch{
+    clearTimeout(t);
+    return false;
+  }
+}
+async function probeLgTv(ip, ms = 900){
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), ms);
+  try{
+    await Promise.any([
+      fetch(`http://${ip}:1964/`, {mode: 'no-cors', cache: 'no-store', signal: ctrl.signal}),
+      fetch(`http://${ip}:1527/`, {mode: 'no-cors', cache: 'no-store', signal: ctrl.signal})
+    ]);
+    clearTimeout(t);
+    return ip;
+  }catch{
+    clearTimeout(t);
+    return null;
+  }
+}
+
+function startCertUnlock(ip){
+  stopCertWatch();
+  waitingCertIp = ip;
+  try{ certWin = window.open(`https://${ip}:3001/`, 'lgtv_cert') }catch{}
+  setMsg(`Na aba aberta (https://${ip}:3001), clique em "Avançado" › "Ir para ${ip} (não seguro)". Assim que abrir "Hello world", esta página conecta sozinha!`);
+  const started = Date.now();
+  certTimer = setInterval(async () => {
+    if(Date.now() - started > 120000){ stopCertWatch(); return }
+    const ok = await probeHttp(`https://${ip}:3001/`, 650);
+    if(ok && waitingCertIp === ip){
+      stopCertWatch();
+      try{ if(certWin && !certWin.closed) certWin.close() }catch{}
+      try{ window.focus() }catch{}
+      if($('#certHelp')) $('#certHelp').hidden = true;
+      connect(ip, true);
+    }
+  }, 750);
+}
+window.addEventListener('focus', async () => {
+  if(!waitingCertIp || tvOn) return;
+  const ip = waitingCertIp;
+  if(await probeHttp(`https://${ip}:3001/`, 700)){
+    stopCertWatch();
+    try{ if(certWin && !certWin.closed) certWin.close() }catch{}
+    if($('#certHelp')) $('#certHelp').hidden = true;
+    connect(ip, true);
+  }
+});
+
+function showCertHelp(ip, tvConfirmed){
+  const box = $('#certHelp'); if(!box) return;
+  box.textContent = '';
+  const title = el('b', null, tvConfirmed
+    ? `TV LG encontrada em ${ip}! Falta liberar o acesso HTTPS no navegador (só precisa 1 vez):`
+    : `Para conectar direto pelo navegador em ${ip}:`);
+  const steps = el('div', 'mut', '1. Clique no botão verde abaixo.  2. Na aba que abrir, clique em "Avançado" › "Ir para ' + ip + ' (não seguro)".  3. A aba fechará e o controle conectará automaticamente.');
+  steps.style.margin = '4px 0 8px';
+  const btn = el('button', 'go', `🔓 Liberar Certificado da TV (${ip})`);
+  btn.type = 'button';
+  btn.onclick = () => startCertUnlock(ip);
+  box.append(title, steps, btn);
+  box.hidden = false;
+}
+
+/* --- busca de TVs LG na rede (SSDP/TCP nativo no APK ou HTTP no navegador) --- */
+function nativeDiscoverTvs(timeoutMs = 4500){
+  if(!window.WebOsNative || typeof window.WebOsNative.discoverAsync !== 'function') return Promise.resolve([]);
+  return new Promise(res => {
+    let done = false;
+    const finish = list => { if(done) return; done = true; clearTimeout(t); res(Array.isArray(list) ? list : []) };
+    const t = setTimeout(() => finish([]), timeoutMs);
+    window.__webosNativeDiscovered = list => finish(list);
+    try{ window.WebOsNative.discoverAsync() }catch{ finish([]) }
+  });
+}
+
+async function discoverTvs(){
+  const btn = $('#btnDiscover'), box = $('#discBox');
+  if(btn) btn.disabled = true;
+  if($('#certHelp')) $('#certHelp').hidden = true;
+  setMsg('Procurando TV LG ligada na sua rede Wi-Fi…');
+
+  const found = [];
+  const nativeFound = await nativeDiscoverTvs();
+  nativeFound.forEach(ip => { if(ip && !found.includes(ip)) found.push(ip) });
+
+  if(!found.length){
+    const prefixes = new Set();
+    const addIpPrefix = s => { const m = /^(\d+\.\d+\.\d+)\.\d+$/.exec((s || '').trim()); if(m) prefixes.add(m[1]) };
+    addIpPrefix(ipEl.value);
+    presets.forEach(p => addIpPrefix(p.ip));
+    const common = ['192.168.15', '192.168.0', '192.168.1', '192.168.2', '192.168.3', '192.168.18', '192.168.68', '192.168.100', '10.0.0'];
+
+    // Descobre quais faixas de roteador respondem na rede atual
+    const gwChecks = await Promise.all(common.map(async pre => (await probeHttp(`http://${pre}.1/`, 450)) ? pre : null));
+    gwChecks.filter(Boolean).forEach(pre => prefixes.add(pre));
+    if(!prefixes.size) ['192.168.15', '192.168.0', '192.168.1'].forEach(pre => prefixes.add(pre));
+
+    for(const pre of prefixes){
+      setMsg(`Verificando faixa ${pre}.x na rede…`);
+      const hosts = [];
+      for(let i = 2; i <= 254; i++) hosts.push(`${pre}.${i}`);
+      for(let i = 0; i < hosts.length; i += 36){
+        const batch = hosts.slice(i, i + 36);
+        const res = await Promise.all(batch.map(h => probeLgTv(h, 700)));
+        res.filter(Boolean).forEach(ip => { if(!found.includes(ip)) found.push(ip) });
+        if(found.length && i >= 36) break;
+      }
+      if(found.length) break;
+    }
+  }
+
+  if(btn) btn.disabled = false;
+  if(!found.length){
+    if(box) box.hidden = true;
+    setMsg('Nenhuma TV LG respondeu automaticamente. Confira na TV em Configurações › Geral › Rede o IP dela, digite acima e clique em Conectar.', 'er');
+    return [];
+  }
+
+  let changed = false;
+  found.forEach((ip, idx) => {
+    if(!presets.some(p => p.ip === ip)){
+      presets.push({id: uid(), name: found.length === 1 ? 'Minha TV LG' : `TV LG ${idx + 1}`, ip});
+      changed = true;
+    }
+  });
+  if(changed){ savePresets(); renderPresets() }
+
+  if(box){
+    box.textContent = '';
+    found.forEach(ip => {
+      const p = presets.find(x => x.ip === ip);
+      const b = el('button', 'chip', `📺 ${(p && p.name) || 'TV LG'} (${ip})`);
+      b.type = 'button';
+      b.onclick = () => connect(ip, true);
+      box.append(b);
+    });
+    box.hidden = false;
+  }
+
+  ipEl.value = found[0];
+  setMsg(`TV LG encontrada no IP ${found[0]}! Conectando…`, 'ok');
+  connect(found[0], false);
+  return found;
+}
+
+async function connect(ipArg, manual = false){
+  const ip = (ipArg == null ? ipEl.value : ipArg).trim();
+  if(!/^[\w.\-]+$/.test(ip)) return setMsg('Informe um IP válido ou clique em Procurar TV na rede.', 'er');
+  if($('#mac') && $('#mac').value.trim() && ipEl.value.trim() === ip) setMac(ip, $('#mac').value.trim());
+  const my = ++connSeq;
+  stopCertWatch();
+  jumpOnConnect = manual;
+  curIp = ip; ipEl.value = ip; store.set('lgtv_ip', ip);
+  const p = presets.find(x => x.ip === ip);
+  activeId = p ? p.id : ''; store.set('lgtv_active', activeId);
+  renderPresets(); updateChip();
+  if($('#certHelp')) $('#certHelp').hidden = true;
+  if(window.WebOsNative && typeof window.WebOsNative.connect === 'function'){
+    const w = ws; ws = null;
+    if(w) try{ w.close() }catch{}
+    closePtr();
+    nativeMode = true;
+    setState('wait', 'Conectando…');
+    setMsg('Conectando à TV…');
+    window.WebOsNative.connect(ip, getKey(ip));
+    return;
+  }
+  disconnect(true);
+  setState('wait', 'Conectando…');
+  setMsg('Conectando à TV…');
+
+  const urls = [`wss://${ip}:3001`, `ws://${ip}:3000`];
+  let sock = null;
+  for(const u of urls){
+    try{ sock = await openSocket(u, 3500); break }catch{}
+  }
+  if(my !== connSeq){ if(sock) try{ sock.close() }catch{}; return }
+  if(!sock){
+    setState('', 'Desconectado');
+    if(tab !== 'con') go('con');
+    const tvAlive = !!(await probeLgTv(ip, 900));
+    if(my !== connSeq) return;
+    if(tvAlive){
+      setMsg(`Sua TV LG em ${ip} está ligada, mas o navegador precisa que você autorize o certificado HTTPS dela 1 vez abaixo.`, 'er');
+      showCertHelp(ip, true);
+    }else{
+      setMsg(`Não foi possível conectar em ${ip}. Se a TV estiver ligada, autorize o certificado abaixo ou clique em "Procurar TV na rede" caso o IP tenha mudado.`, 'er');
+      showCertHelp(ip, false);
+    }
+    return;
+  }
+  ws = sock;
+  ws.onmessage = onMsg;
+  ws.onerror = () => setMsg('Conexão WebSocket caiu durante o pareamento.', 'er');
+  ws.onclose = ev => {
+    if(ws === sock){
+      setState('', 'Desconectado');
+      setMsg(`Conexão encerrada pela TV (código ${ev.code || 'desconhecido'}).`, 'er');
+      ws = null; closePtr();
+    }
+  };
+  const reg = {type: 'register', id: 'register_0', payload: {forcePairing: false, pairingType: 'PROMPT', manifest}};
+  const key = getKey(ip);
+  if(key) reg.payload['client-key'] = key;
+  ws.send(JSON.stringify(reg));
+  setMsg(key ? 'Autenticando na TV…' : 'Olhe para a tela da TV e clique em PERMITIR / ACEITAR com o controle remoto.');
+}
+
+function disconnect(silent){
+  const w = ws; ws = null;
+  if(w) try{ w.close() }catch{}
+  closePtr();
+  if(window.WebOsNative && typeof window.WebOsNative.disconnect === 'function'){
+    try{ window.WebOsNative.disconnect() }catch{}
+  }
+  if(!silent) setState('', 'Desconectado');
+}
+function closePtr(){ if(ptr){ try{ ptr.close() }catch{} ptr = null } }
+
+async function onMsg(ev){
+  let m; try{ m = JSON.parse(ev.data) }catch{ return }
+  if(m.id === 'ime_sub'){ if(m.payload) onIme(m.payload); return }
+  if(m.type === 'response' && m.id === 'register_0' && m.payload && m.payload.pairingType === 'PROMPT'){
+    setState('wait', 'Autorizar na TV');
+    setMsg('Pedido enviado! Confirme clicando em PERMITIR / ACEITAR na tela da sua TV LG.', 'ok');
+    return;
+  }
+  if(m.type === 'registered'){
+    if(m.payload && m.payload['client-key']) setKey(curIp, m.payload['client-key']);
+    setState('on', 'Conectado');
+    setMsg('Conectado à TV!', 'ok');
+    renderPresets(); afterConnected(); subscribeIme();
+    if(wakePending){
+      wakePending = false;
+      wakeRetrying = false;
+      send('com.webos.service.tvpower/power/turnOnScreen', {standbyMode: 'active'}, {wait: true})
+        .catch(() => send('com.webos.service.tvpower/power/turnOnScreen', {}).catch(() => {}));
+      send('audio/setMute', {mute: false}).catch(() => {});
+      screenSleeping = false; muted = false;
+      snack('TV ligada e conectada!', 'ok');
+    }
+    try{
+      const r = await request('com.webos.service.networkinput/getPointerInputSocket');
+      if(nativeMode && window.WebOsNative){
+        window.WebOsNative.openPointer(r.socketPath);
+        ptr = {readyState: 1, send: data => window.WebOsNative.send(JSON.stringify({type: 'pointer', command: data})), close: () => {}};
+      }else{
+        let sp = r.socketPath;
+        try{ const u = new URL(sp); u.hostname = curIp; sp = u.href }catch{}
+        ptr = await openSocket(sp);
+        ptr.onclose = () => { ptr = null };
+      }
+    }catch{ setMsg('Conectado, mas o canal de botões falhou. Volume, canais e apps funcionam.', 'er') }
+    return;
+  }
+  if(m.type === 'response' && pend.has(m.id)){
+    dlog(`RX [${m.id}]: ${JSON.stringify(m.payload)}`, m.payload && m.payload.returnValue === false ? 'l-er' : 'l-rx');
+    const p = pend.get(m.id); pend.delete(m.id);
+    (m.payload && m.payload.returnValue === false) ? p.rej(new Error(m.payload.errorText || 'Falha')) : p.res(m.payload || {});
+    return;
+  }
+  if(m.type === 'error'){
+    dlog(`ERR [${m.id || '-'}]: ${m.error}`, 'l-er');
+    if(pend.has(m.id)){ const p = pend.get(m.id); pend.delete(m.id); p.rej(new Error(m.error)) }
+    else{
+      setMsg('Erro: ' + m.error, 'er');
+      if(m.id === 'register_0'){
+        if(/401|rejected|cancel|denied|not\s*authenticated/i.test(m.error || '')) setKey(curIp, '');
+        setState('', 'Desconectado'); renderPresets();
+      }
+    }
+  }
+}
+
+let autoSelectToken = 0;
+function cancelAutoSelect(){ autoSelectToken++ }
+
+function sendKey(name, internal = false){
+  if(!internal) cancelAutoSelect();
+  if(ptr && ptr.readyState === 1){ ptr.send(`type:button\nname:${name}\n\n`); dlog('KEY: ' + name, 'l-tx'); if(!internal) buzz() }
+  else if(nativeMode && window.WebOsNative){
+    window.WebOsNative.send(JSON.stringify({type: 'key', name}));
+    dlog('KEY: ' + name, 'l-tx'); if(!internal) buzz();
+  }
+  else if(!internal){
+    if(nativeMode) setMsg('Aguardando o canal de botões da TV…', 'er');
+    else setMsg('Canal de botões indisponível. Reconecte.', 'er');
+  }
+}
+async function ssap(uri, payload, toggle, opts){
+  buzz();
+  try{
+    if(toggle === 'mute'){ muted = !muted; payload = {mute: muted} }
+    return await send(uri, payload, opts);
+  }catch(e){ setMsg(e.message, 'er') }
+}
+
+/* --- Ligar TV e Modo Espera (pelo navegador) --- */
+async function sleepTv(){
+  buzz();
+  if(!tvOn) return snack('A TV já está desconectada.', 'er');
+  try{
+    await send('com.webos.service.tvpower/power/turnOffScreen', {standbyMode: 'active'}, {wait: true})
+      .catch(() => send('com.webos.service.tvpower/power/turnOffScreen', {}, {wait: true}));
+    await send('audio/setMute', {mute: true}).catch(() => {});
+    screenSleeping = true; muted = true;
+    snack('Modo Espera ativo (tela e som desligados). Clique em ⏻ Ligar para religar!', 'ok');
+  }catch(e){
+    snack('Sua TV não aceitou apagar a tela neste app aberto: ' + (e.message || 'tente na tela Home'), 'er');
+  }
+}
+
+let wakingNow = false;
+async function powerOnTv(){
+  buzz();
+  if(tvOn){
+    try{
+      await send('com.webos.service.tvpower/power/turnOnScreen', {standbyMode: 'active'}, {wait: true})
+        .catch(() => send('com.webos.service.tvpower/power/turnOnScreen', {}, {wait: true}));
+      if(screenSleeping || muted){
+        await send('audio/setMute', {mute: false}).catch(() => {});
+        screenSleeping = false; muted = false;
+      }
+      snack('TV religada!', 'ok');
+    }catch{
+      sendKey('HOME');
+      snack('Comando Ligar enviado!', 'ok');
+    }
+    return;
+  }
+
+  if(wakingNow) return;
+  const ip = (curIp || ipEl.value || '').trim();
+  if(!/^[\w.\-]+$/.test(ip)){ go('con'); return setMsg('Informe o IP da TV para ligar.', 'er') }
+
+  wakingNow = true;
+  wakePending = true;
+  wakeRetrying = true;
+  setState('wait', 'Ligando…');
+
+  const macList = getAllMacs(ip);
+  const macCsv = macList.join(',');
+  if(macList.length){
+    snack(`Ligando TV (${ip} · ${macList[0]})…`, 'ok');
+  }else{
+    snack(`Tentando ligar TV (${ip})… (sem MAC salvo ainda)`);
+  }
+
+  const fireWol = () => {
+    if(!window.WebOsNative || !macCsv) return;
+    try{
+      if(typeof window.WebOsNative.wake === 'function') window.WebOsNative.wake(ip, macCsv);
+      else if(typeof window.WebOsNative.wakeOnLan === 'function') window.WebOsNative.wakeOnLan(macCsv, ip);
+    }catch{}
+  };
+  const fireDial = () => {
+    ['http://' + ip + ':1688/apps/YouTube', 'http://' + ip + ':1688/apps/com.webos.app.livetv', 'http://' + ip + ':9080/'].forEach(u => {
+      fetch(u, {method: 'POST', mode: 'no-cors', cache: 'no-store'}).catch(() => {});
+    });
+  };
+
+  fireWol();
+  fireDial();
+
+  // No APK (ponte nativa com TLS), dispara rajadas WoL e faz até 3 tentativas espaçadas de reconexão enquanto a TV acorda
+  if(window.WebOsNative && typeof window.WebOsNative.connect === 'function'){
+    const delays = [1800, 2600, 3200];
+    for(let attempt = 0; attempt < delays.length; attempt++){
+      await new Promise(r => setTimeout(r, delays[attempt]));
+      if(tvOn || !wakePending) break;
+      if(attempt > 0){ fireWol(); fireDial() }
+      connect(ip, true);
+      // Aguarda janela curta para a conexão SSAP responder antes da próxima tentativa
+      for(let w = 0; w < 8; w++){
+        if(tvOn || !wakePending) break;
+        await new Promise(r => setTimeout(r, 350));
+      }
+      if(tvOn || !wakePending) break;
+    }
+    wakingNow = false;
+    wakeRetrying = false;
+    if(!tvOn && wakePending){
+      wakePending = false;
+      setState('', 'Desconectado');
+      if(!macList.length){
+        snack('Sem MAC da TV salvo! Ligue 1x pelo controle físico e conecte o app para capturar o MAC automaticamente (ou digite na aba Conexão).', 'er');
+      }else{
+        snack('Sinal WoL enviado para ' + macList[0] + '. Se a TV não ligou, ative na TV: Configurações › Geral › Dispositivos Externos › Ligar via Wi-Fi (Mobile TV On) e Início Rápido+.', 'er');
+      }
+      setTimeout(() => { clearTimeout(snackT); snackT = setTimeout(() => { $('#snack').hidden = true }, 7500) }, 50);
+    }
+    return;
+  }
+
+  // Tenta reconectar via WSS/WS caso a TV esteja em espera ativa ou acabando de acordar
+  let woke = false;
+  for(let attempt = 0; attempt < 3; attempt++){
+    for(const u of [`wss://${ip}:3001`, `ws://${ip}:3000`]){
+      try{
+        const testSock = await openSocket(u, 2200);
+        try{ testSock.close() }catch{}
+        woke = true;
+        break;
+      }catch{}
+    }
+    if(woke) break;
+    await new Promise(r => setTimeout(r, 900));
+  }
+
+  wakingNow = false;
+  wakeRetrying = false;
+  if(woke){
+    connect(ip, true);
+  }else{
+    wakePending = false;
+    setState('', 'Desconectado');
+    snack('Em Desligar Total a TV desliga o Wi-Fi do navegador. Ligue 1x pelo controle físico e use "🌙 Espera" para desligar/ligar pelo navegador!', 'er');
+    setTimeout(() => { clearTimeout(snackT); snackT = setTimeout(() => { $('#snack').hidden = true }, 7500) }, 50);
+  }
+}
+
+/* ===================== presets de IP ===================== */
+const uid = () => 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+const validIp = ip => /^[\w.\-]+$/.test(ip);
+function savePresets(){ store.setJSON('lgtv_presets', presets) }
+
+function renderPresets(){
+  const list = $('#preList'); list.textContent = '';
+  $('#preEmpty').hidden = presets.length > 0;
+  const ks = keys();
+  presets.forEach(p => {
+    const li = el('li', 'pre' + (p.id === activeId ? ' on' : '')); li.dataset.id = p.id;
+    const main = el('button', 'pre-main'); main.dataset.act = 'use';
+    main.setAttribute('aria-label', `Conectar em ${p.name}, ${p.ip}`);
+    const sub = p.ip + (ks[p.ip] ? '  · pareada' : '') + (p.id === defaultId ? '  · padrão' : '');
+    main.append(el('b', null, p.name), el('small', null, sub));
+    const star = el('button', 'sm star', p.id === defaultId ? '★' : '☆'); star.dataset.act = 'star';
+    star.setAttribute('aria-pressed', p.id === defaultId);
+    star.setAttribute('aria-label', 'Conectar automaticamente ao abrir (padrão)');
+    const edit = el('button', 'sm', 'Editar'); edit.dataset.act = 'edit';
+    const del = el('button', 'sm', 'Excluir'); del.dataset.act = 'del';
+    li.append(main, star, edit, del);
+    list.append(li);
+  });
+}
+$('#preList').addEventListener('click', e => {
+  const b = e.target.closest('button[data-act]'); if(!b) return;
+  const id = b.closest('li').dataset.id, p = presets.find(x => x.id === id); if(!p) return;
+  const act = b.dataset.act;
+  if(act === 'use'){ connect(p.ip, true) }
+  else if(act === 'star'){ defaultId = defaultId === id ? '' : id; store.set('lgtv_default', defaultId); renderPresets() }
+  else if(act === 'edit'){
+    editingId = id; pname.value = p.name; ipEl.value = p.ip;
+    if($('#mac')) $('#mac').value = getMac(p.ip);
+    $('#btnSave').textContent = 'Atualizar preset'; $('#btnCancelEdit').hidden = false; pname.focus();
+  }else if(act === 'del'){
+    if(b.dataset.armed){
+      presets = presets.filter(x => x.id !== id);
+      if(defaultId === id){ defaultId = ''; store.set('lgtv_default', '') }
+      if(activeId === id){ activeId = ''; store.set('lgtv_active', '') }
+      if(editingId === id) cancelEdit();
+      savePresets(); renderPresets(); updateChip();
+    }else{
+      b.dataset.armed = '1'; b.textContent = 'Confirmar?';
+      setTimeout(() => { if(b.isConnected){ delete b.dataset.armed; b.textContent = 'Excluir' } }, 3000);
+    }
+  }
+});
+function cancelEdit(){ editingId = ''; $('#btnSave').textContent = 'Salvar preset'; $('#btnCancelEdit').hidden = true; pname.value = '' }
+$('#btnCancelEdit').onclick = cancelEdit;
+$('#btnSave').onclick = () => {
+  const ip = ipEl.value.trim();
+  if(!validIp(ip)) return setMsg('Informe um IP válido para salvar.', 'er');
+  let p = editingId ? presets.find(x => x.id === editingId) : presets.find(x => x.ip === ip);
+  const typed = pname.value.trim();
+  if(p){ p.ip = ip; if(typed) p.name = typed }
+  else{ p = {id: uid(), name: typed || ('TV ' + (presets.length + 1)), ip}; presets.push(p) }
+  if($('#mac') && $('#mac').value.trim()) setMac(ip, $('#mac').value.trim());
+  savePresets(); cancelEdit(); renderPresets(); updateChip();
+  setMsg(`Preset "${p.name}" salvo.`, 'ok');
+};
+$('#btnConn').onclick = () => connect(ipEl.value, true);
+$('#btnDiscover').onclick = () => discoverTvs();
+if($('#mac')){
+  ['change', 'blur'].forEach(ev => $('#mac').addEventListener(ev, () => {
+    const ip = (ipEl.value || curIp || '').trim();
+    if(ip && $('#mac').value.trim()) setMac(ip, $('#mac').value.trim());
+    else updateMacHint(ip);
+  }));
+}
+[ipEl, pname].forEach(i => i.addEventListener('keydown', e => { if(e.key === 'Enter') connect(ipEl.value, true) }));
+
+/* --- envio de texto para a TV (serviço IME do webOS) --- */
+const tvCmd = (kind, payload, opts) => send('com.webos.service.ime/' + kind, payload, opts);
+function kbHint(t){
+  $$('.kb-hint').forEach(h => { h.textContent = t });
+  if(t) setTimeout(() => { $$('.kb-hint').forEach(h => { if(h.textContent === t) h.textContent = '' }) }, 4500);
+}
+function noField(text){
+  if(text && /^\d+$/.test(text) && ptr && ptr.readyState === 1){ for(const d of text) sendKey(d); return }
+  if(Date.now() - tvFailAt < 1500) return;
+  tvFailAt = Date.now();
+  const t = 'Nenhum campo de texto ativo na TV. Abra a busca do app e tente de novo.';
+  kbHint(t); snack(t, 'er');
+}
+function tvFlush(){
+  clearTimeout(tvTimer); tvTimer = 0;
+  if(!tvBuf) return;
+  const t = tvBuf; tvBuf = '';
+  tvCmd('insertText', {text: t, replace: 0}).catch(() => noField(t));
+}
+function tvType(text){
+  tvBuf += text; tvShadow += text;
+  clearTimeout(tvTimer); tvTimer = setTimeout(tvFlush, 70);
+}
+function tvBack(){
+  tvFlush(); tvShadow = tvShadow.slice(0, -1);
+  tvCmd('deleteCharacters', {count: 1}).catch(() => noField());
+}
+function tvEnter(){
+  tvFlush(); tvShadow = '';
+  tvCmd('sendEnterKey', undefined, {wait: true}).catch(() => sendKey('ENTER'));
+}
+async function tvClear(){
+  tvFlush();
+  const n = Math.max(tvShadow.length, 60); tvShadow = '';
+  try{
+    await tvCmd('insertText', {text: '', replace: 1}, {wait: true});
+  }catch{
+    tvCmd('deleteCharacters', {count: n}).catch(() => noField());
+  }
+}
+async function tvSendWhole(text, withEnter = false){
+  const val = String(text || '');
+  tvFlush();
+  try{
+    await tvCmd('insertText', {text: val, replace: 1}, {wait: true});
+    tvShadow = val;
+    if(withEnter){
+      setTimeout(() => tvEnter(), 220);
+      snack(`Enviado: “${val}”`, 'ok');
+    }else{
+      snack('Texto enviado ao campo da TV.', 'ok');
+    }
+  }catch{
+    noField(val);
+  }
+}
+async function sendTitle(title){
+  tvFlush();
+  try{
+    if(tvShadow) await tvCmd('deleteCharacters', {count: tvShadow.length});
+    await tvCmd('insertText', {text: title, replace: 0});
+    tvShadow = title; snack('Título enviado ao campo da TV.', 'ok');
+  }catch{ noField() }
+}
+
+function cancelPendingSearch(){
+  if(pendingTvSearch && pendingTvSearch.timers){
+    pendingTvSearch.timers.forEach(t => clearTimeout(t));
+  }
+  pendingTvSearch = null;
+}
+async function getFgApp(){
+  try{
+    const r = await send('com.webos.applicationManager/getForegroundAppInfo', undefined, {wait: true});
+    return (r && r.appId) || '';
+  }catch{ return '' }
+}
+// Navega e clica automaticamente no filme e na opção do app dentro da Busca Geral da TV
+async function scheduleSearchAutoSelect(delayMs = 2500){
+  const tok = ++autoSelectToken;
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  await wait(700);
+  if(tok !== autoSelectToken || !tvOn) return;
+  const baseFg = await getFgApp();
+
+  const enteredStreamingApp = async () => {
+    const cur = await getFgApp();
+    if(!cur) return false;
+    const isSystemUi = /^com\.webos\.app\.(voice|search|discovery|home|livetv|hdmi\d*)$/i.test(cur);
+    if(!isSystemUi && (cur !== baseFg || /voice|search|discovery/i.test(baseFg))){
+      dlog(`Auto-Open: aplicativo iniciado (${cur})`, 'l-ok');
+      snack('Abrindo o título escolhido no aplicativo!', 'ok');
+      return true;
+    }
+    return false;
+  };
+
+  await wait(Math.max(600, delayMs - 700));
+  if(tok !== autoSelectToken || !tvOn || tvFocused) return;
+  if(await enteredStreamingApp()) return;
+
+  // Passo 1: desce do campo de busca para o filme / opção do app e confirma
+  dlog('Auto-Open: selecionando resultado na Busca da TV (▼ + OK)', 'l-tx');
+  sendKey('DOWN', true);
+  await wait(420);
+  if(tok !== autoSelectToken || !tvOn) return;
+  sendKey('ENTER', true);
+
+  await wait(1800);
+  if(tok !== autoSelectToken || !tvOn) return;
+  if(await enteredStreamingApp()) return;
+
+  // Passo 2: confirma o botão "Assistir no App" na ficha do título
+  dlog('Auto-Open: confirmando opção do aplicativo (OK)', 'l-tx');
+  sendKey('ENTER', true);
+
+  await wait(1900);
+  if(tok !== autoSelectToken || !tvOn) return;
+  if(await enteredStreamingApp()) return;
+
+  // Passo 3: caso uma barra de filtro (ex: "Tudo") tenha recebido o 1º foco, desce mais uma linha e abre
+  dlog('Auto-Open: tentando linha abaixo (▼ + OK)', 'l-tx');
+  sendKey('DOWN', true);
+  await wait(420);
+  if(tok !== autoSelectToken || !tvOn) return;
+  sendKey('ENTER', true);
+
+  await wait(1700);
+  if(tok !== autoSelectToken || !tvOn) return;
+  if(await enteredStreamingApp()) return;
+  sendKey('ENTER', true);
+}
+
+function startPendingSearch(q, retryDelays = [], autoSelect = false){
+  cancelPendingSearch();
+  cancelAutoSelect();
+  const state = {q, at: Date.now(), sent: false, autoSelect, timers: []};
+  pendingTvSearch = state;
+  retryDelays.forEach(ms => {
+    state.timers.push(setTimeout(() => {
+      if(pendingTvSearch === state && !state.sent) deliverPendingSearch('timer');
+    }, ms));
+  });
+}
+async function deliverPendingSearch(src){
+  const st = pendingTvSearch;
+  if(!st || st.sent) return;
+  if(Date.now() - st.at > 25000){ cancelPendingSearch(); return }
+  st.sent = true;
+  st.timers.forEach(t => clearTimeout(t));
+  try{
+    dlog(`Auto-IME (${src}) enviando "${st.q}" + Enter`, 'l-ok');
+    await tvCmd('insertText', {text: st.q, replace: 1}, {wait: true});
+    tvShadow = st.q;
+    setTimeout(() => {
+      tvEnter();
+      if(st.autoSelect) scheduleSearchAutoSelect(2500);
+      if(pendingTvSearch === st) pendingTvSearch = null;
+    }, 320);
+  }catch(e){
+    st.sent = false;
+    dlog(`Auto-IME (${src}) aguardando campo: ${e.message}`, 'l-rx');
+  }
+}
+
+function setKbBadge(on, type){
+  $('#kbDot').classList.toggle('on', on);
+  const labels = {password: 'senha', number: 'número', url: 'endereço', phonenumber: 'telefone', email: 'e-mail'};
+  $('#kbStatus').textContent = on
+    ? 'Campo de texto ativo na TV' + (labels[type] ? ' (' + labels[type] + ')' : '')
+    : 'Digite para enviar ao campo de texto aberto na TV.';
+}
+
+/* Campo da guia Teclado: evita cortes do corretor Android e permite editar/apagar com precisão */
+const live = $('#tvLive'); let liveVal = '', isComposing = false;
+function liveReset(){ live.value = ''; liveVal = '' }
+live.addEventListener('compositionstart', () => { isComposing = true });
+live.addEventListener('compositionend', () => {
+  isComposing = false;
+  if(tvOn && live.value !== liveVal){
+    liveVal = live.value;
+    tvCmd('insertText', {text: live.value, replace: 1}).catch(() => {});
+    tvShadow = live.value;
+  }
+});
+live.addEventListener('input', () => {
+  if(!tvOn || isComposing) return;
+  const nv = live.value;
+  liveVal = nv;
+  tvShadow = nv;
+  clearTimeout(tvTimer);
+  tvTimer = setTimeout(() => {
+    tvCmd('insertText', {text: liveVal, replace: 1}).catch(() => noField(liveVal));
+  }, 180);
+});
+live.addEventListener('keydown', e => {
+  if(e.key === 'Backspace' && !live.value){
+    e.preventDefault();
+    tvBack();
+    return;
+  }
+  if(e.key === 'Enter'){
+    e.preventDefault();
+    tvSendWhole(live.value, true);
+  }
+});
+
+// Eventos de campo de texto da TV: NÃO rouba mais a página nem apaga o que você está digitando!
+function onIme(p){
+  dlog('IME: ' + JSON.stringify(p), 'l-rx');
+  const w = p && p.currentWidget; if(!w) return;
+  if(w.focus){
+    tvFocused = true; tvShadow = typeof w.text === 'string' ? w.text : '';
+    setKbBadge(true, w.contentType);
+    if(pendingTvSearch && !pendingTvSearch.sent && Date.now() - pendingTvSearch.at < 25000){
+      deliverPendingSearch('ime');
+      return;
+    }
+    if(tab === 'kbd' && !live.value && tvShadow){
+      live.value = tvShadow; liveVal = tvShadow;
+    }else if(tab !== 'kbd' && !modalOpen() && $('#imeBanner')){
+      $('#imeBanner').hidden = false;
+    }
+  }else{
+    tvFocused = false; setKbBadge(false);
+    if($('#imeBanner')) $('#imeBanner').hidden = true;
+  }
+}
+
+/* ===================== pesquisa de conteúdo ===================== */
+const TM = {key: store.get('tmdb_key') || ''};
+let sKind = 'all', sSeq = 0, sTimer = 0;
+let dest = store.get('lgtv_dest') || 'tv';
+
+function launchUniversalSearch(q, autoSelect = true){
+  startPendingSearch(q, [1400, 2800], autoSelect);
+  send('system.launcher/launch', {
+    id: 'com.webos.app.voice',
+    params: {activateType: 'mrcu', launchMode: 'vkb'}
+  }, {wait: true}).catch(() => {
+    ssap('system.launcher/launch', {
+      id: 'com.webos.app.search',
+      params: {query: q, keyword: q}
+    }, null, {wait: true}).then(r => {
+      if(r && autoSelect){
+        setTimeout(() => { if(pendingTvSearch && !pendingTvSearch.sent) scheduleSearchAutoSelect(2000) }, 1600);
+      }
+    });
+  });
+}
+
+const DEST = {
+  tv: {
+    name: 'Toda a TV',
+    run: q => launchUniversalSearch(q)
+  },
+  youtube: {
+    name: 'YouTube',
+    run: q => {
+      cancelPendingSearch();
+      ssap('system.launcher/launch', {
+        id: 'youtube.leanback.v4',
+        params: {contentTarget: 'https://www.youtube.com/tv#/search?q=' + encodeURIComponent(q)}
+      }, null, {wait: true});
+    }
+  },
+  netflix: {
+    name: 'Netflix',
+    run: q => {
+      startPendingSearch(q);
+      ssap('system.launcher/launch', {
+        id: 'netflix',
+        params: {contentTarget: 'm=https://www.netflix.com/search?q=' + encodeURIComponent(q)}
+      }, null, {wait: true});
+    }
+  },
+  prime: {
+    name: 'Prime Video',
+    run: q => {
+      startPendingSearch(q);
+      ssap('system.launcher/launch', {
+        id: 'amazon',
+        params: {contentTarget: 'https://app.primevideo.com/search?phrase=' + encodeURIComponent(q)}
+      }, null, {wait: true});
+    }
+  },
+  disney: {
+    name: 'Disney+',
+    run: q => {
+      startPendingSearch(q);
+      ssap('system.launcher/launch', {id: 'com.disney.disneyplus-prod'}, null, {wait: true});
+    }
+  },
+  web: {
+    name: 'Navegador',
+    run: (q, kind) => {
+      cancelPendingSearch();
+      const text = q + (kind === 'movie' ? ' filme' : kind === 'tv' ? ' série' : '');
+      ssap('system.launcher/open', {target: 'https://www.google.com/search?q=' + encodeURIComponent(text)}, null, {wait: true});
+    }
+  }
+};
+if(!DEST[dest]) dest = 'tv';
+
+function showOnTv(q, d = dest, kind = 'all'){
+  q = (q || '').trim();
+  if(!q) return snack('Digite o que você quer buscar.', 'er');
+  if(!tvOn) return snack('Conecte a uma TV para buscar nela.', 'er');
+  const D = DEST[d] || DEST.tv;
+  D.run(q, kind);
+  snack(d === 'disney'
+    ? 'Abrindo Disney+ (para pesquisar no catálogo Disney+ automaticamente, use “Toda a TV”).'
+    : 'Buscando “' + q + '” em ' + D.name + '…', 'ok');
+}
+
+/* ---------- links diretos de títulos para abrir app + filme/série na TV ---------- */
+const resolving = new Map(), tried = new Map();
+let linkCache = store.getJSON('lgtv_links_v4', {});
+function saveLinkCache(){
+  const entries = Object.entries(linkCache);
+  if(entries.length > 260){
+    entries.sort((a, b) => ((b[1] && b[1].resolvedAt) || 0) - ((a[1] && a[1].resolvedAt) || 0));
+    linkCache = Object.fromEntries(entries.slice(0, 220));
+  }
+  store.setJSON('lgtv_links_v4', linkCache);
+}
+
+let installedApps = [];
+// Nota: no webOS externo, Netflix (watch ID) e Prime Video (GTI) aceitam deep-link direto via system.launcher/launch;
+// Disney+, Globoplay, Max, Paramount+ e Apple TV abrem direto o título via Busca Universal da TV + Auto-Open.
+const canDirectLaunch = (k, v) => {
+  if(!v) return false;
+  if(k === 'netflix') return true;
+  if(k === 'prime') return v.startsWith('gti:') || /^amzn1\.dv\.gti\./.test(v);
+  return false;
+};
+const FAVAPP = {
+  globoplay: {
+    name: 'Globoplay', defId: 'globoplay', rx: /globoplay/i, provRx: /globoplay/i,
+    launch: v => { const u = `https://globoplay.globo.com/t/${v}/`; return {id: tvAppId('globoplay'), contentId: u, params: {contentTarget: u}} }
+  },
+  disney: {
+    name: 'Disney+', defId: 'com.disney.disneyplus-prod', rx: /disney/i, provRx: /disney|star\+/i,
+    launch: v => {
+      let u;
+      if(v.startsWith('browse:')) u = 'https://www.disneyplus.com/browse/' + v.slice(7);
+      else if(v.startsWith('series:')) u = 'https://www.disneyplus.com/series/wp/' + v.slice(7);
+      else u = 'https://www.disneyplus.com/movies/wd/' + v.replace(/^movie:/, '');
+      return {id: tvAppId('disney'), contentId: u, params: {contentTarget: u}};
+    }
+  },
+  prime: {
+    name: 'Prime Video', defId: 'amazon', rx: /^amazon$|prime\s*video/i, provRx: /amazon|prime/i,
+    launch: v => {
+      if(v.startsWith('id:')){
+        const id = v.slice(3), u = 'https://app.primevideo.com/detail?asin=' + id;
+        return {id: tvAppId('prime'), contentId: id, params: {contentTarget: u}};
+      }
+      const raw = v.replace(/^gti:/, '');
+      const g = /^amzn1\.dv\.gti\./.test(raw) ? raw : 'amzn1.dv.gti.' + raw;
+      return {id: tvAppId('prime'), contentId: g, params: {contentTarget: g}};
+    }
+  },
+  max: {
+    name: 'Max', defId: 'com.wbd.stream', rx: /wbd\.stream|hbomax|\bmax\b/i, provRx: /\bmax\b|hbo/i,
+    launch: v => { const u = 'https://play.max.com/' + v.replace(/^\//, ''); return {id: tvAppId('max'), contentId: u, params: {contentTarget: u}} }
+  },
+  netflix: {
+    name: 'Netflix', defId: 'netflix', rx: /^netflix$/i, provRx: /netflix/i,
+    launch: v => { const t = `m=https://www.netflix.com/watch/${v}&source_type=4`; return {id: tvAppId('netflix'), contentId: t, params: {contentTarget: t}} }
+  },
+  paramount: {
+    name: 'Paramount+', defId: 'com.paramount.plus', rx: /paramount/i, provRx: /paramount/i,
+    launch: v => { const u = `https://www.paramountplus.com/shows/video/${v}/`; return {id: tvAppId('paramount'), contentId: u, params: {contentTarget: u}} }
+  },
+  apple: {
+    name: 'Apple TV', defId: 'com.apple.appletv', rx: /apple\.appletv|apple\s*tv/i, provRx: /apple\s*tv/i,
+    launch: v => {
+      const u = v.startsWith('http') ? v : ('https://tv.apple.com/br/' + (v.startsWith('show:') ? 'show/-/' + v.slice(5) : 'movie/-/' + v.replace(/^movie:/, '')));
+      return {id: tvAppId('apple'), contentId: u, params: {contentTarget: u}};
+    }
+  }
+};
+function tvAppId(k){
+  const A = FAVAPP[k]; if(!A) return k;
+  if(installedApps.length){
+    const m = installedApps.find(a => A.rx.test(a.id) || A.rx.test(a.title));
+    if(m) return m.id;
+  }
+  return A.defId;
+}
+function isAppInstalled(k){
+  if(!installedApps.length) return true;
+  const A = FAVAPP[k]; if(!A) return false;
+  return installedApps.some(a => A.rx.test(a.id) || A.rx.test(a.title));
+}
+
+const saveFavs = () => store.setJSON('lgtv_favs', favs);
+const findFav = it => favs.find(f => favKey(f) === favKey(it));
+
+function hydrateFromCache(it){
+  const fav = findFav(it);
+  if(fav && fav.resolvedAt && (fav.v || 0) >= 4){
+    Object.assign(it, {qid: fav.qid || it.qid || '', links: fav.links || {}, providers: fav.providers || [], appleOrig: !!fav.appleOrig, resolvedAt: fav.resolvedAt, v: 4});
+    return true;
+  }
+  const c = linkCache[favKey(it)];
+  if(c && c.resolvedAt && Date.now() - c.resolvedAt < 14 * 864e5){
+    Object.assign(it, {qid: c.qid || it.qid || '', links: c.links || {}, providers: c.providers || it.providers || [], appleOrig: !!c.appleOrig, resolvedAt: c.resolvedAt, v: 4});
+    return true;
+  }
+  return false;
+}
+
+const FILM_Q = new Set(['Q11424','Q202866','Q24869','Q29168811','Q506240','Q24862']);
+const TV_Q = new Set(['Q5398426','Q1259759','Q581714','Q63952888','Q15416','Q21191270','Q7725310']);
+const EXCLUDE_Q = new Set(['Q7889','Q571','Q7725634','Q482994','Q215380','Q4167410']);
+
+function claimVal(c, p){
+  const a = c && c[p] && c[p][0] && c[p][0].mainsnak && c[p][0].mainsnak.datavalue;
+  return a ? a.value : null;
+}
+function claimIds(c, p){
+  return ((c && c[p]) || []).map(x => x && x.mainsnak && x.mainsnak.datavalue && x.mainsnak.datavalue.value && x.mainsnak.datavalue.value.id).filter(Boolean);
+}
+function claimYears(c, p){
+  return ((c && c[p]) || []).map(x => {
+    const t = x && x.mainsnak && x.mainsnak.datavalue && x.mainsnak.datavalue.value && x.mainsnak.datavalue.value.time;
+    const m = t && /([12]\d{3})/.exec(t);
+    return m ? m[1] : '';
+  }).filter(Boolean);
+}
+function extractEntityLinks(ent){
+  const c = (ent && ent.claims) || {};
+  const links = {};
+  const nf = claimVal(c, 'P1874');
+  if(nf && /^\d+$/.test(nf)) links.netflix = nf;
+
+  const pGti = claimVal(c, 'P14462'), pId = claimVal(c, 'P14440'), pAsin = claimVal(c, 'P8055');
+  if(pGti && /^[\w.\-]+$/.test(pGti)) links.prime = 'gti:' + pGti;
+  else if(pId && /^[\w.\-]+$/.test(pId)) links.prime = 'id:' + pId;
+  else if(pAsin && /^[\w.\-]+$/.test(pAsin)) links.prime = 'id:' + pAsin;
+
+  const dBrowse = claimVal(c, 'P13902'), dMov = claimVal(c, 'P7595'), dSer = claimVal(c, 'P7596');
+  if(dBrowse) links.disney = 'browse:' + dBrowse;
+  else if(dMov) links.disney = 'movie:' + dMov;
+  else if(dSer) links.disney = 'series:' + dSer;
+
+  const aMov = claimVal(c, 'P9586'), aShow = claimVal(c, 'P9751');
+  if(aMov) links.apple = 'movie:' + aMov;
+  else if(aShow) links.apple = 'show:' + aShow;
+
+  const gp = claimVal(c, 'P12356');
+  if(gp && /^[\w\-]+$/.test(gp)) links.globoplay = gp;
+
+  const mx = claimVal(c, 'P8298');
+  if(mx) links.max = mx;
+
+  const pm = claimVal(c, 'P13147');
+  if(pm && /^[\w\-]+$/.test(pm)) links.paramount = pm;
+
+  const nets = [...claimIds(c, 'P449'), ...claimIds(c, 'P750')];
+  const appleOrig = nets.includes('Q62525413');
+  const imdb = claimVal(c, 'P345') || '';
+  const tmdbMov = claimVal(c, 'P4947') || '', tmdbTv = claimVal(c, 'P4983') || '';
+  return {links, appleOrig, imdb, tmdbMov, tmdbTv};
+}
+
+async function wdGetEntities(qids){
+  if(!qids.length) return {};
+  const u = 'https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&origin=*&props=claims&ids=' + qids.slice(0, 45).join('|');
+  const r = await fetch(u);
+  if(!r.ok) throw new Error('Wikidata ' + r.status);
+  const d = await r.json();
+  return d.entities || {};
+}
+
+async function wdFindEntityForTitle(title, kind, year){
+  for(const lang of ['pt', 'en']){
+    const su = `https://www.wikidata.org/w/api.php?action=wbsearchentities&format=json&origin=*&language=${lang}&uselang=${lang}&type=item&limit=6&search=${encodeURIComponent(title)}`;
+    const sr = await fetch(su);
+    if(sr.status === 429) throw new Error('Wikidata rate limit');
+    if(!sr.ok) continue;
+    const sd = await sr.json();
+    const ids = (sd.search || []).map(x => x.id);
+    if(!ids.length) continue;
+    const ents = await wdGetEntities(ids);
+    let best = null, bestScore = -999;
+    ids.forEach((qid, idx) => {
+      const ent = ents[qid]; if(!ent || !ent.claims) return;
+      const c = ent.claims, p31 = claimIds(c, 'P31');
+      if(p31.some(q => EXCLUDE_Q.has(q))) return;
+      const isFilm = p31.some(q => FILM_Q.has(q)) || !!claimVal(c, 'P4947') || !!claimVal(c, 'P7595') || !!claimVal(c, 'P9586');
+      const isTv = p31.some(q => TV_Q.has(q)) || !!claimVal(c, 'P4983') || !!claimVal(c, 'P7596') || !!claimVal(c, 'P9751');
+      const ex = extractEntityLinks(ent);
+      if(!isFilm && !isTv && !ex.imdb && !Object.keys(ex.links).length) return;
+      let score = 20 - idx * 2 + (Object.keys(ex.links).length ? 8 : 0);
+      if(kind === 'movie' && isFilm && !isTv) score += 25;
+      if(kind === 'tv' && isTv && !isFilm) score += 25;
+      if(kind === 'movie' && isTv && !isFilm) score -= 25;
+      if(kind === 'tv' && isFilm && !isTv) score -= 25;
+      const yrs = [...claimYears(c, 'P577'), ...claimYears(c, 'P580')];
+      if(year && yrs.length){
+        const diff = Math.min(...yrs.map(y => Math.abs(Number(y) - Number(year))));
+        if(diff === 0) score += 45;
+        else if(diff === 1) score += 25;
+        else if(diff > 2) score -= 35;
+      }
+      if(score > bestScore){ bestScore = score; best = {qid, ...ex} }
+    });
+    if(best) return best;
+  }
+  return null;
+}
+
+async function wikidataQidByExt(prop, val){
+  const q = `SELECT ?i WHERE { ?i wdt:${prop} "${val}" } LIMIT 2`;
+  const r = await fetch('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(q), {headers: {accept: 'application/sparql-results+json'}});
+  if(!r.ok) return '';
+  const rows = (await r.json()).results.bindings;
+  const uri = rows[0] && rows[0].i && rows[0].i.value;
+  const m = uri && /(Q\d+)$/.exec(uri);
+  return m ? m[1] : '';
+}
+
+function brProviders(d){
+  const pv = d['watch/providers'] && d['watch/providers'].results && d['watch/providers'].results.BR;
+  if(!pv) return [];
+  const out = new Set();
+  ['flatrate', 'free', 'ads', 'rent', 'buy'].forEach(k => (pv[k] || []).forEach(p => out.add(p.provider_name)));
+  return [...out];
+}
+
+function storeResolved(f, patch){
+  Object.assign(f, patch, {resolvedAt: Date.now(), v: 4});
+  const k = favKey(f);
+  linkCache[k] = {qid: f.qid || '', links: f.links || {}, providers: f.providers || [], imdb: f.imdb || '', tmdbId: f.tmdbId || '', appleOrig: !!f.appleOrig, resolvedAt: f.resolvedAt, v: 4};
+  saveLinkCache();
+  const fav = findFav(f);
+  if(fav){ Object.assign(fav, linkCache[k]); saveFavs() }
+}
+
+function resolveFav(f, force = false){
+  const key = favKey(f);
+  if(!force && hydrateFromCache(f) && f.resolvedAt && (f.v || 0) >= 4) return Promise.resolve();
+  if(resolving.has(key)) return resolving.get(key);
+  if(!force && f.resolvedAt && (f.v || 0) >= 4 && Date.now() - f.resolvedAt < 7 * 864e5) return Promise.resolve();
+  tried.set(key, Date.now());
+  const p = doResolveFav(f).finally(() => resolving.delete(key));
+  resolving.set(key, p);
+  return p;
+}
+async function doResolveFav(f){
+  try{
+    let tmdbId = f.src === 'tmdb' ? String(f.id) : (f.tmdbId || ''), imdb = f.imdb || '', providers = f.providers || [], qid = f.qid || '';
+    if(TM.key){
+      if(!tmdbId){
+        const d = await tmdb('/search/' + f.kind, {query: f.title, include_adult: 'false'});
+        const yr = x => (x.release_date || x.first_air_date || '').slice(0, 4);
+        const same = (d.results || []).filter(x => normKey(x.title || x.name) === normKey(f.title));
+        const r = same.find(x => f.year && yr(x) === String(f.year)) || same[0];
+        if(r) tmdbId = String(r.id);
+      }
+      if(tmdbId){
+        const d = await tmdb(`/${f.kind}/${tmdbId}`, {append_to_response: 'external_ids,watch/providers'});
+        imdb = (d.external_ids && d.external_ids.imdb_id) || imdb;
+        providers = brProviders(d);
+        if(!qid && d.external_ids && d.external_ids.wikidata_id) qid = d.external_ids.wikidata_id;
+      }
+    }
+    let links = {}, appleOrig = false;
+    if(!qid && tmdbId) qid = await wikidataQidByExt(f.kind === 'tv' ? 'P4983' : 'P4947', String(tmdbId)).catch(() => '');
+    if(!qid && /^tt\d+$/.test(imdb)) qid = await wikidataQidByExt('P345', imdb).catch(() => '');
+    if(qid){
+      const ents = await wdGetEntities([qid]);
+      if(ents[qid]){
+        const ex = extractEntityLinks(ents[qid]);
+        links = ex.links; appleOrig = ex.appleOrig;
+        imdb = imdb || ex.imdb;
+        tmdbId = tmdbId || (f.kind === 'tv' ? ex.tmdbTv : ex.tmdbMov);
+      }
+    }else{
+      const found = await wdFindEntityForTitle(f.title, f.kind, f.year);
+      if(found){
+        qid = found.qid; links = found.links; appleOrig = found.appleOrig;
+        imdb = imdb || found.imdb;
+        tmdbId = tmdbId || (f.kind === 'tv' ? found.tmdbTv : found.tmdbMov);
+      }
+    }
+    storeResolved(f, {qid, tmdbId, imdb, providers, links, appleOrig});
+  }catch(e){ /* sem rede ou limite temporário */ }
+}
+
+// Resolve em lote todos os cards da grade que já vieram com Q-ID da Wikipédia PT (1 requisição única, sem rate-limit!)
+async function resolveGridItems(items){
+  const needQidBatch = items.filter(it => !it.resolvedAt && it.qid);
+  if(!needQidBatch.length) return;
+  try{
+    const qids = [...new Set(needQidBatch.map(it => it.qid))];
+    const ents = await wdGetEntities(qids);
+    needQidBatch.forEach(it => {
+      if(!ents[it.qid]) return;
+      const ex = extractEntityLinks(ents[it.qid]);
+      storeResolved(it, {qid: it.qid, links: ex.links, appleOrig: ex.appleOrig, imdb: it.imdb || ex.imdb, tmdbId: it.tmdbId || (it.kind === 'tv' ? ex.tmdbTv : ex.tmdbMov), providers: it.providers || []});
+      afterFavResolved(it);
+    });
+  }catch{}
+}
+
+// Qual app abrir no clique: respeita escolha salva, prioriza apps instalados na TV e assinaturas no Brasil
+function favApp(f){
+  const L = f.links || {}, avail = Object.keys(FAVAPP).filter(k => L[k]);
+  if(!avail.length) return '';
+  if(f.app && L[f.app]) return f.app;
+  if(dest && FAVAPP[dest] && L[dest]) return dest;
+  const inst = avail.filter(isAppInstalled);
+  const pool = inst.length ? inst : avail;
+  if(f.appleOrig && pool.includes('apple')) return 'apple';
+  const subPool = pool.filter(k => k !== 'apple');
+  const candidates = subPool.length ? subPool : pool;
+  const pv = (f.providers || []).join('|');
+  if(pv){
+    const brMatch = candidates.find(k => FAVAPP[k].provRx.test(pv));
+    if(brMatch) return brMatch;
+  }
+  return candidates[0];
+}
+const PROVIDER_APPS = [[/globoplay/i, 'globoplay', 'Globoplay'], [/disney|star\+/i, 'com.disney.disneyplus-prod', 'Disney+'],
+  [/amazon|prime/i, 'amazon', 'Prime Video'], [/\bmax\b|hbo/i, 'com.wbd.stream', 'Max'], [/netflix/i, 'netflix', 'Netflix'],
+  [/paramount/i, 'com.paramount.plus', 'Paramount+'], [/apple tv/i, 'com.apple.appletv', 'Apple TV'], [/youtube/i, 'youtube.leanback.v4', 'YouTube']];
+async function loadInstalledApps(){
+  try{
+    const r = await send('com.webos.applicationManager/listLaunchPoints', undefined, {wait: true});
+    installedApps = (r.launchPoints || []).filter(a => a.id && a.title && a.visible !== false).map(a => ({id: a.id, title: a.title}));
+    lastRenderedItems.forEach(it => updateFavCard(it));
+  }catch{ /* sem permissão para listar: ficam os apps conhecidos */ }
+}
+function appForProvider(name){
+  const s = PROVIDER_APPS.find(a => a[0].test(name));
+  if(s){
+    const m = installedApps.find(a => a.id === s[1] || a[0].test(a.title) || a[0].test(a.id));
+    return {id: m ? m.id : s[1], name: s[2]};
+  }
+  const pk = normKey(name);
+  const m = installedApps.find(a => { const tk = normKey(a.title); return tk.length >= 3 && (pk.includes(tk) || tk.includes(pk)) });
+  return m ? {id: m.id, name: m.title} : null;
+}
+// Opções do "Reproduzir agora": apps com link direto primeiro, depois os apps do catálogo (abrem e buscam o título).
+function playOptions(rec){
+  const opts = [], used = new Set(), pv = rec.providers || [], pvl = pv.join('|');
+  Object.keys(FAVAPP).forEach(k => {
+    if(!(rec.links && rec.links[k])) return;
+    const inBr = !pv.length || FAVAPP[k].provRx.test(pvl);
+    const inst = isAppInstalled(k);
+    const note = !inst ? 'reproduz direto (verifique se o app está instalado)' : (inBr ? 'abre direto o título no app' : 'abre direto o título');
+    opts.push({kind: 'direct', key: k, name: FAVAPP[k].name, note, preferred: favApp(rec) === k});
+    used.add(tvAppId(k)); used.add(FAVAPP[k].defId);
+  });
+  pv.forEach(n => {
+    const a = appForProvider(n); if(!a || used.has(a.id)) return;
+    used.add(a.id); opts.push({kind: 'search', id: a.id, name: a.name, note: 'abre o app e busca o título'});
+  });
+  if(!pv.length) PROVIDER_APPS.slice(0, 5).forEach(a => {
+    if(!used.has(a[1])) opts.push({kind: 'search', id: a[1], name: a[2], note: 'abre o app e busca o título'});
+  });
+  return opts;
+}
+async function playOn(rec, o){
+  if(!tvOn) return snack('Conecte a uma TV para reproduzir nela.', 'er');
+  if(o.kind === 'direct'){
+    const val = rec.links && rec.links[o.key];
+    rec.app = o.key; if(findFav(rec)) saveFavs();
+    if(canDirectLaunch(o.key, val)){
+      cancelPendingSearch();
+      cancelAutoSelect();
+      const r = await ssap('system.launcher/launch', FAVAPP[o.key].launch(val), null, {wait: true});
+      if(r){ snack('Abrindo “' + rec.title + '” direto no ' + o.name + '…', 'ok'); closeModal() }
+    }else{
+      // Apps como Disney+, Globoplay, Max e Apple TV exigem o token interno da Busca da TV LG:
+      // abrimos pela Busca Universal e clicamos automaticamente na opção do app!
+      launchUniversalSearch(rec.title, true);
+      snack('Abrindo “' + rec.title + '” no ' + o.name + ' (seleção automática na TV)…', 'ok');
+      closeModal();
+    }
+  }else if(o.kind === 'search'){
+    if(o.id === 'netflix'){ DEST.netflix.run(rec.title); snack('Abrindo “' + rec.title + '” na Netflix…', 'ok'); closeModal(); return }
+    if(o.id === 'amazon'){ DEST.prime.run(rec.title); snack('Abrindo “' + rec.title + '” no Prime Video…', 'ok'); closeModal(); return }
+    if(o.id === 'youtube.leanback.v4'){ DEST.youtube.run(rec.title); snack('Abrindo “' + rec.title + '” no YouTube…', 'ok'); closeModal(); return }
+    launchUniversalSearch(rec.title, true);
+    snack('Abrindo “' + rec.title + '” em ' + o.name + ' (seleção automática na TV)…', 'ok');
+    closeModal();
+  }else{
+    launchUniversalSearch(rec.title, true);
+    snack('Abrindo “' + rec.title + '” na TV…', 'ok');
+    closeModal();
+  }
+}
+
+// Clique direto no card: abre imediatamente o app + título na TV
+async function quickOpenOnTv(it){
+  buzz();
+  if(!tvOn){
+    snack('Conecte à TV primeiro para abrir direto nela.', 'er');
+    return openDetail(it);
+  }
+  const rec = findFav(it) || it;
+  hydrateFromCache(rec);
+
+  if(dest !== 'tv'){
+    if(FAVAPP[dest]){
+      if(!rec.resolvedAt || (rec.v || 0) < 4){
+        snack(`Localizando “${rec.title}” em ${DEST[dest].name}…`);
+        await resolveFav(rec);
+        afterFavResolved(rec);
+      }
+      if(rec.links && canDirectLaunch(dest, rec.links[dest])){
+        return playOn(rec, {kind: 'direct', key: dest, name: FAVAPP[dest].name});
+      }
+      if(dest === 'disney'){
+        launchUniversalSearch(rec.title, true);
+        return snack(`Abrindo “${rec.title}” no Disney+ (seleção automática na TV)…`, 'ok');
+      }
+    }
+    return showOnTv(rec.title, dest, rec.kind);
+  }
+
+  if(!rec.resolvedAt || (rec.v || 0) < 4){
+    snack(`Localizando aplicativo de “${rec.title}”…`);
+    await resolveFav(rec);
+    afterFavResolved(rec);
+  }
+  const k = favApp(rec);
+  if(k && rec.links && rec.links[k]){
+    return playOn(rec, {kind: 'direct', key: k, name: FAVAPP[k].name});
+  }
+  const pvOpts = playOptions(rec).filter(o => o.kind === 'search' && (rec.providers || []).length);
+  if(pvOpts.length) return playOn(rec, pvOpts[0]);
+
+  launchUniversalSearch(rec.title, true);
+  snack(`Abrindo “${rec.title}” direto pela TV…`, 'ok');
+}
+
+const favBadgeText = f => {
+  if(dest !== 'tv' && DEST[dest]) return '▶ ' + DEST[dest].name;
+  const k = favApp(f);
+  return k ? '▶ ' + FAVAPP[k].name : '▶ Abrir na TV';
+};
+function updateFavCard(f){
+  if(tab !== 'sea') return;
+  const c = $$('#results .card').find(x => x.dataset.fkey === favKey(f)); if(!c) return;
+  const b = $('.abadge', c); if(b){ b.textContent = favBadgeText(f); b.classList.toggle('on', !!(dest !== 'tv' ? DEST[dest] : favApp(f))) }
+}
+function afterFavResolved(f){
+  updateFavCard(f);
+  if(modalItem && favKey(modalItem) === favKey(f)) fillModal(modalItem, modalDetail);
+}
+let favRefreshing = false;
+async function refreshFavLinks(){
+  if(favRefreshing) return; favRefreshing = true;
+  try{
+    for(const f of favs.slice()){
+      if(f.resolvedAt && (f.v || 0) >= 4 && Date.now() - f.resolvedAt < 7 * 864e5) continue;
+      if(Date.now() - (tried.get(favKey(f)) || 0) < 10 * 60e3) continue;
+      await resolveFav(f); afterFavResolved(f);
+      await new Promise(r => setTimeout(r, 400));
+    }
+  }finally{ favRefreshing = false }
+}
+
+/* Botões do painel de diagnóstico */
+const diagQ = () => (qEl.value.trim() || 'Enrolados');
+$('#btnListApps').onclick = async () => {
+  const r = await ssap('com.webos.applicationManager/listLaunchPoints', undefined, null, {wait: true});
+  if(!r || !r.launchPoints) return;
+  const list = r.launchPoints;
+  dlog(`Encontrados ${list.length} apps instalados.`, 'l-ok');
+  const box = $('#dApps'); box.textContent = '';
+  const rel = list.filter(a => /search|voice|busca|youtube|netflix|amazon|prime|disney|globo|max|star|apple|paramount|pluto|browser/i.test((a.id||'') + ' ' + (a.title||'')));
+  (rel.length ? rel : list).forEach(a => {
+    const b = el('button', 'dpill', `${a.title} → ${a.id}`);
+    b.onclick = () => {
+      startPendingSearch(diagQ());
+      ssap('system.launcher/launch', {id: a.id}, null, {wait: true});
+    };
+    box.append(b);
+  });
+};
+$('#btnTestVoice').onclick = () => launchUniversalSearch(diagQ());
+$('#btnTestSearch').onclick = () => {
+  startPendingSearch(diagQ(), [1400, 2800]);
+  ssap('system.launcher/launch', {id: 'com.webos.app.search', params: {query: diagQ(), keyword: diagQ()}}, null, {wait: true});
+};
+$('#btnTestKeySearch').onclick = () => {
+  startPendingSearch(diagQ(), [1400, 2800]);
+  sendKey('SEARCH');
+};
+$('#btnTestYt').onclick = () => ssap('system.launcher/launch', {
+  id: 'youtube.leanback.v4',
+  params: {contentTarget: 'https://www.youtube.com/tv#/search?q=' + encodeURIComponent(diagQ())}
+}, null, {wait: true});
+$('#btnForceIme').onclick = () => {
+  tvCmd('insertText', {text: diagQ(), replace: 1}, {wait: true}).then(() => setTimeout(tvEnter, 250)).catch(e => dlog('Erro IME: ' + e.message, 'l-er'));
+};
+
+const qEl = $('#q');
+const enc = encodeURIComponent;
+const initials = t => (t || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+const stripHtml = h => new DOMParser().parseFromString(h || '', 'text/html').body.textContent.trim();
+const normKey = t => (t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '');
+
+async function tmdb(path, params = {}){
+  const u = new URL('https://api.themoviedb.org/3' + path);
+  u.searchParams.set('language', 'pt-BR');
+  Object.entries(params).forEach(([k, v]) => u.searchParams.set(k, v));
+  const opt = {headers: {accept: 'application/json'}};
+  if(TM.key.length > 40) opt.headers.Authorization = 'Bearer ' + TM.key; else u.searchParams.set('api_key', TM.key);
+  const r = await fetch(u, opt);
+  if(!r.ok) throw new Error(r.status === 401 ? 'chave do TMDB inválida' : 'erro ' + r.status);
+  return r.json();
+}
+function jsonp(url, ms = 8000){
+  return new Promise((res, rej) => {
+    const cb = '__jp' + Date.now() + Math.floor(Math.random() * 1e4), s = document.createElement('script');
+    const clean = () => { clearTimeout(t); delete window[cb]; s.remove() };
+    const t = setTimeout(() => { clean(); rej(new Error('tempo esgotado')) }, ms);
+    window[cb] = d => { clean(); res(d) };
+    s.onerror = () => { clean(); rej(new Error('falha de rede')) };
+    s.src = url + (url.includes('?') ? '&' : '?') + 'callback=' + cb;
+    document.head.appendChild(s);
+  });
+}
+function normTmdb(r, kind){
+  if(kind !== 'movie' && kind !== 'tv') return null;
+  const date = r.release_date || r.first_air_date || '';
+  return {src: 'tmdb', id: r.id, kind, title: r.title || r.name || 'Sem título', year: date.slice(0, 4),
+    rating: r.vote_average ? r.vote_average.toFixed(1) : '', poster: r.poster_path ? 'https://image.tmdb.org/t/p/w342' + r.poster_path : '',
+    overview: r.overview || '', genres: []};
+}
+async function itunes(q){
+  const d = await jsonp(`https://itunes.apple.com/search?term=${enc(q)}&media=movie&entity=movie&country=BR&lang=pt_br&limit=20`);
+  return (d.results || []).map(r => ({src: 'itunes', id: r.trackId, kind: 'movie', title: r.trackName, year: (r.releaseDate || '').slice(0, 4), rating: '',
+    poster: (r.artworkUrl100 || '').replace('100x100bb', '300x450bb'), overview: r.longDescription || r.shortDescription || '',
+    genres: r.primaryGenreName ? [r.primaryGenreName] : []}));
+}
+async function tvmaze(q){
+  const r = await fetch('https://api.tvmaze.com/search/shows?q=' + enc(q));
+  if(!r.ok) throw new Error('erro ' + r.status);
+  return (await r.json()).map(x => x.show).map(s => ({src: 'tvmaze', id: s.id, kind: 'tv', title: s.name, year: (s.premiered || '').slice(0, 4),
+    rating: s.rating && s.rating.average ? Number(s.rating.average).toFixed(1) : '',
+    poster: s.image && s.image.medium ? s.image.medium.replace('http:', 'https:') : '', overview: stripHtml(s.summary), genres: s.genres || [],
+    imdb: (s.externals && s.externals.imdb) || ''}));
+}
+async function wikiPt(q, kind){
+  const suffix = kind === 'movie' ? ' filme' : kind === 'tv' ? ' série' : ' filme OR série OR animação';
+  const u = 'https://pt.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=14&gsrsearch='
+    + enc(q + suffix)
+    + '&prop=pageimages|extracts|pageprops&ppprop=wikibase_item&piprop=thumbnail&pilimit=max&pithumbsize=340&exintro=1&explaintext=1&exsentences=2&exlimit=max';
+  const r = await fetch(u);
+  if(!r.ok) return [];
+  const d = await r.json();
+  const pages = d && d.query && d.query.pages ? Object.values(d.query.pages) : [];
+  return pages
+    .sort((a, b) => (a.index || 0) - (b.index || 0))
+    .filter(p => !/desambiguação|lista de|episódios de/i.test(p.title))
+    .map(p => {
+      const ext = p.extract || '';
+      const isTv = /série|telenovela|minissérie|temporada|sitcom/i.test(ext);
+      const isMov = /filme|longa-metragem|animação|desenho|curta-metragem/i.test(ext);
+      if(!isTv && !isMov) return null;
+      const k = (kind === 'tv' || (kind === 'all' && isTv && !isMov)) ? 'tv' : 'movie';
+      if(kind !== 'all' && k !== kind) return null;
+      const ym = ext.match(/\b(19\d{2}|20\d{2})\b/);
+      return {
+        src: 'wiki',
+        id: p.pageid,
+        qid: (p.pageprops && p.pageprops.wikibase_item) || '',
+        kind: k,
+        title: p.title.replace(/\s*\([^)]*\)\s*$/, ''),
+        year: ym ? ym[1] : '',
+        rating: '',
+        poster: p.thumbnail ? p.thumbnail.source : '',
+        overview: ext,
+        genres: []
+      };
+    })
+    .filter(Boolean);
+}
+function scoreTitleMatch(query, title){
+  const nq = normKey(query), nt = normKey(title);
+  if(!nq || !nt) return 0;
+  if(nt === nq) return 100;
+  if(nt.startsWith(nq)) return 78;
+  if(nt.includes(nq)) return 58;
+  const words = (query || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/\s+/).filter(w => w.length >= 2);
+  if(!words.length) return 0;
+  const tl = (title || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  let hits = 0;
+  for(const w of words){ if(tl.includes(w)) hits++ }
+  const ratio = hits / words.length;
+  return Math.round(ratio * 55);
+}
+async function searchContent(q, kind){
+  if(TM.key){
+    const ep = kind === 'movie' ? '/search/movie' : kind === 'tv' ? '/search/tv' : '/search/multi';
+    const d = await tmdb(ep, {query: q, include_adult: 'false'});
+    const list = d.results.map(r => normTmdb(r, kind === 'all' ? r.media_type : kind)).filter(Boolean);
+    return list.sort((a, b) => scoreTitleMatch(q, b.title) - scoreTitleMatch(q, a.title));
+  }
+  const jobs = [wikiPt(q, kind)];
+  if(kind !== 'tv') jobs.unshift(itunes(q));
+  if(kind !== 'movie') jobs.push(tvmaze(q));
+  const res = await Promise.allSettled(jobs);
+  const ok = res.filter(r => r.status === 'fulfilled').map(r => r.value);
+  if(!ok.length) throw new Error('Não foi possível buscar agora. Verifique a internet do aparelho.');
+  const out = [], seen = new Map(), max = Math.max(0, ...ok.map(a => a.length));
+  for(let i = 0; i < max; i++){
+    ok.forEach(a => {
+      const it = a[i]; if(!it) return;
+      const k = normKey(it.title) + '_' + it.kind;
+      const prev = seen.get(k);
+      if(prev){
+        if(!prev.qid && it.qid) prev.qid = it.qid;
+        if(!prev.imdb && it.imdb) prev.imdb = it.imdb;
+        if(!prev.poster && it.poster) prev.poster = it.poster;
+        if(!prev.overview && it.overview) prev.overview = it.overview;
+        if(!prev.year && it.year) prev.year = it.year;
+        if(!prev.rating && it.rating) prev.rating = it.rating;
+        return;
+      }
+      seen.set(k, it); out.push(it);
+    });
+  }
+  return out.sort((a, b) => scoreTitleMatch(q, b.title) - scoreTitleMatch(q, a.title));
+}
+
+function showState(t, cls = ''){ const s = $('#sState'); s.textContent = t; s.className = 'state ' + cls; s.hidden = !t }
+function posterEl(it){
+  const w = el('div', 'poster');
+  const fb = () => { w.classList.add('nop'); w.textContent = initials(it.title) };
+  if(it.poster){
+    const i = new Image(); i.loading = 'lazy'; i.alt = ''; i.referrerPolicy = 'no-referrer';
+    i.onerror = () => { i.remove(); fb() }; i.src = it.poster; w.append(i);
+  }else fb();
+  return w;
+}
+let lastRenderedItems = [];
+function renderGrid(items, title, emptyMsg, opts = {}){
+  lastRenderedItems = items;
+  const g = $('#results'); g.textContent = ''; $('#sTitle').textContent = title || '';
+  if(!items.length){ showState(emptyMsg || 'Nada encontrado. Tente o nome completo ou outro título.'); return }
+  showState('');
+  items.forEach(it => {
+    hydrateFromCache(it);
+    const b = el('button', 'card'); b.type = 'button'; b.dataset.fkey = favKey(it);
+    const p = posterEl(it); p.append(el('span', 'badge', it.kind === 'tv' ? 'Série' : 'Filme'));
+    const hasDirect = !!(dest !== 'tv' ? DEST[dest] : favApp(it));
+    p.append(el('span', 'abadge' + (hasDirect ? ' on' : ''), favBadgeText(it)));
+    if(!opts.fav && isFav(it)) p.append(el('span', 'fbadge', '★'));
+    b.append(p, el('span', 'ct', it.title));
+    const m = el('span', 'cm'); if(it.year) m.append(el('span', null, it.year)); if(it.rating) m.append(el('span', null, '★ ' + it.rating));
+    b.append(m);
+    // tocar no card abre direto o app e o título na TV (como no LG ThinQ)
+    b.onclick = () => quickOpenOnTv(it);
+    const w = el('div', 'fcard'), fa = el('div', 'fact');
+    const optBtn = el('button', 'ghost', 'Opções'); optBtn.type = 'button';
+    optBtn.onclick = () => openDetail(it);
+    const r = el('button', '', opts.fav ? 'Remover' : (isFav(it) ? '★ Salvo' : '☆ Fav')); r.type = 'button';
+    if(opts.fav) r.onclick = () => {
+      if(r.dataset.armed) return toggleFav(it);
+      r.dataset.armed = '1'; r.textContent = 'Confirmar?';
+      setTimeout(() => { if(r.isConnected){ delete r.dataset.armed; r.textContent = 'Remover' } }, 3000);
+    };
+    else r.onclick = () => { const on = toggleFav(it); r.textContent = on ? '★ Salvo' : '☆ Fav' };
+    fa.append(optBtn, r); w.append(b, fa); g.append(w);
+  });
+  if(!opts.fav) resolveGridItems(items, sSeq);
+}
+async function loadHome(){
+  const my = ++sSeq;
+  $('#sNote').hidden = !!TM.key;
+  if(!TM.key){
+    $('#results').textContent = ''; $('#sTitle').textContent = '';
+    const s = $('#sState'); s.className = 'state'; s.hidden = false; s.textContent = 'Digite um título ou escolha uma sugestão.';
+    const c = el('div', 'chips');
+    ['Enrolados', 'Detona Ralph', 'WiFi Ralph', 'Duna', 'Impuros'].forEach(n => {
+      const b = el('button', 'chip', n); b.onclick = () => { qEl.value = n; $('#qClear').hidden = false; runSearch() }; c.append(b);
+    });
+    s.append(c); return;
+  }
+  showState('Carregando…');
+  try{
+    const d = await tmdb('/trending/' + (sKind === 'all' ? 'all' : sKind) + '/week');
+    if(my !== sSeq) return;
+    renderGrid(d.results.map(r => normTmdb(r, sKind === 'all' ? r.media_type : sKind)).filter(Boolean), 'Em alta esta semana');
+  }catch(e){ if(my === sSeq){ $('#results').textContent = ''; showState('Não foi possível carregar: ' + e.message + '.', 'er') } }
+}
+async function runSearch(){
+  clearTimeout(sTimer);
+  const q = qEl.value.trim();
+  if(sKind === 'fav'){
+    $('#sNote').hidden = true;
+    const nq = normKey(q);
+    const list = nq ? favs.filter(f => normKey(f.title).includes(nq)) : favs;
+    renderGrid(
+      list,
+      q ? `Favoritos para “${q}”` : 'Meus favoritos',
+      q ? 'Nenhum favorito encontrado com esse nome.' : 'Nenhum favorito salvo ainda. Toque em um filme ou série e clique em ☆ Favoritar.',
+      {fav: true}
+    );
+    refreshFavLinks();
+    return;
+  }
+  if(!q) return loadHome();
+  const my = ++sSeq;
+  $('#sNote').hidden = !!TM.key;
+  $('#results').textContent = ''; $('#sTitle').textContent = ''; showState('Buscando…');
+  try{
+    const items = await searchContent(q, sKind);
+    if(my === sSeq) renderGrid(items, 'Resultados para “' + q + '” (toque para abrir na TV)');
+  }catch(e){ if(my === sSeq){ $('#results').textContent = ''; showState(e.message.replace(/^./, c => c.toUpperCase()) + (e.message.endsWith('.') ? '' : '.'), 'er') } }
+}
+qEl.addEventListener('input', () => { $('#qClear').hidden = !qEl.value; clearTimeout(sTimer); sTimer = setTimeout(runSearch, 550) });
+qEl.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); showOnTv(qEl.value, dest, sKind === 'fav' ? 'all' : sKind) } });
+$('#qGo').onclick = () => showOnTv(qEl.value, dest, sKind === 'fav' ? 'all' : sKind);
+$$('.seg [data-dest]').forEach(b => {
+  b.setAttribute('aria-pressed', b.dataset.dest === dest);
+  b.onclick = () => {
+    dest = b.dataset.dest; store.set('lgtv_dest', dest);
+    $$('.seg [data-dest]').forEach(x => x.setAttribute('aria-pressed', x === b));
+    lastRenderedItems.forEach(it => updateFavCard(it));
+  };
+});
+$('#qClear').onclick = () => { qEl.value = ''; $('#qClear').hidden = true; runSearch(); qEl.focus() };
+$$('.seg [data-kind]').forEach(b => b.onclick = () => {
+  sKind = b.dataset.kind; $$('.seg [data-kind]').forEach(x => x.setAttribute('aria-pressed', x === b)); runSearch();
+});
+
+/* --- detalhes do título --- */
+let modalItem = null, lastFocus = null, modalDetail = null;
+const modalOpen = () => !modal.hidden;
+function tvButton(label, fn, cls){
+  const b = el('button', cls || '', label); b.type = 'button'; b.dataset.needsTv = ''; b.onclick = fn; return b;
+}
+function playTrailer(k){
+  ssap('system.launcher/launch', {id: 'youtube.leanback.v4', contentId: k, params: {contentTarget: 'https://www.youtube.com/watch?v=' + k}});
+  snack('Abrindo trailer na TV…');
+}
+function fillModal(it, d){
+  modalDetail = d;
+  $('#mPoster').replaceChildren(posterEl(it));
+  $('#mTitle').textContent = it.title;
+  const meta = $('#mMeta'); meta.textContent = '';
+  const add = t => { if(t) meta.append(el('span', null, t)) };
+  add(it.kind === 'tv' ? 'Série' : 'Filme'); add(it.year);
+  if(d && d.runtime) add(d.runtime + ' min');
+  if(d && d.number_of_seasons) add(d.number_of_seasons + (d.number_of_seasons > 1 ? ' temporadas' : ' temporada'));
+  if(it.rating) add('★ ' + it.rating);
+  const gens = d && d.genres ? d.genres.map(g => g.name) : (it.genres || []);
+  $('#mGen').replaceChildren(...gens.map(g => el('span', null, g)));
+  $('#mOver').textContent = (d && d.overview) || it.overview || 'Sem sinopse disponível.';
+
+  const box = $('#mActions'); box.textContent = '';
+  const rec = findFav(it) || it;
+  const gp = el('div', 'mgrp'); gp.append(el('h3', null, 'Reproduzir agora'));
+  const ap = el('div', 'mact vert');
+  playOptions(rec).forEach(o => {
+    const b = tvButton('', () => playOn(rec, o), o.kind === 'direct' && o.preferred ? 'go' : '');
+    b.classList.add('pbtn'); b.append(el('b', null, '▶ ' + o.name), el('small', null, o.note)); ap.append(b);
+  });
+  ap.append(tvButton('Toda a TV (busca geral)', () => playOn(rec, {kind: 'tv'}), 'ghost'));
+  if(!rec.resolvedAt) gp.append(el('p', 'mut', 'Procurando o link direto…'));
+  else if(!Object.keys(FAVAPP).some(k => rec.links && rec.links[k])){
+    const again = el('button', 'ghost', 'Procurar link direto de novo'); again.type = 'button';
+    again.onclick = async () => { again.disabled = true; await resolveFav(rec, true); fillModal(it, modalDetail) };
+    gp.append(el('p', 'mut', 'Sem link de reprodução direta para este título; os apps abaixo abrem e buscam pelo nome.'), again);
+  }
+  gp.append(ap); box.append(gp);
+  const g0 = el('div', 'mgrp'); g0.append(el('h3', null, 'Buscar na TV'));
+  const a0 = el('div', 'mact');
+  Object.keys(DEST).forEach(k => a0.append(tvButton(DEST[k].name, () => showOnTv(it.title, k, it.kind), k === dest ? 'go' : '')));
+  g0.append(a0);
+
+  const g1 = el('div', 'mgrp'); g1.append(el('h3', null, 'Mais ações'));
+  const a1 = el('div', 'mact');
+  const fBtn = el('button', 'favbtn', isFav(it) ? '★ Favorito' : '☆ Favoritar');
+  fBtn.type = 'button';
+  fBtn.setAttribute('aria-pressed', isFav(it));
+  fBtn.onclick = () => { toggleFav(it); fillModal(it, modalDetail) };
+  a1.append(fBtn);
+  const trailers = d && d.videos ? d.videos.results.filter(v => v.site === 'YouTube' && /Trailer|Teaser/.test(v.type)) : [];
+  const tr = trailers.find(v => v.type === 'Trailer') || trailers[0];
+  if(tr) a1.append(tvButton('Ver trailer na TV', () => playTrailer(tr.key), 'go'));
+  a1.append(tvButton('Enviar título ao campo da TV', () => sendTitle(it.title)));
+  g1.append(a1); box.append(g0, g1);
+
+  const g2 = el('div', 'mgrp'); const a2 = el('div', 'mact');
+  const pv = d && d['watch/providers'] && d['watch/providers'].results && d['watch/providers'].results.BR;
+  if(pv){
+    g2.append(el('h3', null, 'Onde assistir no Brasil'));
+    const groups = [['flatrate', 'Assinatura'], ['free', 'Grátis'], ['ads', 'Com anúncios'], ['rent', 'Aluguel'], ['buy', 'Compra']];
+    const seen = new Set(); let any = false;
+    groups.forEach(([k, lbl]) => (pv[k] || []).forEach(p => {
+      if(seen.has(p.provider_name)) return; seen.add(p.provider_name); any = true;
+      a2.append(el('span', 'chip', `${p.provider_name} (${lbl.toLowerCase()})`));
+    }));
+    if(!any) g2.append(el('p', 'mut', 'Ainda não há streaming listado para este título no Brasil.'));
+  }else if(it.src === 'tmdb'){
+    g2.append(el('h3', null, 'Onde assistir no Brasil'), el('p', 'mut', 'Carregando…'));
+  }
+  if(g2.childNodes.length){ g2.append(a2); box.append(g2) }
+}
+async function openDetail(it){
+  lastFocus = document.activeElement; modalItem = it;
+  $('#mState').textContent = '';
+  fillModal(it, null);
+  { const rec = findFav(it) || it; resolveFav(rec).then(() => afterFavResolved(rec)) }
+  modal.hidden = false; document.body.classList.add('noscroll'); $('#mClose').focus();
+  if(it.src === 'tmdb' && TM.key){
+    try{
+      const d = await tmdb('/' + it.kind + '/' + it.id, {append_to_response: 'videos,watch/providers', include_video_language: 'pt,en,null'});
+      if(modalItem === it) fillModal(it, d);
+    }catch(e){ if(modalItem === it) $('#mState').textContent = 'Não foi possível carregar os detalhes (' + e.message + ').' }
+  }
+}
+function closeModal(){
+  modal.hidden = true; modalItem = null; document.body.classList.remove('noscroll');
+  if(lastFocus && lastFocus.focus) try{ lastFocus.focus() }catch{}
+}
+$('#mClose').onclick = closeModal;
+modal.addEventListener('pointerdown', e => { if(e.target === modal) closeModal() });
+
+/* chave TMDB */
+$('#tmdbKey').value = TM.key;
+function keyMsg(t, cls){ const m = $('#keyMsg'); m.textContent = t; m.className = 'fmsg ' + cls }
+$('#btnKeySave').onclick = async () => {
+  const k = $('#tmdbKey').value.trim(); if(!k) return keyMsg('Cole uma chave ou token do TMDB.', 'er');
+  const old = TM.key; TM.key = k; keyMsg('Testando a chave…', '');
+  try{
+    await tmdb('/configuration');
+    store.set('tmdb_key', k); keyMsg('Chave salva. A pesquisa agora usa o TMDB.', 'ok'); homeLoaded = false; if(tab === 'sea') loadHome();
+  }catch(e){ TM.key = old; keyMsg('Não foi possível validar: ' + e.message + '.', 'er') }
+};
+$('#btnKeyClear').onclick = () => { TM.key = ''; store.set('tmdb_key', ''); $('#tmdbKey').value = ''; keyMsg('Chave removida. A pesquisa voltou ao modo básico.', ''); homeLoaded = false };
+
+/* ===================== ações globais ===================== */
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  if(b.dataset.voice) toggleVoice(b.dataset.voice);
+  else if(b.dataset.act === 'back-tab') goBackTab();
+  else if(b.dataset.act === 'power-on') powerOnTv();
+  else if(b.dataset.act === 'sleep') sleepTv();
+  else if(b.dataset.key) sendKey(b.dataset.key);
+  else if(b.dataset.ssap) ssap(b.dataset.ssap, undefined, b.dataset.toggle);
+  else if(b.dataset.app) ssap('system.launcher/launch', {id: b.dataset.app});
+  else if(b.dataset.goto) go(b.dataset.goto);
+  else if(b.dataset.kbact === 'clear'){ tvClear(); liveReset(); snack('Campo da TV limpo.', 'ok') }
+  else if(b.dataset.kbact === 'clear-local'){ liveReset(); live.focus() }
+  else if(b.dataset.kbact === 'back-char'){
+    if(live.value){
+      live.value = live.value.slice(0, -1);
+      liveVal = live.value;
+      tvSendWhole(live.value, false);
+    }else{
+      tvBack();
+    }
+  }
+  else if(b.dataset.kbact === 'send-only'){ tvSendWhole(live.value, false) }
+  else if(b.dataset.kbact === 'send-enter'){ tvSendWhole(live.value, true) }
+});
+$('#btnToast').onclick = () => {
+  const t = $('#toast').value.trim(); if(!t) return;
+  ssap('system.notifications/createToast', {message: t});
+  $('#toast').value = '';
+};
+$('#toast').addEventListener('keydown', e => { if(e.key === 'Enter') $('#btnToast').click() });
+
+/* mouse / touchpad */
+const pad = $('#pad'); let last = null, moved = 0;
+pad.addEventListener('pointerdown', e => { pad.setPointerCapture(e.pointerId); last = {x: e.clientX, y: e.clientY}; moved = 0; pad.classList.add('act') });
+pad.addEventListener('pointermove', e => {
+  if(!last || !ptr || ptr.readyState !== 1) return;
+  const dx = Math.round((e.clientX - last.x) * 2), dy = Math.round((e.clientY - last.y) * 2);
+  if(!dx && !dy) return;
+  moved += Math.abs(dx) + Math.abs(dy); last = {x: e.clientX, y: e.clientY};
+  ptr.send(`type:move\ndx:${dx}\ndy:${dy}\ndown:0\n\n`);
+});
+const endPad = () => { if(last && moved < 6 && ptr && ptr.readyState === 1) ptr.send('type:click\n\n'); last = null; pad.classList.remove('act') };
+pad.addEventListener('pointerup', endPad);
+pad.addEventListener('pointercancel', () => { last = null; pad.classList.remove('act') });
+
+/* atalhos do teclado físico */
+const keyMap = {ArrowUp: 'UP', ArrowDown: 'DOWN', ArrowLeft: 'LEFT', ArrowRight: 'RIGHT', Enter: 'ENTER', Escape: 'BACK', Backspace: 'BACK', Home: 'HOME'};
+const textMode = () => tvOn && tab === 'kbd';
+document.addEventListener('keydown', e => {
+  if(e.ctrlKey || e.metaKey || e.altKey) return;
+  const t = e.target;
+  if(t.closest && t.closest('[role=tablist]')) return;
+  if(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable) return;
+  if(e.key === 'Escape' && modalOpen()){ e.preventDefault(); closeModal(); return }
+  if(modalOpen()) return;
+  const onBtn = t.tagName === 'BUTTON';
+  if(textMode()){
+    if(e.key.length === 1 && !(onBtn && e.key === ' ')){ e.preventDefault(); tvType(e.key); return }
+    if(e.key === 'Backspace'){ e.preventDefault(); tvBack(); return }
+    if(e.key === 'Enter' && !onBtn){ e.preventDefault(); tvEnter(); return }
+  }
+  if(keyMap[e.key]){
+    if(onBtn && e.key === 'Enter') return;
+    e.preventDefault(); sendKey(keyMap[e.key]);
+  }else if(!textMode()){
+    if(e.key === '+' || e.key === '=') ssap('audio/volumeUp');
+    else if(e.key === '-') ssap('audio/volumeDown');
+    else if(e.key.toLowerCase() === 'm') ssap('audio/setMute', undefined, 'mute');
+    else if(e.key.toLowerCase() === 'v') toggleVoice(tab === 'sea' ? 'sea' : 'cmd');
+  }
+});
+
+/* ===================== comando de voz (Web Speech API / Android HeroSpeech pt-BR) ===================== */
+const isNativeSpeech = () => !!(window.HeroSpeech && typeof window.HeroSpeech.start === 'function');
+let recObj = null, voiceArmed = false, recRunning = false, micSessionGranted = false, micHoldStream = null, recMode = 'cmd', voiceIdleTimer = 0;
+const disarmedIndices = new Set();
+
+function setVoiceUi(on, text){
+  voiceArmed = on;
+  $$('[data-voice]').forEach(b => b.classList.toggle('listening', on));
+  const box = $('#vBox');
+  if(box) box.hidden = !on;
+  if(text && $('#vTxt')) $('#vTxt').textContent = text;
+}
+function resetVoiceIdleTimer(){
+  clearTimeout(voiceIdleTimer);
+  if(voiceArmed){
+    voiceIdleTimer = setTimeout(() => { if(voiceArmed) disarmVoice() }, 12000);
+  }
+}
+function disarmVoice(stopNative = true){
+  clearTimeout(voiceIdleTimer);
+  setVoiceUi(false);
+  if(stopNative && isNativeSpeech() && recObj && recRunning){
+    try{ recObj.abort() }catch{}
+    recRunning = false;
+  }
+}
+$('#vStop').onclick = () => disarmVoice(true);
+
+const PT_UNITS = {zero:0, um:1, uma:1, dois:2, duas:2, tres:3, quatro:4, cinco:5, seis:6, sete:7, oito:8, nove:9,
+  dez:10, onze:11, doze:12, treze:13, quatorze:14, catorze:14, quinze:15, dezesseis:16, dezessete:17, dezoito:18, dezenove:19};
+const PT_TENS = {vinte:20, trinta:30, quarenta:40, cinquenta:50, sessenta:60, setenta:70, oitenta:80, noventa:90, cem:100};
+function replacePtNums(s){
+  let out = String(s || '');
+  out = out.replace(/\b(vinte|trinta|quarenta|cinquenta|sessenta|setenta|oitenta|noventa)\s+e\s+(uma?|dois|duas|tres|quatro|cinco|seis|sete|oito|nove)\b/g,
+    (_, d, u) => String(PT_TENS[d] + PT_UNITS[u]));
+  out = out.replace(/\b(zero|uma?|dois|duas|tres|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|treze|quatorze|catorze|quinze|dezesseis|dezessete|dezoito|dezenove|vinte|trinta|quarenta|cinquenta|sessenta|setenta|oitenta|noventa|cem)\b/g,
+    m => String(PT_UNITS[m] ?? PT_TENS[m] ?? m));
+  return out;
+}
+async function stepVolume(uri, count){
+  const n = Math.min(20, Math.max(1, count));
+  for(let i = 0; i < n; i++){
+    await ssap(uri);
+    if(n > 1) await new Promise(r => setTimeout(r, 140));
+  }
+}
+
+async function execVoiceCommand(raw, mode){
+  const text = (raw || '').trim();
+  if(!text) return;
+  dlog(`VOZ (${mode}): "${text}"`, 'l-ok');
+
+  const norm = replacePtNums(text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')).replace(/[.,!?]+$/g, '').replace(/\s+/g, ' ').trim();
+
+  const isMuteOffCmd = /^(?:(?:oi|ok|ola|ei|por\s+favor)\s+)?(?:pode\s+)?(?:tirar do? ?mudo|desmutar|ativar o? ?som|ligar o? ?som|voltar o? ?som)(?:\s+da\s+tv)?$/.test(norm);
+  const isMuteOnCmd = /^(?:(?:oi|ok|ola|ei|por\s+favor)\s+)?(?:pode\s+)?(?:mudo|mutar|silenciar|sem som|cortar o? ?som|desligar o? ?som)(?:\s+da\s+tv)?$/.test(norm);
+  const isSleepCmd = /^(?:(?:oi|ok|ola|ei|por\s+favor)\s+)?(?:pode\s+)?(?:modo\s+de\s+)?(?:espera|apagar\s+a?\s*tela|desligar\s+a?\s*tela|dormir)(?:\s+da\s+tv)?$/.test(norm);
+  const isPowerOnCmd = !isMuteOffCmd && (
+    /^(?:(?:oi|ok|ola|ei|por\s+favor)\s+)?(?:pode\s+|consegue\s+|tenta\s+|tente\s+|quero\s+)?(?:ligar|liga|ligue|religar|religa|religue|acender|acende|acenda|acordar|acorda|acorde|ativar|ativa|ative)(?:\s+(?:a|o|essa|esta|minha|a\s+minha))?(?:\s+(?:tv|televisao|televisor|smart\s*tv|lg|tela|aparelho)){0,3}(?:\s+(?:da\s+sala|do\s+quarto|lg|agora|por\s+favor|ja))*$/.test(norm)
+    || /^(?:a\s+)?(?:tv|televisao|televisor|lg)(?:\s+lg)?\s+(?:ligar|liga|ligue|on)$/.test(norm)
+  );
+  const isPowerOffCmd = !isMuteOnCmd && !isSleepCmd && (
+    /^(?:(?:oi|ok|ola|ei|por\s+favor)\s+)?(?:pode\s+|consegue\s+|tenta\s+|tente\s+|quero\s+)?(?:desligar|desliga|desligue|apagar|apaga|apague)(?:\s+(?:a|o|essa|esta|minha|a\s+minha))?(?:\s+(?:tv|televisao|televisor|smart\s*tv|lg|tudo|aparelho)){0,3}(?:\s+(?:da\s+sala|do\s+quarto|lg|agora|por\s+favor|ja))*$/.test(norm)
+    || /^(?:a\s+)?(?:tv|televisao|televisor|lg)(?:\s+lg)?\s+(?:desligar|desliga|desligue|off)$/.test(norm)
+  );
+
+  // 1. Energia e conexão funcionam de qualquer aba (exceto botão dedicado "🎤 Ditar" do teclado)
+  if(mode !== 'kbd'){
+    if(isSleepCmd) return sleepTv();
+    if(isPowerOnCmd){ snack('🎤 Comando: Ligar TV…', 'ok'); return powerOnTv() }
+    if(isPowerOffCmd){
+      if(!tvOn) return snack('A TV já está desconectada.', 'er');
+      snack('Desligando a TV…', 'ok');
+      return ssap('system/turnOff');
+    }
+    if(/^(conectar|reconectar|conectar na tv)$/.test(norm)) return connect(curIp || ipEl.value, true);
+  }
+
+  // Modo ditado no teclado da TV
+  if(mode === 'kbd' || (tab === 'kbd' && mode !== 'sea')){
+    if(/^(limpar|limpar campo|apagar tudo)$/.test(norm)){ tvClear(); liveReset(); return snack('Campo limpo.', 'ok') }
+    if(/^(apagar|apagar letra|voltar letra)$/.test(norm)){ tvBack(); return snack('Letra apagada.', 'ok') }
+    if(/^(ok|enter|enviar|confirmar|buscar)$/.test(norm)){ tvSendWhole(live.value, true); return }
+    if(!tvOn) return snack('Conecte à TV para ditar no campo.', 'er');
+    live.value = (live.value ? live.value + ' ' : '') + text;
+    liveVal = live.value;
+    await tvSendWhole(live.value, false);
+    snack(`Ditado: “${text}” (toque em Enviar ou diga OK)`, 'ok');
+    return;
+  }
+
+  if(mode !== 'sea'){
+    // 2. Volume e mudo (distingue claramente volume ABSOLUTO "para 10" vs RELATIVO "baixar 5")
+    if(isMuteOffCmd){
+      muted = false; await ssap('audio/setMute', {mute: false});
+      return snack('Som reativado.', 'ok');
+    }
+    if(isMuteOnCmd){
+      muted = true; await ssap('audio/setMute', {mute: true});
+      return snack('TV no mudo.', 'ok');
+    }
+    const vSet = /^(?:(?:baixar|baixa|abaixar|abaixa|diminuir|diminui|reduzir|reduz|aumentar|aumenta|subir|sobe|ir)\s+)(?:o\s+)?volume\s+(?:para|pra|pro|no|na|a|ate)\s+(?:o\s+)?(\d{1,3})$/.exec(norm)
+      || /^(?:(?:colocar|coloca|botar|bota|por|poe|deixar|deixa|mudar|muda|ajustar|ajusta|definir|define)\s+)?(?:o\s+)?volume\s+(?:(?:para|pra|pro|em|no|na|a|ate)\s+)?(?:o\s+)?(\d{1,3})$/.exec(norm);
+    if(vSet){
+      const v = Math.min(100, Math.max(0, Number(vSet[1])));
+      await ssap('audio/setVolume', {volume: v});
+      return snack(`Volume ajustado para ${v}.`, 'ok');
+    }
+    const vUp = /^(?:aumentar|aumenta|subir|sobe|mais)(?:\s+o)?(?:\s+volume)?(?:\s+em)?(?:\s+(\d{1,2}))?$/.exec(norm) || /^mais alto$/.exec(norm);
+    if(vUp){
+      const n = vUp[1] ? Number(vUp[1]) : 2;
+      snack(`Aumentando volume (+${n})…`, 'ok');
+      return stepVolume('audio/volumeUp', n);
+    }
+    const vDn = /^(?:baixar|baixa|abaixar|abaixa|diminuir|diminui|menos)(?:\s+o)?(?:\s+volume)?(?:\s+em)?(?:\s+(\d{1,2}))?$/.exec(norm) || /^mais baixo$/.exec(norm);
+    if(vDn){
+      const n = vDn[1] ? Number(vDn[1]) : 2;
+      snack(`Baixando volume (−${n})…`, 'ok');
+      return stepVolume('audio/volumeDown', n);
+    }
+
+    // 3. Entradas e canais
+    const hdmi = /^(?:abrir |mudar para |entrada )?hdmi ?([1-4])$/.exec(norm);
+    if(hdmi){
+      snack(`Mudando para HDMI ${hdmi[1]}…`, 'ok');
+      return ssap('system.launcher/launch', {id: 'com.webos.app.hdmi' + hdmi[1]});
+    }
+    if(/^(tv aberta|tv ao vivo|canais|antena)$/.test(norm)){
+      snack('Abrindo TV ao vivo…', 'ok');
+      return ssap('system.launcher/launch', {id: 'com.webos.app.livetv'});
+    }
+    if(/^(canal mais|proximo canal|subir canal)$/.test(norm)){ snack('Canal +', 'ok'); return ssap('tv/channelUp') }
+    if(/^(canal menos|canal anterior|voltar canal|descer canal)$/.test(norm)){ snack('Canal −', 'ok'); return ssap('tv/channelDown') }
+    const chNum = /^(?:mudar para o? ?)?canal (\d{1,4})$/.exec(norm);
+    if(chNum){
+      snack(`Canal ${chNum[1]}…`, 'ok');
+      for(const d of chNum[1]){ sendKey(d); await new Promise(r => setTimeout(r, 140)) }
+      setTimeout(() => sendKey('ENTER'), 180);
+      return;
+    }
+
+    // 4. Navegação e reprodução
+    const keyCmds = [
+      [/^(pausar|pausa|pause)$/, 'PAUSE', 'Pausado'],
+      [/^(play|continuar|despausar|retomar)$/, 'PLAY', 'Reproduzindo'],
+      [/^(parar|stop)$/, 'STOP', 'Parado'],
+      [/^(avancar|adiantar)$/, 'FASTFORWARD', 'Avançar'],
+      [/^(retroceder|rebobinar)$/, 'REWIND', 'Retroceder'],
+      [/^(voltar|retornar)$/, 'BACK', 'Voltar'],
+      [/^(sair|fechar)$/, 'EXIT', 'Sair'],
+      [/^(home|inicio|tela inicial)$/, 'HOME', 'Início'],
+      [/^(menu|configuracoes)$/, 'MENU', 'Menu'],
+      [/^(ok|confirmar|enter|selecionar)$/, 'ENTER', 'OK'],
+      [/^(cima|subir|para cima)$/, 'UP', '▲'],
+      [/^(baixo|descer|para baixo)$/, 'DOWN', '▼'],
+      [/^(esquerda|para esquerda)$/, 'LEFT', '◀'],
+      [/^(direita|para direita)$/, 'RIGHT', '▶'],
+      [/^(entrada|inputs?)$/, 'INPUT', 'Entrada']
+    ];
+    for(const [rx, k, lbl] of keyCmds){
+      if(rx.test(norm)){ sendKey(k); return snack(`Comando: ${lbl}`, 'ok') }
+    }
+
+    // 5. Abrir aplicativos isolados
+    const appCmds = [
+      [/^(?:abrir |abra )?(?:a )?netflix$/, () => tvAppId('netflix'), 'Netflix'],
+      [/^(?:abrir |abra )?(?:o )?youtube$/, () => 'youtube.leanback.v4', 'YouTube'],
+      [/^(?:abrir |abra )?(?:o |a )?(?:prime|prime video|amazon|amazon prime)$/, () => tvAppId('prime'), 'Prime Video'],
+      [/^(?:abrir |abra )?(?:o |a )?disney(?: ?plus|\+)?$/, () => tvAppId('disney'), 'Disney+'],
+      [/^(?:abrir |abra )?(?:o )?globoplay$/, () => tvAppId('globoplay'), 'Globoplay'],
+      [/^(?:abrir |abra )?(?:o |a )?(?:max|hbo|hbo max)$/, () => tvAppId('max'), 'Max'],
+      [/^(?:abrir |abra )?(?:a |o )?apple ?tv\+?$|^abrir apple$/, () => tvAppId('apple'), 'Apple TV'],
+      [/^(?:abrir |abra )?(?:o )?spotify$/, () => 'spotify-beehive', 'Spotify']
+    ];
+    for(const [rx, getId, name] of appCmds){
+      if(rx.test(norm)){
+        snack(`Abrindo ${name}…`, 'ok');
+        return ssap('system.launcher/launch', {id: getId()});
+      }
+    }
+
+    // 6. Mensagem na tela
+    const toastM = /^(?:mensagem na tela|exibir na tv|avisar na tv)\s+(.+)$/i.exec(text);
+    if(toastM){
+      snack('Mensagem enviada para a TV.', 'ok');
+      return ssap('system.notifications/createToast', {message: toastM[1].trim()});
+    }
+  }
+
+  // 7. Assistir / buscar filme, série ou vídeo específico na TV (respeita o texto exato falado!)
+  let appTarget = '';
+  let clean = text.trim();
+  const destPatterns = [
+    [/\s+(?:no|pelo|em|na)\s+youtube\.?$/i, 'youtube'],
+    [/\s+(?:na|no|pela)\s+netflix\.?$/i, 'netflix'],
+    [/\s+(?:no|na|pelo)\s+(?:prime(?:\s*video)?|amazon)\.?$/i, 'prime'],
+    [/\s+(?:no|na|pelo)\s+disney(?:\s*plus|\+)?\.?$/i, 'disney'],
+    [/\s+(?:no|pelo)\s+(?:navegador|google)\.?$/i, 'web']
+  ];
+  for(const [rx, d] of destPatterns){
+    if(rx.test(clean)){ appTarget = d; clean = clean.replace(rx, '').trim(); break }
+  }
+  clean = clean.replace(/^(?:eu\s+)?(?:quero\s+(?:assistir|ver|ouvir|buscar|procurar)|assistir|assista|colocar|coloca|reproduzir|tocar|toca|por|põe|poe|botar|bota|pesquisar|pesquisa|procurar|procura|buscar|busca|abrir|abra|ver)\s+(?:para\s+mim\s+|pra\s+mim\s+)?(?:por\s+)?(?:o\s+filme\s+|a\s+s[eé]rie\s+|o\s+desenho\s+|o\s+v[ií]deo\s+|o\s+|a\s+)?/i, '').trim();
+  if(!clean) return snack(`Não entendi o título em: “${text}”`, 'er');
+
+  const targetDest = appTarget || dest;
+  if(appTarget && DEST[appTarget]){
+    dest = appTarget; store.set('lgtv_dest', dest);
+    $$('.seg [data-dest]').forEach(x => x.setAttribute('aria-pressed', x.dataset.dest === dest));
+  }
+
+  if(tab !== 'sea') go('sea');
+  qEl.value = clean;
+  $('#qClear').hidden = false;
+
+  // Se o destino for YouTube ou Navegador, busca o texto EXATO ditado sem substituir por outro título
+  if(targetDest === 'youtube' || targetDest === 'web'){
+    runSearch();
+    if(tvOn) showOnTv(clean, targetDest, 'all');
+    return;
+  }
+
+  snack(`Voz reconhecida: “${clean}”`, 'ok');
+  try{
+    const my = ++sSeq;
+    $('#sNote').hidden = !!TM.key;
+    $('#results').textContent = ''; $('#sTitle').textContent = ''; showState('Buscando…');
+    const items = await searchContent(clean, sKind === 'fav' ? 'all' : sKind);
+    if(my === sSeq) renderGrid(items, `Resultados para “${clean}” (toque para abrir na TV)`);
+    if(tvOn){
+      const best = items[0];
+      const bestScore = best ? scoreTitleMatch(clean, best.title) : 0;
+      if(mode === 'sea'){
+        // Na aba Pesquisa, deixa você escolher o card exato (ou tocar em Buscar na TV com o texto exato)
+        if(!items.length) showOnTv(clean, targetDest, 'all');
+      }else if(best && bestScore >= 75){
+        quickOpenOnTv(best);
+      }else{
+        // Envia o texto EXATO que você falou na busca da TV em vez de abrir um título errado!
+        showOnTv(clean, targetDest, 'all');
+      }
+    }
+  }catch{
+    if(tvOn) showOnTv(clean, targetDest, 'all');
+  }
+}
+
+async function acquireMicLock(){
+  if(micHoldStream && micHoldStream.getAudioTracks().some(t => t.readyState === 'live')) return true;
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return true;
+  try{
+    micHoldStream = await navigator.mediaDevices.getUserMedia({audio: true});
+    // Desativa o processamento de áudio da trilha auxiliar mantendo o token de permissão vivo na aba (0% CPU)
+    micHoldStream.getAudioTracks().forEach(t => { t.enabled = false });
+    micSessionGranted = true;
+    return true;
+  }catch{
+    return false;
+  }
+}
+
+async function toggleVoice(mode = 'cmd'){
+  buzz();
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SpeechRec){
+    return snack('Seu navegador não suporta comando de voz nativo. Abra no Google Chrome, Microsoft Edge ou Safari.', 'er');
+  }
+  if(voiceArmed){
+    disarmVoice(true);
+    return;
+  }
+  const nativeVoice = isNativeSpeech();
+  recMode = mode;
+  const hint = mode === 'kbd'
+    ? 'Fale o texto para digitar na TV…'
+    : mode === 'sea'
+      ? 'Fale o filme, série ou vídeo (ex: "Enrolados")…'
+      : 'Ouvindo… ex: "Assistir Enrolados", "Aumentar 5", "Mudo"';
+
+  // No navegador, retém a permissão via getUserMedia; no APK nativo, evita conflito de microfone com Android SpeechRecognizer
+  if(!nativeVoice && !micSessionGranted){
+    const ok = await acquireMicLock();
+    if(!ok){
+      return snack('Permissão de microfone negada. Clique no ícone na barra de endereço e permita o microfone.', 'er');
+    }
+  }
+
+  if(!recObj){
+    recObj = new SpeechRec();
+    recObj.lang = 'pt-BR';
+    recObj.interimResults = true;
+    recObj.maxAlternatives = 1;
+    recObj.continuous = !nativeVoice;
+    recObj.onstart = () => { recRunning = true; if(!nativeVoice) micSessionGranted = true; disarmedIndices.clear() };
+    recObj.onresult = ev => {
+      if(!voiceArmed){
+        for(let i = ev.resultIndex; i < ev.results.length; i++){
+          if(!ev.results[i].isFinal) disarmedIndices.add(i);
+          else disarmedIndices.delete(i);
+        }
+        return;
+      }
+      resetVoiceIdleTimer();
+      let interim = '', finalTxt = '';
+      for(let i = ev.resultIndex; i < ev.results.length; i++){
+        if(disarmedIndices.has(i)){
+          if(ev.results[i].isFinal) disarmedIndices.delete(i);
+          continue;
+        }
+        const tr = ev.results[i][0].transcript;
+        if(ev.results[i].isFinal) finalTxt += tr;
+        else interim += tr;
+      }
+      if(interim && $('#vTxt')) $('#vTxt').textContent = '“' + interim.trim() + '…”';
+      if(finalTxt.trim()){
+        disarmVoice(false);
+        execVoiceCommand(finalTxt, recMode);
+      }
+    };
+    recObj.onerror = ev => {
+      if(ev.error === 'no-speech'){
+        if(voiceArmed){
+          disarmVoice(false);
+          snack('Nenhuma fala ouvida. Toque em 🎤 e fale perto do microfone.', 'er');
+        }
+        return;
+      }
+      if(ev.error === 'aborted'){
+        if(nativeVoice && voiceArmed) disarmVoice(false);
+        return;
+      }
+      disarmVoice(false);
+      if(ev.error === 'not-allowed' || ev.error === 'service-not-allowed') micSessionGranted = false;
+      const msgs = {
+        'not-allowed': nativeVoice
+          ? 'Permissão de microfone negada. Autorize o microfone nas configurações do app no Android.'
+          : 'Permissão de microfone bloqueada. Permita o microfone no ícone da barra de endereço.',
+        'service-not-allowed': nativeVoice
+          ? 'Serviço de reconhecimento de voz do Android indisponível neste aparelho (verifique o app Google / Serviços de Voz).'
+          : 'Serviço de voz bloqueado neste navegador. Use Google Chrome ou Microsoft Edge.',
+        'audio-capture': 'Nenhum microfone disponível neste aparelho.',
+        'network': 'Erro de rede no reconhecimento de voz. Verifique a internet do aparelho.'
+      };
+      snack(msgs[ev.error] || ('Erro no microfone: ' + ev.error), 'er');
+    };
+    recObj.onend = () => {
+      recRunning = false;
+      disarmedIndices.clear();
+      // No navegador (file://), mantém sessão aquecida; no Android nativo, encerra limpo sem loop de bipes
+      if(!nativeVoice && micSessionGranted){
+        setTimeout(() => {
+          if(!recRunning && micSessionGranted){
+            try{ recObj.start() }catch{}
+          }
+        }, 180);
+      }else if(voiceArmed){
+        disarmVoice(false);
+      }
+    };
+  }
+
+  setVoiceUi(true, hint);
+  resetVoiceIdleTimer();
+  if(!recRunning){
+    try{
+      recRunning = true;
+      recObj.start();
+    }catch{
+      recRunning = false;
+      disarmVoice(false);
+    }
+  }
+}
+
+/* ===================== início ===================== */
+(async function init(){
+  await restoreFromIdb();
+  favs = store.getJSON('lgtv_favs', favs);
+  presets = store.getJSON('lgtv_presets', presets);
+  activeId = store.get('lgtv_active') || activeId;
+  defaultId = store.get('lgtv_default') || defaultId;
+  linkCache = store.getJSON('lgtv_links_v4', linkCache);
+  TM.key = store.get('tmdb_key') || TM.key;
+  if($('#tmdbKey')) $('#tmdbKey').value = TM.key;
+
+  const oldKey = store.get('lgtv_key'), oldIp = store.get('lgtv_ip');
+  if(oldKey && oldIp && !getKey(oldIp)) setKey(oldIp, oldKey);
+  if(oldIp && !presets.length){ presets = [{id: uid(), name: 'Minha TV', ip: oldIp}]; savePresets() }
+  const start = presets.find(p => p.id === defaultId) || presets.find(p => p.id === activeId) || presets[0];
+  const startIp = start ? start.ip : (oldIp || '');
+  curIp = startIp; ipEl.value = startIp;
+  if($('#mac')){ $('#mac').value = getMac(startIp); updateMacHint(startIp) }
+  if(start) activeId = start.id;
+  updateFavBtn(); setTimeout(refreshFavLinks, 3000); renderPresets(); updateChip(); setState('', 'Desconectado');
+  if(window.HeroWidget && typeof window.HeroWidget.isSupported === 'function' && window.HeroWidget.isSupported()){
+    const wp = $('#widgetPanel');
+    if(wp) wp.hidden = false;
+    const bgBtn = $('#btnBgToggle');
+    const syncBgBtn = () => {
+      if(!bgBtn || !window.HeroWidget.isBgActive) return;
+      const on = !!window.HeroWidget.isBgActive();
+      bgBtn.textContent = on ? '🔔 Desativar Segundo Plano (Ativo)' : '🔔 Ativar Controle em Segundo Plano';
+      bgBtn.className = on ? 'ghost' : 'go';
+    };
+    if(bgBtn && typeof window.HeroWidget.toggleBgControl === 'function'){
+      syncBgBtn();
+      bgBtn.onclick = () => {
+        const on = !!window.HeroWidget.toggleBgControl();
+        syncBgBtn();
+        snack(on
+          ? 'Controle em segundo plano ativo na barra de notificações! Use 🎤 VOZ ou botões sem abrir o app.'
+          : 'Controle em segundo plano desativado.', 'ok');
+      };
+    }
+    if($('#btnPinWidget')) $('#btnPinWidget').onclick = () => {
+      const ok = window.HeroWidget.requestPin && window.HeroWidget.requestPin();
+      snack(ok ? 'Confirme para adicionar o Widget Completo na tela inicial.' : 'Segure a tela inicial › Widgets › Controle LG (Completo).', 'ok');
+    };
+    if($('#btnPinWidgetMini')) $('#btnPinWidgetMini').onclick = () => {
+      const ok = window.HeroWidget.requestPinMini && window.HeroWidget.requestPinMini();
+      snack(ok ? 'Confirme para adicionar o Widget Mini na tela inicial.' : 'Segure a tela inicial › Widgets › Controle LG (Mini).', 'ok');
+    };
+  }
+
+  const saved = store.get('lgtv_tab');
+  go(startIp && getKey(startIp) ? (TABS.includes(saved) ? saved : 'ctl') : 'con', true);
+  if(startIp) connect(startIp);
+})();
+})();
+</script>
+</body>
+</html>

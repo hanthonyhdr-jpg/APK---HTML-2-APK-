@@ -1,0 +1,19 @@
+{
+  "app": {
+    "name": "HelloAPK",
+    "id": "com.herojuvicks.hello.app",
+    "version": "1.0.0",
+    "cleartext": true,
+    "dynamic": false,
+    "themeColor": "#070b12"
+  },
+  "android": {
+    "minSdkVersion": 22,
+    "targetSdkVersion": 34,
+    "permissions": ["internet"]
+  },
+  "build": {
+    "signed": false,
+    "minify": false
+  }
+}

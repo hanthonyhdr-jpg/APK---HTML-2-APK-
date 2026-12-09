@@ -1,0 +1,85 @@
+# ==========================================================
+# HeroJuvicks WebToAPK Studio — .gitignore
+# ==========================================================
+
+# Variáveis de ambiente, chaves e assinaturas (NUNCA subir ao GitHub!)
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+*.crt
+*.cer
+.credentials.dat
+local.properties
+google-services.json
+
+# Binários compilados e pacotes pesados (distribua via GitHub Releases)
+*.apk
+*.aab
+*.ipa
+*.exe
+*.msi
+*.zip
+*.rar
+*.7z
+APKpronto/*
+!APKpronto/.gitkeep
+
+# Builds temporários, Capacitor e Gradle
+build_tmp/
+**/build_tmp/
+**/build-output/
+**/output_cli/
+workspace/jobs/*
+!workspace/jobs/.gitkeep
+.gradle/
+**/.gradle/
+**/build/
+
+# Dependências (recriadas automaticamente pelo INSTALAR.bat)
+node_modules/
+**/node_modules/
+.venv/
+**/.venv/
+venv/
+**/venv/
+env/
+__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+
+# Logs, relatórios de erro e bugreports
+*.log
+RELATORIO_DE_ERRO.txt
+tray_log.txt
+bugreport-*.zip
+desktop/logs/
+setup/logs/
+
+# Pastas locais pessoais / temporárias
+LG CONTROLE/
+Acesso_Dispositivo/
+APK DESENVOLVIMENTO/
+Nova pasta/
+
+# Sistema operacional e editores
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*.tmp
+
+# Scripts auxiliares locais de upload
+1_PRIMEIRO_ENVIO_GITHUB.bat
+2_ATUALIZAR_GITHUB.bat
+3_BAIXAR_ATUALIZACOES_PULL.bat
+LEIA-ME_GITHUB.txt
+
