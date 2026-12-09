@@ -2,411 +2,338 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#02060d">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#07090e">
 <title>HeroJuvicks Studio — HUD Builder</title>
 <style>
 :root{
   color-scheme:dark;
-  --bg:#080b12; --bg-2:#0d111b;
-  --panel:rgba(17,22,34,.82); --panel-solid:#111622;
-  --card:rgba(19,26,40,.78); --card-2:rgba(12,17,27,.92);
-  --line:rgba(148,163,184,.14); --line-strong:rgba(148,163,184,.3);
-  --cyan:#67d5e5; --cyan-dim:#429dad; --green:#74d9a0; --green-dark:#2f8f63;
-  --magenta:#db8ecb; --amber:#f3c879; --red:#f17a87;
-  --text:#edf2f7; --muted:#a0adbd; --dim:#68778a;
-  --shadow:0 22px 60px rgba(0,0,0,.32);
-  --proj:800ms; --radius:18px;
-  --mono:"Cascadia Code",Consolas,monospace;
-  --display:"Segoe UI Variable","Segoe UI",system-ui,sans-serif;
+  --bg:#07090e;
+  --surface:#0e121b;
+  --surface-2:#131926;
+  --surface-3:#19212f;
+  --field:#080b12;
+  --line:#1f2839;
+  --line-strong:#2c3850;
+  --cyan:#5fd0e0;
+  --cyan-soft:rgba(95,208,224,.12);
+  --green:#6fd69b;
+  --green-soft:rgba(111,214,155,.12);
+  --red:#f07a88;
+  --red-soft:rgba(240,122,136,.12);
+  --text:#e6ebf2;
+  --muted:#8b97a8;
+  --dim:#5b6679;
+  --proj:800ms;
+  --radius:14px;
+  --mono:"Cascadia Code",Consolas,ui-monospace,monospace;
+  --sans:"Segoe UI Variable","Segoe UI",system-ui,-apple-system,sans-serif;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;background:var(--bg)}
 body{
-  margin:0;min-height:100vh;color:var(--text);font-family:var(--display);line-height:1.5;overflow-x:hidden;
+  margin:0;min-height:100vh;color:var(--text);font-family:var(--sans);line-height:1.5;
   background:
-    radial-gradient(900px 600px at 10% -18%,rgba(103,213,229,.09),transparent 62%),
-    radial-gradient(700px 500px at 94% 0%,rgba(116,217,160,.055),transparent 58%),
-    linear-gradient(180deg,#0b0f17 0%,#090c13 55%,#080a10 100%);
+    radial-gradient(900px 500px at 8% -10%,rgba(95,208,224,.06),transparent 60%),
+    radial-gradient(700px 500px at 100% 0%,rgba(111,214,155,.04),transparent 55%),
+    var(--bg);
   background-attachment:fixed;
 }
-body::before{
-  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
-  background-image:
-    linear-gradient(rgba(148,163,184,.025) 1px,transparent 1px),
-    linear-gradient(90deg,rgba(148,163,184,.025) 1px,transparent 1px);
-  background-size:56px 56px;opacity:.55;
-  mask-image:radial-gradient(circle at 50% 20%,#000 0%,rgba(0,0,0,.55) 45%,transparent 80%);
-  -webkit-mask-image:radial-gradient(circle at 50% 20%,#000 0%,rgba(0,0,0,.55) 45%,transparent 80%);
-}
-body::after{
-  content:"";position:fixed;inset:0;pointer-events:none;z-index:4;display:none;
-}
-#fxCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.85}
+#fxCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.6}
 a{color:var(--cyan);text-decoration:none}
-a:hover{text-shadow:0 0 12px rgba(0,229,255,.6)}
-header{
-  position:sticky;top:0;z-index:20;
-  display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;
-  padding:16px clamp(16px,3vw,34px);
-  background:rgba(11,15,23,.88);
-  border-bottom:1px solid var(--line);
-  backdrop-filter:blur(18px) saturate(1.2);
-  box-shadow:0 10px 32px rgba(0,0,0,.24);
+button,input,select,textarea{font:inherit}
+
+/* ---------- Cabeçalho ---------- */
+header.topbar{
+  position:sticky;top:0;z-index:30;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  padding:14px clamp(14px,3vw,32px);
+  background:rgba(7,9,14,.9);border-bottom:1px solid var(--line);
+  backdrop-filter:blur(14px);
 }
-header::after{
-  content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;
-  background:linear-gradient(90deg,transparent,var(--cyan),transparent);opacity:.35;
-  animation:hudSweep 8s linear infinite;
-}
-@keyframes hudSweep{0%{transform:translateX(-40%)}100%{transform:translateX(40%)}}
-.brand{display:flex;align-items:center;gap:14px;min-width:0}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
 .logo{
-  position:relative;width:44px;height:44px;flex:none;border-radius:13px;display:grid;place-items:center;
-  font-weight:800;font-size:15px;color:#09131a;letter-spacing:-.5px;
-  background:linear-gradient(145deg,#8be0e8,#8fd9ae);
-  box-shadow:0 8px 22px rgba(103,213,229,.14);
+  position:relative;width:40px;height:40px;flex:none;border-radius:11px;display:grid;place-items:center;
+  background:#0e1a1f;border:1px solid rgba(111,214,155,.3);box-shadow:0 0 18px rgba(111,214,155,.12);
 }
-.logo::after{
-  content:"";position:absolute;inset:-6px;border-radius:16px;
-  border:1px solid rgba(148,163,184,.2);animation:none;
+.logo svg{display:block}
+.logo-badge{
+  position:absolute;right:-9px;top:-7px;background:var(--cyan);color:#06141a;
+  font-family:var(--mono);font-size:9px;font-weight:800;padding:2px 5px;border-radius:999px;line-height:1.2;
 }
-@keyframes spin{to{transform:rotate(360deg)}}
-.brand h1{
-  margin:0;font-size:clamp(16px,1.5vw,20px);letter-spacing:2.2px;text-transform:uppercase;line-height:1.15;
-  text-shadow:none;
-}
+.brand h1{margin:0;font-size:16px;letter-spacing:2px;text-transform:uppercase;line-height:1.15}
 .brand h1 em{font-style:normal;color:var(--green)}
-.brand small{
-  display:block;color:var(--muted);font-family:var(--mono);font-size:10px;
-  letter-spacing:1.6px;text-transform:uppercase;margin-top:3px;
-}
-.hud-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}
-.health{display:flex;gap:6px;flex-wrap:wrap;font-size:10px;font-family:var(--mono)}
+.brand small{display:block;color:var(--dim);font-family:var(--mono);font-size:10px;letter-spacing:1.4px;text-transform:uppercase;margin-top:3px}
+.hud-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.health{display:flex;gap:6px;flex-wrap:wrap;font-family:var(--mono);font-size:10px}
 .pill{
-  position:relative;border:1px solid var(--line);border-radius:999px;padding:5px 10px 5px 20px;
-  color:var(--muted);background:rgba(15,20,30,.82);letter-spacing:.15px;white-space:nowrap;transition:.25s;
+  position:relative;border:1px solid var(--line);border-radius:999px;padding:4px 10px 4px 20px;
+  color:var(--muted);background:var(--surface);white-space:nowrap;
 }
-.pill::before{
-  content:"";position:absolute;left:8px;top:50%;width:6px;height:6px;border-radius:50%;
-  transform:translateY(-50%);background:var(--dim);box-shadow:0 0 0 3px rgba(71,100,117,.12);
+.pill::before{content:"";position:absolute;left:8px;top:50%;width:6px;height:6px;border-radius:50%;transform:translateY(-50%);background:var(--dim)}
+.pill.ok{color:var(--green);border-color:rgba(111,214,155,.25)}
+.pill.ok::before{background:var(--green);box-shadow:0 0 8px var(--green)}
+.pill.bad{color:var(--red);border-color:rgba(240,122,136,.28)}
+.pill.bad::before{background:var(--red);box-shadow:0 0 8px var(--red)}
+.clock{font-family:var(--mono);font-size:11px;color:var(--cyan);border:1px solid var(--line);border-radius:9px;padding:6px 10px;background:var(--surface)}
+.clock small{display:block;color:var(--dim);font-size:8px;letter-spacing:2px;text-transform:uppercase}
+
+/* ---------- Guias ---------- */
+nav.tabs{
+  position:sticky;top:0;z-index:25;background:rgba(7,9,14,.94);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
 }
-.pill.ok{color:var(--green);border-color:rgba(116,217,160,.25);background:rgba(18,40,31,.45)}
-.pill.ok::before{background:var(--green);box-shadow:0 0 10px var(--green),0 0 0 3px rgba(66,255,155,.12)}
-.pill.bad{color:var(--red);border-color:rgba(241,122,135,.28);background:rgba(44,20,26,.48)}
-.pill.bad::before{background:var(--red);box-shadow:0 0 10px var(--red)}
-.clock{
-  font-family:var(--mono);font-size:11px;color:var(--cyan);border:1px solid var(--line);
-  border-radius:10px;padding:7px 10px;background:rgba(15,20,30,.82);letter-spacing:.6px;
-  box-shadow:none;
+.tabs-inner{
+  max-width:1200px;margin:0 auto;padding:0 clamp(10px,2vw,24px);
+  display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;
 }
-.clock small{color:var(--dim);display:block;font-size:8px;letter-spacing:2px;text-transform:uppercase}
-main{
-  position:relative;z-index:1;max-width:1480px;margin:0 auto;padding:clamp(20px,3vw,38px);
-  display:grid;grid-template-columns:minmax(0,1.55fr) minmax(330px,.78fr);
-  gap:clamp(18px,2.2vw,30px);align-items:start;
+.tabs-inner::-webkit-scrollbar{display:none}
+.tab{
+  position:relative;flex:none;display:flex;align-items:center;gap:8px;
+  background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);
+  padding:14px 14px 12px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;
+  transition:color .2s,border-color .2s;
 }
-@media(max-width:1000px){main{grid-template-columns:1fr}.status-card{position:static}}
+.tab:hover{color:var(--text)}
+.tab:focus-visible{outline:2px solid var(--cyan);outline-offset:-2px;border-radius:6px}
+.tab[aria-selected="true"]{color:var(--text);border-bottom-color:var(--cyan)}
+.tab-num{font-family:var(--mono);font-size:10px;color:var(--dim)}
+.tab[aria-selected="true"] .tab-num{color:var(--cyan)}
+.tab-dot{width:7px;height:7px;border-radius:50%;background:var(--dim);display:none}
+.tab-dot.run{display:inline-block;background:var(--cyan);animation:pulse 1.1s infinite}
+.tab-dot.ok{display:inline-block;background:var(--green)}
+.tab-dot.bad{display:inline-block;background:var(--red)}
+@keyframes pulse{0%,100%{opacity:.4}50%{opacity:1}}
+
+/* ---------- Área principal ---------- */
+main{position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:clamp(16px,2.5vw,28px) clamp(14px,2.5vw,24px) 120px}
+.panel[hidden]{display:none}
+.panel-head{margin:0 0 18px}
+.panel-head h2{margin:0;font-size:20px;font-weight:650;letter-spacing:-.3px}
+.panel-head p{margin:4px 0 0;color:var(--muted);font-size:13px}
+
 .card{
-  position:relative;background:linear-gradient(160deg,rgba(20,27,41,.94),rgba(15,20,31,.96));
-  border:1px solid var(--line);border-radius:var(--radius);padding:clamp(18px,2vw,24px);
-  margin-bottom:18px;box-shadow:var(--shadow);backdrop-filter:blur(16px);
-  overflow:hidden;transition:border-color .25s,box-shadow .3s;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:clamp(16px,2vw,22px);margin-bottom:16px;
 }
-.card::before,.card::after{
-  content:"";position:absolute;width:14px;height:14px;border-color:var(--cyan);opacity:.42;pointer-events:none;
-}
-.card::before{top:-1px;left:-1px;border-top:2px solid;border-left:2px solid;border-top-left-radius:var(--radius)}
-.card::after{bottom:-1px;right:-1px;border-bottom:2px solid;border-right:2px solid;border-bottom-right-radius:var(--radius)}
-.card > *{position:relative;z-index:1}
-.card:hover{border-color:rgba(148,163,184,.25);box-shadow:0 24px 64px rgba(0,0,0,.4)}
-.card h2{
-  display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:2.4px;text-transform:uppercase;
-  color:var(--text);margin:0 0 16px;font-weight:600;
-}
-.card h2::before{
-  content:attr(data-step);font-family:var(--mono);font-size:9px;color:#b9e9ec;
-  background:rgba(103,213,229,.12);padding:4px 7px;border-radius:6px;
-  letter-spacing:0;box-shadow:none;
-}
-.card h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line-strong),transparent)}
-.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px}
-.card-head h2{flex:1;margin:0}
+.card h3{margin:0 0 14px;font-size:11px;letter-spacing:1.8px;text-transform:uppercase;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:10px}
+.card h3::after{content:"";flex:1;height:1px;background:var(--line)}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.card-head h3{margin:0;flex:1}
+.card-head h3::after{display:none}
+
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-@media(max-width:660px){.grid{grid-template-columns:1fr}}
-label{display:block;font-size:10px;text-transform:uppercase;letter-spacing:1.1px;color:var(--muted);margin-bottom:6px}
+@media(max-width:640px){.grid{grid-template-columns:1fr}}
+.stack{display:grid;gap:14px}
+.two-col{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:900px){.two-col{grid-template-columns:1fr}}
+
+label{display:block;font-size:11px;letter-spacing:.6px;color:var(--muted);margin-bottom:6px}
 input[type=text],input[type=number],select,textarea{
-  width:100%;background:rgba(8,12,20,.72);border:1px solid rgba(148,163,184,.16);border-radius:10px;
-  padding:11px 12px;color:var(--text);font-size:13px;font-family:var(--mono);outline:none;transition:.2s;
+  width:100%;background:var(--field);border:1px solid var(--line-strong);border-radius:9px;
+  padding:10px 12px;color:var(--text);font-size:13px;font-family:var(--mono);outline:none;transition:border-color .2s,box-shadow .2s;
 }
-input[type=text],input[type=number],select{height:42px}
-textarea{min-height:150px;resize:vertical;font-size:12px;line-height:1.5}
-input:focus,select:focus,textarea:focus{
-  border-color:var(--cyan);box-shadow:0 0 0 3px rgba(103,213,229,.12);
-  background:rgba(2,12,24,.92);
-}
-input::placeholder,textarea::placeholder{color:#3f5b6b}
-input[type=color]{
-  width:100%;height:42px;padding:4px;background:rgba(1,8,16,.8);
-  border:1px solid rgba(0,229,255,.16);border-radius:9px;cursor:pointer;
-}
-input[type=range]{
-  -webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:999px;margin:10px 0 4px;
-  background:linear-gradient(90deg,var(--cyan),var(--green));outline:none;cursor:pointer;
-  box-shadow:0 0 16px rgba(0,229,255,.18);
-}
-input[type=range]::-webkit-slider-thumb{
-  -webkit-appearance:none;appearance:none;width:18px;height:18px;border-radius:50%;
-  background:#001014;border:2px solid var(--cyan);box-shadow:0 0 16px rgba(0,229,255,.65);cursor:grab;
-}
-input[type=range]::-moz-range-thumb{
-  width:16px;height:16px;border-radius:50%;background:#001014;border:2px solid var(--cyan);
-  box-shadow:0 0 16px rgba(0,229,255,.65);cursor:grab;
-}
+input[type=text],input[type=number],select{height:40px}
+textarea{min-height:140px;resize:vertical;font-size:12px;line-height:1.5}
+input:focus,select:focus,textarea:focus{border-color:var(--cyan);box-shadow:0 0 0 3px var(--cyan-soft)}
+input::placeholder,textarea::placeholder{color:var(--dim)}
+input[type=color]{width:100%;height:40px;padding:4px;background:var(--field);border:1px solid var(--line-strong);border-radius:9px;cursor:pointer}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:999px;margin:12px 0 6px;background:var(--line-strong);outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--cyan);border:0}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--cyan);border:0}
+.hint{font-size:11px;color:var(--dim);margin-top:6px;line-height:1.45}
+
 .file{
-  position:relative;border:1px dashed rgba(148,163,184,.2);border-radius:12px;padding:14px;
-  background:rgba(10,15,24,.72);transition:.25s;overflow:hidden;
+  border:1px dashed var(--line-strong);border-radius:11px;padding:14px;background:var(--field);transition:border-color .2s,background .2s;
 }
-.file::after{
-  content:"";position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(120deg,transparent 30%,rgba(0,229,255,.07),transparent 70%);
-  transform:translateX(-100%);transition:transform .7s;
-}
-.file:hover{border-color:rgba(103,213,229,.42);background:rgba(17,24,35,.9)}
-.file:hover::after{transform:translateX(100%)}
-.file input[type=file]{width:100%;color:var(--muted);font-size:11px;font-family:var(--mono)}
+.file:hover{border-color:var(--cyan);background:var(--surface-2)}
+.file input[type=file]{width:100%;color:var(--muted);font-size:12px}
 .file input[type=file]::file-selector-button{
-  margin-right:10px;border:1px solid rgba(0,229,255,.25);background:rgba(0,229,255,.08);
-  color:var(--cyan);padding:7px 10px;border-radius:7px;font-family:var(--display);font-weight:700;
-  font-size:10px;letter-spacing:.8px;text-transform:uppercase;cursor:pointer;
+  margin-right:10px;border:1px solid var(--line-strong);background:var(--surface-3);color:var(--text);
+  padding:6px 12px;border-radius:7px;font-size:12px;cursor:pointer;
 }
-.file input[type=file]::file-selector-button:hover{background:rgba(0,229,255,.16)}
-.file .hint{font-size:10px;color:var(--dim);margin-top:7px;font-family:var(--mono);letter-spacing:.1px}
-.hint{font-size:10px;color:var(--dim);margin-top:7px;font-family:var(--mono);letter-spacing:.1px}
-.preview{display:none;align-items:center;gap:10px;margin-top:10px;font-size:11px;color:var(--muted);font-family:var(--mono)}
-.preview img{
-  width:58px;height:58px;object-fit:cover;border-radius:9px;border:1px solid var(--line);
-  background:#000;box-shadow:0 0 20px rgba(0,229,255,.18);
-}
-.perms{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:9px}
+.file input[type=file]::file-selector-button:hover{border-color:var(--cyan);color:var(--cyan)}
+.preview{display:none;align-items:center;gap:10px;margin-top:10px;font-size:12px;color:var(--muted);font-family:var(--mono)}
+.preview img{width:52px;height:52px;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:#000}
+.file-ok{border-color:rgba(111,214,155,.3)}
+
+.banner{border-radius:9px;padding:10px 12px;font-size:12px;margin-bottom:14px;display:none;font-family:var(--mono);line-height:1.5}
+.banner.bad{display:block;background:var(--red-soft);border:1px solid rgba(240,122,136,.25);color:#ffb3bc}
+.banner.ok{display:block;background:var(--green-soft);border:1px solid rgba(111,214,155,.25);color:var(--green)}
+
+.perms{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
 .perm{
-  position:relative;display:flex;align-items:center;gap:9px;background:rgba(12,17,26,.72);
-  border:1px solid rgba(148,163,184,.12);border-radius:10px;padding:10px 12px;font-size:12px;
-  color:var(--muted);cursor:pointer;user-select:none;transition:.2s;
+  display:flex;align-items:center;gap:10px;background:var(--field);border:1px solid var(--line);
+  border-radius:9px;padding:9px 11px;font-size:12px;color:var(--muted);cursor:pointer;user-select:none;transition:border-color .2s,color .2s,background .2s;
 }
-.perm:hover{border-color:rgba(0,229,255,.35);color:var(--text);transform:translateY(-1px)}
-.perm input{
-  -webkit-appearance:none;appearance:none;width:16px;height:16px;flex:none;cursor:pointer;
-  border-radius:5px;border:1px solid rgba(0,229,255,.4);background:rgba(0,0,0,.35);position:relative;
-}
-.perm input:checked{
-  background:linear-gradient(135deg,var(--cyan),var(--green));border-color:transparent;
-  box-shadow:0 0 14px rgba(0,229,255,.4);
-}
-.perm input:checked::after{
-  content:"";position:absolute;left:4px;top:1px;width:5px;height:9px;
-  border:solid #001014;border-width:0 2px 2px 0;transform:rotate(45deg);
-}
-.perm:has(input:checked){
-  border-color:rgba(116,217,160,.32);color:var(--text);background:rgba(18,39,31,.52);
-  box-shadow:inset 0 0 22px rgba(116,217,160,.04);
-}
+.perm:hover{border-color:var(--line-strong);color:var(--text)}
+.perm input{-webkit-appearance:none;appearance:none;width:15px;height:15px;flex:none;cursor:pointer;border-radius:4px;border:1px solid var(--line-strong);background:var(--surface);position:relative;margin:0}
+.perm input:checked{background:var(--cyan);border-color:var(--cyan)}
+.perm input:checked::after{content:"";position:absolute;left:4px;top:1px;width:4px;height:8px;border:solid #06141a;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.perm:has(input:checked){border-color:rgba(95,208,224,.35);color:var(--text);background:var(--cyan-soft)}
+.perm-count{font-family:var(--mono);font-size:11px;color:var(--dim)}
+
 .mini-actions{display:flex;gap:6px}
-.btn-mini{
-  background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:7px;
-  padding:5px 9px;font-family:var(--mono);font-size:9px;letter-spacing:.8px;text-transform:uppercase;
-  cursor:pointer;transition:.2s;
-}
-.btn-mini:hover{color:var(--cyan);border-color:var(--cyan);box-shadow:0 0 14px rgba(0,229,255,.15)}
-.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+.btn-mini{background:transparent;border:1px solid var(--line-strong);color:var(--muted);border-radius:7px;padding:5px 10px;font-size:11px;cursor:pointer}
+.btn-mini:hover{color:var(--cyan);border-color:var(--cyan)}
+
+/* ---------- Botões ---------- */
 button{
-  position:relative;isolation:isolate;border:0;border-radius:11px;padding:13px 20px;
-  font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:1.1px;text-transform:uppercase;
-  cursor:pointer;overflow:hidden;transition:transform .18s,box-shadow .25s,background .25s,color .25s,border-color .25s;
-  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  border:0;border-radius:9px;padding:10px 16px;font-weight:600;font-size:13px;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background .2s,border-color .2s,color .2s,opacity .2s;
 }
-button > *{position:relative;z-index:1}
-button:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
-button:active{transform:translateY(1px) scale(.985)}
-.btn-primary{
-  color:#07151a;background:linear-gradient(120deg,#83dce7,#8fddb1);min-width:190px;
-  box-shadow:0 10px 28px rgba(103,213,229,.16),inset 0 0 18px rgba(255,255,255,.18);
-}
-.btn-primary::before{
-  content:"";position:absolute;inset:0;z-index:0;
-  background:linear-gradient(110deg,transparent 20%,rgba(255,255,255,.55) 50%,transparent 80%);
-  transform:translateX(-130%);transition:transform .65s;
-}
-.btn-primary:hover::before{transform:translateX(130%)}
-.btn-primary:hover{
-  transform:translateY(-1px);
-  box-shadow:0 14px 32px rgba(103,213,229,.22),inset 0 0 22px rgba(255,255,255,.24);
-}
-.btn-primary:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
-.btn-ghost{
-  color:var(--text);background:rgba(24,31,45,.8);border:1px solid rgba(148,163,184,.18);
-  box-shadow:inset 0 0 18px rgba(0,229,255,.03);
-}
-.btn-ghost:hover{
-  color:var(--cyan);border-color:rgba(103,213,229,.52);transform:translateY(-1px);
-  box-shadow:0 10px 24px rgba(0,0,0,.22),inset 0 0 18px rgba(103,213,229,.04);
-}
-.btn-ghost:disabled{opacity:.4;cursor:not-allowed;transform:none}
-.btn-download.is-ready{
-  color:#001014;background:linear-gradient(120deg,var(--green),var(--cyan));border-color:transparent;
-  box-shadow:0 0 26px rgba(66,255,155,.4);animation:readyPulse 2.4s ease-in-out infinite;
-}
-@keyframes readyPulse{0%,100%{box-shadow:0 0 22px rgba(66,255,155,.3)}50%{box-shadow:0 0 38px rgba(0,229,255,.55)}}
-.btn-icon{font-size:14px;line-height:1}
-.spinner{
-  display:none;width:14px;height:14px;border-radius:50%;
-  border:2px solid rgba(0,16,20,.35);border-top-color:#001014;animation:spin .7s linear infinite;
-}
+button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn-primary{color:#06141a;background:var(--cyan);min-width:170px}
+.btn-primary:hover:not(:disabled){background:#7fdcea}
+.btn-ghost{color:var(--text);background:var(--surface-3);border:1px solid var(--line-strong)}
+.btn-ghost:hover:not(:disabled){border-color:var(--cyan);color:var(--cyan)}
+.btn-download.is-ready{color:#06141a;background:var(--green);border-color:transparent}
+.btn-download.is-ready:hover:not(:disabled){background:#8be6b1}
+.btn-icon{font-size:13px;line-height:1}
+.spinner{display:none;width:13px;height:13px;border-radius:50%;border:2px solid rgba(6,20,26,.3);border-top-color:#06141a;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 .is-loading .spinner{display:inline-block}
 .is-loading .btn-icon{display:none}
-.ripple{
-  position:absolute;z-index:0;border-radius:50%;pointer-events:none;
-  background:rgba(255,255,255,.32);transform:scale(0);animation:ripple .65s ease-out forwards;
+
+/* ---------- Interações de botões ---------- */
+button{position:relative;overflow:hidden;isolation:isolate;
+  transition:transform .15s ease,background .2s,border-color .2s,color .2s,box-shadow .25s,opacity .2s}
+button:hover:not(:disabled){transform:translateY(-1px)}
+button:active:not(:disabled){transform:translateY(1px) scale(.98)}
+.btn-label,.btn-icon,.spinner{position:relative;z-index:1}
+.btn-icon{transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.btn-primary::after{
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.4) 50%,transparent 70%);
+  transform:translateX(-120%);
 }
-@keyframes ripple{to{transform:scale(3.2);opacity:0}}
-.status-card{position:sticky;top:96px}
-.status-line{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text);font-family:var(--mono);letter-spacing:.2px}
-.dot{
-  position:relative;width:10px;height:10px;border-radius:50%;background:var(--dim);flex:none;
-  box-shadow:0 0 0 4px rgba(71,100,117,.1);
-}
-.dot.run{background:var(--cyan);animation:pulse 1.1s infinite;box-shadow:0 0 14px var(--cyan),0 0 0 4px rgba(0,229,255,.12)}
-.dot.ok{background:var(--green);box-shadow:0 0 14px var(--green),0 0 0 4px rgba(66,255,155,.12)}
-.dot.bad{background:var(--red);box-shadow:0 0 14px var(--red),0 0 0 4px rgba(255,59,92,.12)}
-@keyframes pulse{0%,100%{opacity:.4;transform:scale(.9)}50%{opacity:1;transform:scale(1.15)}}
-.progress{
-  position:relative;height:8px;border-radius:999px;background:rgba(0,229,255,.08);overflow:hidden;
-  margin:16px 0;border:1px solid rgba(0,229,255,.12);
-}
-.progress span{
-  display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--green),var(--cyan));
-  background-size:200% 100%;transition:width .4s ease;box-shadow:0 0 18px rgba(0,229,255,.5);
-  animation:barFlow 2.2s linear infinite;
+.btn-primary:hover:not(:disabled){box-shadow:0 8px 24px rgba(95,208,224,.28);background:#7fdcea}
+.btn-primary:hover:not(:disabled)::after{transform:translateX(120%);transition:transform .7s ease}
+.btn-primary:active:not(:disabled){box-shadow:0 2px 8px rgba(95,208,224,.2)}
+.btn-ghost:hover:not(:disabled){box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.btn-ghost:active:not(:disabled){background:var(--surface-2)}
+#btnBuild:hover:not(:disabled) .btn-icon{transform:translateX(2px)}
+#btnDownload:hover:not(:disabled) .btn-icon{transform:translateY(2px)}
+#btnHealth:hover:not(:disabled) .btn-icon{transform:rotate(90deg)}
+#btnProject:hover:not(:disabled) .btn-icon{transform:rotate(-180deg)}
+#btnClear:hover:not(:disabled) .btn-icon{transform:rotate(-14deg)}
+#btnConsole:hover:not(:disabled) .btn-icon{transform:translateY(-2px)}
+.btn-primary.is-loading{
+  background:linear-gradient(90deg,var(--cyan),#8fd9ae,var(--cyan));background-size:200% 100%;
+  animation:barFlow 1.4s linear infinite;cursor:progress;
 }
 @keyframes barFlow{to{background-position:200% 0}}
-.meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:10px;color:var(--dim);margin:14px 0;font-family:var(--mono)}
-.meta > div{background:rgba(2,10,20,.5);border:1px solid rgba(0,229,255,.1);border-radius:8px;padding:7px 9px;min-width:0}
-.meta span{display:block;font-size:8px;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim)}
-.meta b{
-  display:block;color:var(--text);font-weight:500;margin-top:2px;font-size:12px;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+.btn-download.is-ready{animation:readyGlow 2.4s ease-in-out infinite}
+@keyframes readyGlow{0%,100%{box-shadow:0 0 0 rgba(111,214,155,0)}50%{box-shadow:0 0 22px rgba(111,214,155,.35)}}
+.btn-mini{transition:color .2s,border-color .2s,background .2s}
+.btn-mini:hover{background:var(--cyan-soft)}
+.btn-mini:active{transform:scale(.96)}
+.ripple{
+  position:absolute;border-radius:50%;background:rgba(255,255,255,.28);
+  transform:scale(0);opacity:1;animation:ripple .6s ease-out forwards;pointer-events:none;z-index:0;
 }
+@keyframes ripple{to{transform:scale(1);opacity:0}}
+button.flash-ok{animation:flashOk .6s ease-out}
+@keyframes flashOk{0%{box-shadow:0 0 0 0 rgba(111,214,155,.7)}100%{box-shadow:0 0 0 14px rgba(111,214,155,0)}}
+button.flash-bad{animation:shake .4s ease-in-out}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* ---------- Console de compilação ---------- */
+#consolePanel{max-height:0;overflow:hidden;transition:max-height .35s cubic-bezier(.2,.8,.2,1)}
+#consolePanel.open{max-height:300px}
+.console-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:8px clamp(14px,2.5vw,24px);border-bottom:1px solid var(--line);background:#05070b;
+  font-family:var(--mono);font-size:11px;color:var(--muted);
+}
+.console-title{display:flex;align-items:center;gap:8px}
+.console-bar .mini-actions{gap:6px}
+.console-body{
+  height:220px;overflow:auto;background:#05070b;padding:8px clamp(14px,2.5vw,24px);
+  font-family:var(--mono);font-size:11px;line-height:1.6;color:#a9b6c6;
+}
+.cl{display:flex;gap:10px}
+.cl-t{color:var(--dim);flex:none}
+.cl-m{word-break:break-word}
+.cl.run .cl-m{color:var(--cyan)}
+.cl.ok .cl-m{color:var(--green)}
+.cl.bad .cl-m{color:var(--red)}
+.cl-log{margin:8px 0 0;padding-top:8px;border-top:1px dashed var(--line);white-space:pre-wrap;word-break:break-word;color:#8fa0b5;font:inherit}
+@media(max-width:640px){.console-body{height:170px}}
+
+/* ---------- Barra fixa de ação ---------- */
+.dock{
+  position:fixed;left:0;right:0;bottom:0;z-index:28;
+  background:rgba(7,9,14,.95);border-top:1px solid var(--line);backdrop-filter:blur(14px);
+  padding:0 0 env(safe-area-inset-bottom,0px);
+}
+.dock-inner{max-width:1200px;margin:0 auto;padding:12px clamp(14px,2.5vw,24px);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.dock-status{flex:1;min-width:200px;display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;color:var(--text);min-width:0}
+.dock-status span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dock-buttons{display:flex;gap:10px;flex-wrap:wrap}
+.dock-buttons button{flex:1 1 auto}
+
+/* ---------- Status / build ---------- */
+.dot{width:9px;height:9px;border-radius:50%;background:var(--dim);flex:none}
+.dot.run{background:var(--cyan);animation:pulse 1.1s infinite}
+.dot.ok{background:var(--green)}
+.dot.bad{background:var(--red)}
+.progress{height:6px;border-radius:999px;background:var(--surface-3);overflow:hidden;margin:14px 0}
+.progress span{display:block;height:100%;width:0;background:var(--cyan);transition:width .4s ease}
+.meta{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.meta > div{background:var(--field);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0}
+.meta span{display:block;font-size:10px;letter-spacing:.8px;text-transform:uppercase;color:var(--dim)}
+.meta b{display:block;color:var(--text);font-weight:500;font-family:var(--mono);font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:640px){.meta{grid-template-columns:1fr 1fr}}
 pre.log{
-  background:#020a12;border:1px solid rgba(0,229,255,.14);border-radius:10px;padding:12px;
-  font-family:var(--mono);font-size:11px;line-height:1.5;color:#9fd9e6;max-height:300px;
-  overflow:auto;white-space:pre-wrap;word-break:break-word;margin:12px 0 0;
-  box-shadow:inset 0 0 30px rgba(0,229,255,.03);
+  background:var(--field);border:1px solid var(--line);border-radius:9px;padding:12px;
+  font-family:var(--mono);font-size:11px;line-height:1.5;color:#a9b6c6;max-height:340px;
+  overflow:auto;white-space:pre-wrap;word-break:break-word;margin:0;
 }
-.banner{
-  border-radius:10px;padding:11px 13px;font-size:11px;margin-bottom:14px;display:none;
-  font-family:var(--mono);letter-spacing:.2px;animation:bannerIn .3s ease both;
-}
-@keyframes bannerIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
-.banner.bad{display:block;background:rgba(255,0,60,.08);border:1px solid #3d0d14;border-left:2px solid var(--red);color:#ff8aa0}
-.banner.ok{display:block;background:rgba(0,255,65,.07);border:1px solid #0d3d17;border-left:2px solid var(--green);color:var(--green)}
+
+/* ---------- Ambiente / diagnóstico ---------- */
+#diagBox{font-size:12px;color:var(--muted);font-family:var(--mono);line-height:1.8;word-break:break-word}
+#diagBox b{color:var(--text);font-weight:500}
 .projection-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.projection-value{font-family:var(--mono);color:var(--cyan);font-size:13px;text-shadow:0 0 12px rgba(0,229,255,.5)}
+.projection-value{font-family:var(--mono);color:var(--cyan);font-size:13px}
 .color-field{display:flex;align-items:center;gap:10px}
 .color-field input[type=color]{flex:1}
-.color-field output{
-  min-width:82px;text-align:center;font-family:var(--mono);font-size:11px;color:var(--cyan);
-  border:1px solid rgba(0,229,255,.18);border-radius:8px;padding:8px 6px;background:rgba(2,10,20,.6);
-}
-#diagBox{font-size:11px;color:var(--muted);font-family:var(--mono);line-height:1.8;word-break:break-word}
-#diagBox b{color:var(--cyan);font-weight:500}
-.footer{position:relative;z-index:1;text-align:center;color:var(--dim);font-size:10px;padding:28px;font-family:var(--mono);letter-spacing:.4px}
-.footer span{color:var(--cyan)}
+.color-field output{min-width:86px;text-align:center;font-family:var(--mono);font-size:12px;color:var(--cyan);border:1px solid var(--line-strong);border-radius:8px;padding:8px 6px;background:var(--field)}
+.info-strip{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  background:linear-gradient(120deg,var(--surface-2),var(--surface));border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-bottom:16px}
+.info-strip .eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:1.8px;color:var(--cyan);text-transform:uppercase;margin-bottom:6px}
+.info-strip h3{margin:0 0 4px;font-size:18px;font-weight:650;letter-spacing:-.3px;text-transform:none;color:var(--text)}
+.info-strip h3::after{display:none}
+.info-strip p{margin:0;color:var(--muted);font-size:13px}
+.badge{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--field);min-width:140px}
+.badge small{display:block;font-family:var(--mono);font-size:9px;letter-spacing:1.4px;color:var(--dim);text-transform:uppercase}
+.badge strong{display:block;font-size:14px;font-weight:600;margin-top:3px}
+
+.footer{position:relative;z-index:1;text-align:center;color:var(--dim);font-size:11px;padding:0 16px 16px;font-family:var(--mono)}
+.footer span{color:var(--muted)}
 .hidden{display:none!important}
-.projecting .card,.projecting main > section > .actions,.projecting .topbar,.projecting .footer{
-  animation:projectObject var(--proj) cubic-bezier(.2,.8,.2,1) both;
-  animation-delay:calc(var(--i,0) * 65ms);
+
+/* ---------- Animação de entrada ---------- */
+.projecting .panel:not([hidden]) .card,.projecting .panel:not([hidden]) .info-strip{
+  animation:enter var(--proj) cubic-bezier(.2,.8,.2,1) both;
+  animation-delay:calc(var(--i,0) * 60ms);
 }
-@keyframes projectObject{
-  0%{opacity:0;transform:perspective(900px) rotateX(7deg) translateY(22px) scale(.97);filter:blur(10px) brightness(1.5)}
-  60%{filter:blur(0) brightness(1.05)}
-  100%{opacity:1;transform:none;filter:none}
-}
+@keyframes enter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
 @media(max-width:640px){
-  header{padding:14px}
+  header.topbar{padding:12px 14px}
   .hud-right{width:100%;justify-content:space-between}
   .health{font-size:9px}
-  .pill{padding:4px 8px 4px 18px}
-  .clock{font-size:10px}
-  .brand h1{font-size:15px}
-  .actions button{flex:1;min-width:0}
+  .pill{padding:3px 8px 3px 17px}
+  .card{padding:14px}
+  pre.log{max-height:240px;font-size:10px}
+  .info-strip{padding:16px}
 }
 @media(prefers-reduced-motion:reduce){
-  *,*::before,*::after{
-    animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;
-  }
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
   #fxCanvas{display:none}
-  .projecting .card,.projecting main > section > .actions,.projecting .topbar,.projecting .footer{animation:none}
-}
-@media(max-width:640px){
-  main{padding:14px;gap:12px}
-  header{position:relative}
-  .brand{width:100%}
-  .hud-right{align-items:flex-start}
-  .health{width:100%}
-  .card{padding:16px;margin-bottom:12px}
-  .card h2{font-size:11px;letter-spacing:1.6px}
-  .perms{grid-template-columns:repeat(auto-fill,minmax(145px,1fr))}
-  .status-card{top:auto}
-  .meta{gap:7px}
-  pre.log{max-height:220px;font-size:10px}
-  .footer{padding:20px 12px}
-}
-.setup-trigger{
-  display:inline-flex;align-items:center;gap:7px;cursor:pointer;
-  border:1px solid rgba(103,213,229,.35);border-radius:10px;padding:8px 13px;
-  background:rgba(15,28,44,.9);color:var(--cyan);font:600 12px var(--display);
-  transition:.2s;
-}
-.setup-trigger:hover{background:rgba(103,213,229,.16);border-color:var(--cyan);transform:translateY(-1px)}
-.setup-backdrop{
-  position:fixed;inset:0;z-index:90;background:rgba(4,7,13,.82);backdrop-filter:blur(8px);
-  display:flex;align-items:center;justify-content:center;padding:18px;
-}
-.setup-backdrop[hidden]{display:none!important}
-.setup-dialog{
-  width:min(920px,100%);max-height:90vh;overflow:auto;
-  background:var(--panel-solid);border:1px solid var(--line-strong);border-radius:18px;
-  padding:20px 22px;box-shadow:0 24px 70px rgba(0,0,0,.6);
-}
-.setup-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
-.setup-head h3{margin:0;font-size:17px;color:var(--cyan);letter-spacing:.4px}
-.setup-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;align-items:center}
-.setup-btn{
-  border:1px solid var(--line-strong);border-radius:9px;padding:7px 12px;cursor:pointer;
-  background:rgba(24,33,52,.9);color:var(--text);font:600 12px var(--display);transition:.15s;
-}
-.setup-btn:hover:not(:disabled){border-color:var(--cyan);color:#fff}
-.setup-btn:disabled{opacity:.45;cursor:not-allowed}
-.setup-btn.primary{background:linear-gradient(135deg,#67d5e5,#74d9a0);color:#061216;border:0}
-.setup-list{display:flex;flex-direction:column;gap:8px}
-.setup-row{
-  display:grid;grid-template-columns:22px minmax(0,1fr) auto auto auto;gap:10px;align-items:center;
-  background:var(--card-2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;
-}
-@media(max-width:720px){
-  .setup-row{grid-template-columns:22px minmax(0,1fr);row-gap:6px}
-}
-.setup-row input[type=checkbox]{width:17px;height:17px;accent-color:#74d9a0;cursor:pointer}
-.setup-name{font-size:13px;font-weight:600;color:var(--text)}
-.setup-det{font:11px var(--mono);color:var(--muted);margin-top:2px;word-break:break-word}
-.setup-sz{font:11px var(--mono);color:var(--muted);white-space:nowrap}
-.setup-st{font:700 11px var(--mono);padding:3px 9px;border-radius:999px;white-space:nowrap}
-.setup-st.ok{color:var(--green);background:rgba(116,217,160,.14);border:1px solid rgba(116,217,160,.3)}
-.setup-st.pend{color:var(--amber);background:rgba(243,200,121,.12);border:1px solid rgba(243,200,121,.3)}
-.setup-log{
-  margin-top:14px;background:#05080f;border:1px solid var(--line);border-radius:12px;
-  padding:12px;max-height:200px;overflow:auto;font:11px/1.5 var(--mono);color:#bfe4ff;
-  white-space:pre-wrap;word-break:break-word;
 }
 </style>
 </head>
@@ -415,10 +342,18 @@ pre.log{
 
 <header class="topbar">
   <div class="brand">
-    <div class="logo">HJ</div>
+    <div class="logo" role="img" aria-label="Android 10 ou superior">
+      <svg viewBox="0 0 40 40" width="26" height="26" aria-hidden="true">
+        <path d="M13 13 L10.5 9.5 M27 13 L29.5 9.5" stroke="#6fd69b" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M9 28 V19.5 A11 11 0 0 1 31 19.5 V28 A3 3 0 0 1 28 31 H12 A3 3 0 0 1 9 28 Z" fill="#6fd69b"/>
+        <circle cx="15.5" cy="21.5" r="2" fill="#06141a"/>
+        <circle cx="24.5" cy="21.5" r="2" fill="#06141a"/>
+      </svg>
+      <span class="logo-badge">10+</span>
+    </div>
     <div>
       <h1>HEROJUVICKS <em>STUDIO</em></h1>
-      <small>ANDROID APP STUDIO <span aria-hidden="true">·</span> HTML → APK</small>
+      <small>Android app studio · HTML → APK</small>
     </div>
   </div>
   <div class="hud-right">
@@ -429,92 +364,131 @@ pre.log{
       <span class="pill" id="h-android">android: —</span>
       <span class="pill" id="h-interface">interface: —</span>
     </div>
-    <button class="setup-trigger" type="button" id="btnOpenSetup" title="Abrir assistente de instalacao com botoes por etapa">⚙ Etapas de Instalação</button>
-    <div class="clock"><small>Local Time</small><span id="hudClock">--:--:--</span></div>
+    <div class="clock"><small>Hora local</small><span id="hudClock">--:--:--</span></div>
   </div>
 </header>
 
+<nav class="tabs" aria-label="Seções do projeto">
+  <div class="tabs-inner" role="tablist">
+    <button class="tab" role="tab" type="button" data-tab="projeto" aria-selected="true" tabindex="0"><span class="tab-num">01</span>Projeto</button>
+    <button class="tab" role="tab" type="button" data-tab="arquivos" aria-selected="false" tabindex="-1"><span class="tab-num">02</span>Arquivos</button>
+    <button class="tab" role="tab" type="button" data-tab="marca" aria-selected="false" tabindex="-1"><span class="tab-num">03</span>Marca e splash</button>
+    <button class="tab" role="tab" type="button" data-tab="permissoes" aria-selected="false" tabindex="-1"><span class="tab-num">04</span>Permissões</button>
+    <button class="tab" role="tab" type="button" data-tab="build" aria-selected="false" tabindex="-1"><span class="tab-num">05</span>Build<span class="tab-dot" id="tabBuildDot"></span></button>
+    <button class="tab" role="tab" type="button" data-tab="ambiente" aria-selected="false" tabindex="-1"><span class="tab-num">06</span>Ambiente</button>
+  </div>
+</nav>
+
 <main>
-  <section>
-    <div class="card" style="padding:clamp(22px,3vw,34px);background:linear-gradient(120deg,rgba(21,31,45,.98),rgba(17,27,39,.85));">
-      <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
-        <div style="flex:1;min-width:240px">
-          <div style="font:10px var(--mono);letter-spacing:2px;color:var(--cyan);text-transform:uppercase;margin-bottom:8px">Workspace local · Capacitor</div>
-          <h2 style="font-size:clamp(22px,3vw,32px);letter-spacing:-.7px;text-transform:none;margin:0 0 8px;font-weight:650">Transforme seu projeto em um app Android</h2>
-          <p style="margin:0;color:var(--muted);font-size:13px;max-width:650px">Configure identidade, envie seus arquivos e acompanhe a compilação em um só lugar.</p>
-        </div>
-        <div style="border:1px solid var(--line);border-radius:14px;padding:14px 17px;background:rgba(8,12,20,.55);min-width:145px">
-          <div style="font:9px var(--mono);letter-spacing:1.5px;color:var(--dim);text-transform:uppercase">Build atual</div>
-          <div style="font-size:14px;font-weight:650;margin-top:4px">Android · Debug</div>
-        </div>
+  <div class="banner" id="banner" role="status"></div>
+
+  <!-- ============ 01 PROJETO ============ -->
+  <section class="panel" id="tab-projeto" role="tabpanel">
+    <div class="info-strip">
+      <div>
+        <div class="eyebrow">Workspace local · Capacitor</div>
+        <h3>Transforme seu projeto em um app Android</h3>
+        <p>Configure a identidade, envie os arquivos e acompanhe a compilação pelas guias.</p>
       </div>
+      <div class="badge"><small>Build atual</small><strong>Android · Debug</strong></div>
     </div>
+
     <div class="card">
-      <h2 data-step="01">Identidade do aplicativo</h2>
-      <div class="banner" id="banner"></div>
+      <h3>Identidade do aplicativo</h3>
       <div class="grid">
         <div><label for="appName">Nome do aplicativo</label><input id="appName" type="text" placeholder="Meu Aplicativo" value="Meu Aplicativo"></div>
         <div><label for="appId">Package ID</label><input id="appId" type="text" placeholder="com.exemplo.app" value="com.herojuvicks.app"><div class="hint">Para atualizar um app, use exatamente o pacote do APK instalado.</div></div>
         <div><label for="appVersion">Versão</label><input id="appVersion" type="text" placeholder="1.0.0" value="1.0.0"></div>
         <div><label for="engine">Motor de build</label><select id="engine"><option value="bkp">bkp (recomendado)</option></select></div>
       </div>
-      <div class="file" style="margin-top:14px;border-color:rgba(116,217,160,.28)">
-        <label for="baseApkInput">Atualizar APK existente (opcional)</label>
-        <input id="baseApkInput" type="file" accept=".apk,application/vnd.android.package-archive">
-        <div class="hint">Selecione o APK que já está instalado. O programa preenche o Package ID e a versão e confere se a assinatura permite atualizar por cima.</div>
-        <div class="preview" id="baseApkPreview"><span id="baseApkName"></span></div>
-        <div class="banner" id="baseApkBanner" style="margin:10px 0 0"></div>
-      </div>
-      <div class="actions">
-        <button class="btn-ghost" type="button" id="btnHealth"><span class="btn-icon">&#9672;</span><span class="btn-label">Verificar ambiente</span></button>
-        <button class="btn-ghost" type="button" id="btnOpenSetup2"><span class="btn-icon">&#9881;</span><span class="btn-label">Etapas de instalação</span></button>
-        <button class="btn-ghost" type="button" id="btnClear"><span class="btn-icon">&#9003;</span><span class="btn-label">Limpar formulário</span></button>
-      </div>
     </div>
 
     <div class="card">
-      <h2 data-step="02">Arquivos do projeto</h2>
+      <h3>Atualizar APK existente</h3>
+      <div class="file file-ok">
+        <label for="baseApkInput">APK já instalado (opcional)</label>
+        <input id="baseApkInput" type="file" accept=".apk,application/vnd.android.package-archive">
+        <div class="hint">O programa preenche o Package ID e a versão e confere se a assinatura permite atualizar por cima.</div>
+        <div class="preview" id="baseApkPreview"><span id="baseApkName"></span></div>
+        <div class="banner" id="baseApkBanner" style="margin:10px 0 0"></div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn-ghost" type="button" id="btnClear"><span class="btn-icon">&#9003;</span><span class="btn-label">Limpar formulário</span></button>
+    </div>
+  </section>
+
+  <!-- ============ 02 ARQUIVOS ============ -->
+  <section class="panel" id="tab-arquivos" role="tabpanel" hidden>
+    <div class="panel-head">
+      <h2>Arquivos do projeto</h2>
+      <p>Envie um HTML principal, uma pasta, um ZIP ou cole o código diretamente.</p>
+    </div>
+
+    <div class="card">
+      <h3>HTML principal</h3>
       <div class="file">
-        <label for="htmlFile">Arquivo HTML principal</label>
+        <label for="htmlFile">Arquivo HTML</label>
         <input id="htmlFile" type="file" accept=".html,.htm,text/html">
         <div class="hint">Obrigatório quando não usar ZIP. O arquivo será salvo como index.html.</div>
         <div class="preview" id="htmlPreview"><span id="htmlName"></span></div>
       </div>
-      <div class="grid" style="margin-top:12px">
+    </div>
+
+    <div class="card">
+      <h3>Pasta ou ZIP (opcional)</h3>
+      <div class="grid">
         <div class="file">
-          <label for="folderInput">Pasta do projeto (opcional)</label>
+          <label for="folderInput">Pasta do projeto</label>
           <input id="folderInput" type="file" webkitdirectory directory multiple>
           <div class="hint">Selecione a pasta com index.html e assets. Os caminhos relativos são preservados.</div>
         </div>
         <div class="file">
-          <label for="zipInput">ZIP do projeto (opcional)</label>
+          <label for="zipInput">ZIP do projeto</label>
           <input id="zipInput" type="file" accept=".zip,application/zip">
           <div class="hint">O ZIP deve conter index.html na raiz. Se houver HTML principal, ele tem prioridade.</div>
         </div>
       </div>
-      <label for="htmlPaste" style="margin-top:14px">Ou cole o HTML aqui</label>
-      <textarea id="htmlPaste" placeholder="Cole o código HTML completo (opcional se enviar arquivo/pasta/ZIP)"></textarea>
     </div>
 
     <div class="card">
-      <h2 data-step="03">Marca e tela inicial</h2>
+      <h3>Colar código</h3>
+      <label for="htmlPaste">HTML completo</label>
+      <textarea id="htmlPaste" placeholder="Cole o código HTML completo (opcional se enviar arquivo, pasta ou ZIP)"></textarea>
+    </div>
+  </section>
+
+  <!-- ============ 03 MARCA ============ -->
+  <section class="panel" id="tab-marca" role="tabpanel" hidden>
+    <div class="panel-head">
+      <h2>Marca e tela inicial</h2>
+      <p>Ícone do aplicativo e a tela de abertura (splash).</p>
+    </div>
+
+    <div class="card">
+      <h3>Ícone e splash</h3>
       <div class="grid">
         <div class="file">
-          <label for="iconInput">Ícone (PNG/JPG/WEBP)</label>
+          <label for="iconInput">Ícone (PNG, JPG ou WEBP)</label>
           <input id="iconInput" type="file" accept="image/*">
           <div class="hint">Convertido automaticamente para PNG 512×512.</div>
           <div class="preview" id="iconPreview"><img id="iconImg" alt=""><span id="iconName"></span></div>
         </div>
         <div class="file">
-          <label for="splashInput">Splash (PNG/JPG/WEBP/GIF/MP4)</label>
+          <label for="splashInput">Splash (PNG, JPG, WEBP, GIF ou MP4)</label>
           <input id="splashInput" type="file" accept="image/*,video/mp4">
-          <div class="hint">GIF/MP4: o primeiro frame vira splash.png e o original é preservado.</div>
+          <div class="hint">GIF e MP4: o primeiro frame vira splash.png e o original é preservado.</div>
           <div class="preview" id="splashPreview"><img id="splashImg" alt=""><span id="splashName"></span></div>
         </div>
       </div>
-      <div class="grid" style="margin-top:14px">
+    </div>
+
+    <div class="card">
+      <h3>Exibição</h3>
+      <div class="grid">
         <div>
-          <label for="splashDuration">Tempo de projeção do splash/objetos (ms)</label>
+          <label for="splashDuration">Tempo de projeção do splash (ms)</label>
           <input id="splashDuration" type="number" value="2500" min="0" max="10000" step="100">
           <input id="splashDurationRange" type="range" min="0" max="10000" step="100" value="2500" aria-label="Ajuste do tempo de projeção do splash">
           <div class="hint">Controla por quanto tempo o splash e seus objetos ficam projetados no APK.</div>
@@ -529,62 +503,106 @@ pre.log{
         </div>
       </div>
     </div>
+  </section>
 
+  <!-- ============ 04 PERMISSÕES ============ -->
+  <section class="panel" id="tab-permissoes" role="tabpanel" hidden>
     <div class="card">
       <div class="card-head">
-        <h2 data-step="04">Recursos Android</h2>
+        <h3>Recursos Android</h3>
         <div class="mini-actions">
+          <span class="perm-count" id="permCount"></span>
           <button class="btn-mini" type="button" id="btnPermAll">Todas</button>
           <button class="btn-mini" type="button" id="btnPermNone">Nenhuma</button>
         </div>
       </div>
       <div class="perms" id="perms"></div>
     </div>
+  </section>
 
-    <div class="actions" style="margin-bottom:26px">
-      <button class="btn-primary" id="btnBuild" type="button"><span class="btn-icon">&#9654;</span><span class="btn-label">Gerar APK</span><span class="spinner" aria-hidden="true"></span></button>
-      <button class="btn-ghost btn-download" id="btnDownload" type="button" disabled><span class="btn-icon">&#8681;</span><span class="btn-label">Baixar APK</span></button>
+  <!-- ============ 05 BUILD ============ -->
+  <section class="panel" id="tab-build" role="tabpanel" hidden>
+    <div class="two-col">
+      <div>
+        <div class="card">
+          <h3>Central de compilação</h3>
+          <div class="dock-status" style="min-width:0;margin-bottom:4px"><span class="dot" id="statusDot"></span><span id="statusText">Aguardando envio</span></div>
+          <div class="progress"><span id="progressBar"></span></div>
+          <div class="banner" id="resultBanner"></div>
+          <pre class="log" id="logBox">Nenhuma build iniciada.</pre>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <h3>Detalhes</h3>
+          <div class="meta">
+            <div><span>Job</span><b id="metaJob">—</b></div>
+            <div><span>Motor</span><b id="metaEngine">—</b></div>
+            <div><span>Extras</span><b id="metaExtras">—</b></div>
+            <div><span>Início</span><b id="metaStarted">—</b></div>
+            <div><span>Decorrido</span><b id="metaElapsed">—</b></div>
+            <div><span>Duração final</span><b id="metaDuration">—</b></div>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
-  <aside>
-    <div class="card status-card">
-      <h2 data-step="05">Central de compilação</h2>
-      <div class="status-line"><span class="dot" id="statusDot"></span><span id="statusText">Aguardando envio</span></div>
-      <div class="progress"><span id="progressBar"></span></div>
-      <div class="meta">
-        <div><span>Job</span><b id="metaJob">—</b></div>
-        <div><span>Motor</span><b id="metaEngine">—</b></div>
-        <div><span>Duração final</span><b id="metaDuration">—</b></div>
-        <div><span>Tempo decorrido</span><b id="metaElapsed">—</b></div>
-        <div><span>Extras</span><b id="metaExtras">—</b></div>
-        <div><span>Início</span><b id="metaStarted">—</b></div>
+  <!-- ============ 06 AMBIENTE ============ -->
+  <section class="panel" id="tab-ambiente" role="tabpanel" hidden>
+    <div class="two-col">
+      <div>
+        <div class="card">
+          <div class="card-head">
+            <h3>Diagnóstico do ambiente</h3>
+          </div>
+          <div id="diagBox">Clique em “Verificar ambiente”.</div>
+          <div class="actions">
+            <button class="btn-ghost" type="button" id="btnHealth"><span class="btn-icon">&#9672;</span><span class="btn-label">Verificar ambiente</span></button>
+          </div>
+        </div>
       </div>
-      <div class="banner" id="resultBanner"></div>
-      <pre class="log" id="logBox">Nenhuma build iniciada.</pre>
-    </div>
-
-    <div class="card">
-      <h2 data-step="06">Projeção HUD</h2>
-      <div class="projection-head">
-        <label for="projectionRange">Tempo de projeção dos objetos</label>
-        <output id="projectionValue" class="projection-value">800 ms</output>
+      <div>
+        <div class="card">
+          <h3>Projeção da interface</h3>
+          <div class="projection-head">
+            <label for="projectionRange">Duração da animação</label>
+            <output id="projectionValue" class="projection-value">800 ms</output>
+          </div>
+          <input id="projectionRange" type="range" min="200" max="2600" step="100" value="800" aria-label="Tempo de projeção dos objetos da interface">
+          <div class="hint">Define a duração da entrada dos cards. Salvo neste navegador.</div>
+          <div class="actions">
+            <button class="btn-ghost" type="button" id="btnProject"><span class="btn-icon">&#8635;</span><span class="btn-label">Reprojetar interface</span></button>
+          </div>
+        </div>
       </div>
-      <input id="projectionRange" type="range" min="200" max="2600" step="100" value="800" aria-label="Tempo de projeção dos objetos da interface">
-      <div class="hint">Define a duração da entrada/reveal dos cards, botões e objetos da HUD. Salvo neste navegador.</div>
-      <div class="actions">
-        <button class="btn-ghost" type="button" id="btnProject"><span class="btn-icon">&#8635;</span><span class="btn-label">Reprojetar interface</span></button>
-      </div>
     </div>
-
-    <div class="card">
-      <h2 data-step="07">Diagnóstico</h2>
-      <div id="diagBox">Clique em “Verificar ambiente”.</div>
-    </div>
-  </aside>
+  </section>
 </main>
 
-<div class="footer">HeroJuvicks Studio — <span>HUD Builder</span>. O APK é gerado pelo motor Node/Capacitor no computador local.</div>
+<!-- Barra fixa de ação, visível em todas as guias -->
+<div class="dock">
+  <div id="consolePanel" aria-live="polite">
+    <div class="console-bar">
+      <span class="console-title"><span class="dot" id="consoleDot"></span>Console de compilação</span>
+      <span class="mini-actions">
+        <button class="btn-mini" type="button" id="btnConsoleClear">Limpar</button>
+        <button class="btn-mini" type="button" id="btnConsoleClose">Fechar</button>
+      </span>
+    </div>
+    <div class="console-body" id="consoleBody"></div>
+  </div>
+  <div class="dock-inner">
+    <div class="dock-status"><span class="dot" id="dockDot"></span><span id="dockText">Pronto para gerar</span></div>
+    <div class="dock-buttons">
+      <button class="btn-ghost" id="btnConsole" type="button" aria-expanded="false" aria-controls="consolePanel"><span class="btn-icon">&#9002;</span><span class="btn-label">Console</span></button>
+      <button class="btn-primary" id="btnBuild" type="button"><span class="btn-icon">&#9654;</span><span class="btn-label">Gerar APK</span><span class="spinner" aria-hidden="true"></span></button>
+      <button class="btn-ghost btn-download" id="btnDownload" type="button" disabled><span class="btn-icon">&#8681;</span><span class="btn-label">Baixar APK</span></button>
+    </div>
+  </div>
+</div>
+
+<div class="footer">HeroJuvicks Studio — <span>HUD Builder</span> · O APK é gerado pelo motor Node/Capacitor no computador local.</div>
 
 <script>
 const PERMS = [
@@ -610,6 +628,43 @@ const state = {
 const root = document.documentElement;
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+/* ---------- Guias ---------- */
+const TAB_KEY = "hj_tab";
+function showTab(name, focus) {
+  const tabs = document.querySelectorAll(".tab");
+  let found = false;
+  tabs.forEach((b) => { if (b.dataset.tab === name) found = true; });
+  if (!found) name = "projeto";
+  tabs.forEach((b) => {
+    const on = b.dataset.tab === name;
+    b.setAttribute("aria-selected", on ? "true" : "false");
+    b.tabIndex = on ? 0 : -1;
+    if (on && focus) b.focus();
+  });
+  document.querySelectorAll(".panel").forEach((p) => { p.hidden = p.id !== "tab-" + name; });
+  try { localStorage.setItem(TAB_KEY, name); } catch (e) {}
+  replayProjection();
+}
+
+function initTabs() {
+  const tabs = Array.from(document.querySelectorAll(".tab"));
+  tabs.forEach((btn, i) => {
+    btn.addEventListener("click", () => showTab(btn.dataset.tab));
+    btn.addEventListener("keydown", (e) => {
+      let next = null;
+      if (e.key === "ArrowRight") next = tabs[(i + 1) % tabs.length];
+      if (e.key === "ArrowLeft") next = tabs[(i - 1 + tabs.length) % tabs.length];
+      if (e.key === "Home") next = tabs[0];
+      if (e.key === "End") next = tabs[tabs.length - 1];
+      if (next) { e.preventDefault(); showTab(next.dataset.tab, true); }
+    });
+  });
+  let saved = "projeto";
+  try { saved = localStorage.getItem(TAB_KEY) || "projeto"; } catch (e) {}
+  showTab(saved);
+}
+
+/* ---------- Utilitários ---------- */
 function el(tag, attrs, children) {
   const node = document.createElement(tag);
   Object.entries(attrs || {}).forEach(([k, v]) => {
@@ -641,6 +696,13 @@ function tickClock() {
 function setStatus(text, kind) {
   $("statusText").textContent = text;
   $("statusDot").className = "dot " + (kind || "");
+  $("dockText").textContent = text;
+  $("dockDot").className = "dot " + (kind || "");
+  const tabDot = $("tabBuildDot");
+  tabDot.className = "tab-dot " + (kind || "");
+  const cDot = $("consoleDot");
+  if (cDot) cDot.className = "dot " + (kind || "");
+  if (text) consoleLine(text, kind);
 }
 
 function banner(id, text, kind) {
@@ -719,6 +781,7 @@ function stopElapsed(reset) {
   }
 }
 
+/* ---------- Animação ---------- */
 function applyProjection(ms, replay) {
   const value = Math.max(200, Math.min(2600, Number(ms) || 800));
   state.projectionMs = value;
@@ -736,7 +799,7 @@ function replayProjection() {
   void body.offsetWidth;
   body.classList.add("projecting");
   clearTimeout(replayProjection.timer);
-  replayProjection.timer = setTimeout(() => body.classList.remove("projecting"), state.projectionMs + 1600);
+  replayProjection.timer = setTimeout(() => body.classList.remove("projecting"), state.projectionMs + 1200);
 }
 
 function initProjection() {
@@ -746,15 +809,15 @@ function initProjection() {
     if (Number.isFinite(raw)) saved = raw;
   } catch (e) {}
   applyProjection(saved, false);
-  replayProjection();
 }
 
 function initStagger() {
-  document.querySelectorAll("main .card, main > section > .actions, .footer").forEach((node, index) => {
-    node.style.setProperty("--i", index);
+  document.querySelectorAll(".panel .card, .panel .info-strip").forEach((node, index) => {
+    node.style.setProperty("--i", index % 8);
   });
 }
 
+/* ---------- Formulários ---------- */
 function syncSplashDuration(source) {
   const number = $("splashDuration");
   const range = $("splashDurationRange");
@@ -774,11 +837,20 @@ function buildPerms() {
   PERMS.forEach(([key, label]) => {
     const input = el("input", { type: "checkbox", value: key });
     if (key === "internet" || key === "camera") input.checked = true;
+    input.addEventListener("change", updatePermCount);
     const wrap = el("label", { class: "perm" }, [input, el("span", { text: label })]);
     box.appendChild(wrap);
   });
+  updatePermCount();
 }
 
+function updatePermCount() {
+  const total = document.querySelectorAll("#perms input").length;
+  const on = document.querySelectorAll("#perms input:checked").length;
+  $("permCount").textContent = on + " de " + total + " ativas";
+}
+
+/* ---------- Ambiente ---------- */
 async function fetchHealth() {
   const btn = $("btnHealth");
   btn.disabled = true;
@@ -829,6 +901,7 @@ async function fetchHealth() {
   }
 }
 
+/* ---------- Conversão de mídia ---------- */
 function fileToPng(file, size) {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
@@ -921,6 +994,7 @@ async function prepareSplash(file) {
   return result;
 }
 
+/* ---------- Build ---------- */
 function appConfig(perms) {
   const name = $("appName").value.trim() || "MeuApp";
   const id = $("appId").value.trim() || "com.herojuvicks.app";
@@ -972,6 +1046,8 @@ async function startBuild() {
   state.lastLog = "";
   setDownloadReady(false);
   setBuildLoading(true);
+  setConsoleOpen(true);
+  consoleLine("Build iniciada.");
   $("logBox").textContent = "Preparando arquivos...";
   $("progressBar").style.width = "8%";
   setStatus("Preparando...", "run");
@@ -1004,7 +1080,7 @@ async function startBuild() {
     if (!mainFile && zipFile) {
       mainFile = new File(["<!DOCTYPE html><html><body>placeholder</body></html>"], "index.html", { type: "text/html" });
     }
-    if (!mainFile) throw new Error("Envie um HTML, pasta, ZIP ou cole o código.");
+    if (!mainFile) throw new Error("Envie um HTML, pasta, ZIP ou cole o código na guia Arquivos.");
 
     const perms = Array.from(document.querySelectorAll("#perms input:checked")).map((i) => i.value);
     if (!perms.includes("internet")) perms.push("internet");
@@ -1077,6 +1153,7 @@ async function startBuild() {
     setStatus("Falha na preparação", "bad");
     banner("banner", err.message, "bad");
     $("logBox").textContent = err.stack || err.message;
+    showTab("build");
   }
 }
 
@@ -1107,12 +1184,14 @@ async function pollStatus() {
       if (job.log_tail) $("logBox").textContent = job.log_tail;
       banner("resultBanner", "APK pronto para download.", "ok");
       setDownloadReady(true);
+      flashButton("btnDownload", "flash-ok");
     } else if (job.status === "failed") {
       $("progressBar").style.width = "100%";
       setStatus("Build falhou", "bad");
       $("metaDuration").textContent = job.duration || "—";
       $("logBox").textContent = job.log_tail || job.error || "Erro desconhecido.";
       banner("resultBanner", job.error || "A build falhou. Veja o log.", "bad");
+      flashButton("btnBuild", "flash-bad");
     } else {
       setStatus("Job não encontrado", "bad");
     }
@@ -1126,22 +1205,7 @@ function download() {
   window.location.href = "/api/download/" + encodeURIComponent(state.jobId);
 }
 
-function initRipple() {
-  document.querySelectorAll("button").forEach((btn) => {
-    btn.addEventListener("pointerdown", (event) => {
-      const rect = btn.getBoundingClientRect();
-      const size = Math.max(rect.width, rect.height) * 1.2;
-      const ripple = document.createElement("span");
-      ripple.className = "ripple";
-      ripple.style.width = ripple.style.height = size + "px";
-      ripple.style.left = (event.clientX - rect.left - size / 2) + "px";
-      ripple.style.top = (event.clientY - rect.top - size / 2) + "px";
-      btn.appendChild(ripple);
-      setTimeout(() => ripple.remove(), 700);
-    });
-  });
-}
-
+/* ---------- Efeito de fundo ---------- */
 function initFX() {
   const canvas = $("fxCanvas");
   if (!canvas || reduceMotion) {
@@ -1159,13 +1223,13 @@ function initFX() {
     canvas.width = width * dpr;
     canvas.height = height * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const count = Math.min(70, Math.max(26, Math.round((width * height) / 26000)));
+    const count = Math.min(60, Math.max(22, Math.round((width * height) / 30000)));
     points = Array.from({ length: count }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      vx: (Math.random() - 0.5) * 0.22,
-      vy: (Math.random() - 0.5) * 0.22,
-      r: Math.random() * 1.5 + 0.4
+      vx: (Math.random() - 0.5) * 0.2,
+      vy: (Math.random() - 0.5) * 0.2,
+      r: Math.random() * 1.4 + 0.4
     }));
   }
 
@@ -1183,7 +1247,7 @@ function initFX() {
         const b = points[j];
         const dist = Math.hypot(a.x - b.x, a.y - b.y);
         if (dist < 120) {
-          ctx.strokeStyle = "rgba(0,229,255," + ((1 - dist / 120) * 0.12).toFixed(3) + ")";
+          ctx.strokeStyle = "rgba(95,208,224," + ((1 - dist / 120) * 0.1).toFixed(3) + ")";
           ctx.lineWidth = 0.7;
           ctx.beginPath();
           ctx.moveTo(a.x, a.y);
@@ -1193,7 +1257,7 @@ function initFX() {
       }
     }
     for (const p of points) {
-      ctx.fillStyle = "rgba(66,255,155,.45)";
+      ctx.fillStyle = "rgba(111,214,155,.4)";
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
       ctx.fill();
@@ -1214,6 +1278,80 @@ function initFX() {
   });
 }
 
+/* ---------- Console ---------- */
+const consoleState = { open: false, lines: [] };
+
+function consoleLine(text, kind) {
+  const last = consoleState.lines[consoleState.lines.length - 1];
+  if (last && last.text === text) return;
+  consoleState.lines.push({ t: formatClock(), text: text, kind: kind || "" });
+  if (consoleState.lines.length > 200) consoleState.lines.shift();
+  renderConsole();
+}
+
+function renderConsole() {
+  const body = $("consoleBody");
+  if (!body) return;
+  body.textContent = "";
+  consoleState.lines.forEach((l) => {
+    body.appendChild(el("div", { class: "cl " + l.kind }, [
+      el("span", { class: "cl-t", text: l.t }),
+      el("span", { class: "cl-m", text: l.text })
+    ]));
+  });
+  const logText = $("logBox").textContent;
+  if (logText && logText !== "Nenhuma build iniciada.") {
+    body.appendChild(el("pre", { class: "cl-log", text: logText }));
+  }
+  body.scrollTop = body.scrollHeight;
+}
+
+function setConsoleOpen(on) {
+  consoleState.open = on;
+  $("consolePanel").classList.toggle("open", on);
+  $("btnConsole").setAttribute("aria-expanded", on ? "true" : "false");
+  if (on) renderConsole();
+}
+
+function initConsole() {
+  $("btnConsole").addEventListener("click", () => setConsoleOpen(!consoleState.open));
+  $("btnConsoleClose").addEventListener("click", () => setConsoleOpen(false));
+  $("btnConsoleClear").addEventListener("click", () => {
+    consoleState.lines = [];
+    renderConsole();
+  });
+  new MutationObserver(() => renderConsole())
+    .observe($("logBox"), { childList: true, characterData: true, subtree: true });
+  consoleLine("Console pronto. Inicie uma build para acompanhar aqui.");
+}
+
+/* ---------- Feedback dos botões ---------- */
+function flashButton(id, cls) {
+  const btn = $(id);
+  btn.classList.remove("flash-ok", "flash-bad");
+  void btn.offsetWidth;
+  btn.classList.add(cls);
+  setTimeout(() => btn.classList.remove(cls), 700);
+}
+
+function initRipple() {
+  document.querySelectorAll("button").forEach((btn) => {
+    btn.addEventListener("pointerdown", (event) => {
+      if (btn.disabled) return;
+      const rect = btn.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height) * 1.4;
+      const r = document.createElement("span");
+      r.className = "ripple";
+      r.style.width = r.style.height = size + "px";
+      r.style.left = (event.clientX - rect.left - size / 2) + "px";
+      r.style.top = (event.clientY - rect.top - size / 2) + "px";
+      btn.appendChild(r);
+      setTimeout(() => r.remove(), 650);
+    });
+  });
+}
+
+/* ---------- Eventos ---------- */
 $("btnBuild").addEventListener("click", startBuild);
 $("btnHealth").addEventListener("click", fetchHealth);
 $("btnDownload").addEventListener("click", download);
@@ -1223,8 +1361,14 @@ $("projectionRange").addEventListener("change", (event) => applyProjection(event
 $("splashDuration").addEventListener("input", () => syncSplashDuration("number"));
 $("splashDurationRange").addEventListener("input", () => syncSplashDuration("range"));
 $("splashColor").addEventListener("input", syncColorValue);
-$("btnPermAll").addEventListener("click", () => document.querySelectorAll("#perms input").forEach((i) => { i.checked = true; }));
-$("btnPermNone").addEventListener("click", () => document.querySelectorAll("#perms input").forEach((i) => { i.checked = false; }));
+$("btnPermAll").addEventListener("click", () => {
+  document.querySelectorAll("#perms input").forEach((i) => { i.checked = true; });
+  updatePermCount();
+});
+$("btnPermNone").addEventListener("click", () => {
+  document.querySelectorAll("#perms input").forEach((i) => { i.checked = false; });
+  updatePermCount();
+});
 
 $("btnClear").addEventListener("click", () => {
   $("htmlFile").value = "";
@@ -1338,186 +1482,18 @@ $("splashInput").addEventListener("change", async () => {
   }
 });
 
+initTabs();
+initRipple();
+initConsole();
 tickClock();
 setInterval(tickClock, 1000);
 buildPerms();
 initStagger();
 initProjection();
-initRipple();
 initFX();
 syncSplashDuration("number");
 syncColorValue();
 fetchHealth();
-
-/* ─── MODAL DE INSTALAÇÃO POR ETAPAS ─── */
-const SETUP_PROFILES = {
-  minimo:   ["win", "node", "python", "jdk", "sdk", "shortcuts"],
-  desktop:  ["win", "node", "python", "jdk", "sdk", "desktop", "shortcuts"],
-  completo: ["win", "node", "python", "jdk", "sdk", "desktop", "emulator", "shortcuts", "smoketest"],
-  reparar:  ["jdk", "sdk"]
-};
-let setupStepsCache = [];
-let setupSelected = new Set(SETUP_PROFILES.minimo);
-let setupBusy = false;
-let setupPoll = 0;
-
-function renderSetupRows() {
-  const list = $("setupList");
-  if (!list) return;
-  list.textContent = "";
-  setupStepsCache.forEach((st) => {
-    const row = document.createElement("div");
-    row.className = "setup-row";
-
-    const cb = document.createElement("input");
-    cb.type = "checkbox";
-    cb.checked = setupSelected.has(st.id);
-    cb.disabled = setupBusy;
-    cb.onchange = () => {
-      if (cb.checked) setupSelected.add(st.id);
-      else setupSelected.delete(st.id);
-    };
-
-    const info = document.createElement("div");
-    const nm = document.createElement("div");
-    nm.className = "setup-name";
-    nm.textContent = st.name;
-    const det = document.createElement("div");
-    det.className = "setup-det";
-    det.textContent = st.detail || "";
-    info.append(nm, det);
-
-    const sz = document.createElement("span");
-    sz.className = "setup-sz";
-    sz.textContent = st.size;
-
-    const badge = document.createElement("span");
-    badge.className = "setup-st " + (st.ok ? "ok" : "pend");
-    badge.textContent = st.ok ? "OK" : "PENDENTE";
-
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "setup-btn primary";
-    btn.disabled = setupBusy;
-    btn.textContent = "▶ Iniciar Etapa " + st.num;
-    btn.onclick = () => runSetupSteps([st.id], st.name);
-
-    row.append(cb, info, sz, badge, btn);
-    list.append(row);
-  });
-  ["btnSetupRunSel", "btnSetupRefresh"].forEach((id) => {
-    if ($(id)) $(id).disabled = setupBusy;
-  });
-}
-
-async function loadSetupStatus() {
-  const logEl = $("setupLog");
-  try {
-    const r = await fetch("/api/setup/status");
-    const d = await r.json();
-    setupStepsCache = d.steps || [];
-    renderSetupRows();
-  } catch (err) {
-    if (logEl) logEl.textContent = "Erro ao consultar /api/setup/status: " + err.message;
-  }
-}
-
-async function runSetupSteps(modulos, label) {
-  if (setupBusy) return;
-  if (!modulos || !modulos.length) {
-    $("setupLog").textContent = "Marque pelo menos uma etapa antes de iniciar.";
-    return;
-  }
-  setupBusy = true;
-  renderSetupRows();
-  const logEl = $("setupLog");
-  logEl.textContent = "Iniciando " + label + " (" + modulos.join(", ") + ")...\n";
-  try {
-    const r = await fetch("/api/setup/run", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ modulos })
-    });
-    const d = await r.json();
-    if (!r.ok) {
-      setupBusy = false;
-      renderSetupRows();
-      logEl.textContent += "[ERRO] " + (d.message || "Falha ao iniciar etapa.");
-      return;
-    }
-    const tid = d.task_id;
-    clearInterval(setupPoll);
-    setupPoll = setInterval(async () => {
-      try {
-        const sr = await fetch("/api/setup/task/" + tid);
-        const sd = await sr.json();
-        logEl.textContent = sd.log || "Executando...";
-        logEl.scrollTop = logEl.scrollHeight;
-        if (sd.status !== "running") {
-          clearInterval(setupPoll);
-          setupBusy = false;
-          await loadSetupStatus();
-          fetchHealth();
-        }
-      } catch (e) {
-        clearInterval(setupPoll);
-        setupBusy = false;
-        renderSetupRows();
-      }
-    }, 900);
-  } catch (err) {
-    setupBusy = false;
-    renderSetupRows();
-    logEl.textContent += "[ERRO] " + err.message;
-  }
-}
-
-function openSetupModal() {
-  const m = $("setupModal");
-  if (!m) return;
-  m.hidden = false;
-  loadSetupStatus();
-}
-function closeSetupModal() {
-  const m = $("setupModal");
-  if (m) m.hidden = true;
-}
-
-if ($("btnOpenSetup")) $("btnOpenSetup").addEventListener("click", openSetupModal);
-if ($("btnOpenSetup2")) $("btnOpenSetup2").addEventListener("click", openSetupModal);
-if ($("btnSetupClose")) $("btnSetupClose").addEventListener("click", closeSetupModal);
-if ($("setupModal")) $("setupModal").addEventListener("click", (e) => { if (e.target === $("setupModal")) closeSetupModal(); });
-if ($("btnSetupRefresh")) $("btnSetupRefresh").addEventListener("click", loadSetupStatus);
-if ($("btnSetupRunSel")) $("btnSetupRunSel").addEventListener("click", () => {
-  const ids = setupStepsCache.filter((s) => setupSelected.has(s.id)).map((s) => s.id);
-  runSetupSteps(ids, "Etapas selecionadas (" + ids.length + ")");
-});
-document.querySelectorAll("[data-setup-prof]").forEach((b) => {
-  b.addEventListener("click", () => {
-    const p = b.getAttribute("data-setup-prof");
-    setupSelected = new Set(SETUP_PROFILES[p] || []);
-    renderSetupRows();
-  });
-});
 </script>
-
-<div class="setup-backdrop" id="setupModal" hidden>
-  <div class="setup-dialog" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
-    <div class="setup-head">
-      <h3 id="setupTitle">⚙ Assistente de Instalação por Etapas</h3>
-      <button type="button" class="setup-btn" id="btnSetupClose">✕ Fechar</button>
-    </div>
-    <div class="setup-bar">
-      <button type="button" class="setup-btn" data-setup-prof="minimo">⚡ Perfil Mínimo</button>
-      <button type="button" class="setup-btn" data-setup-prof="desktop">🖥 Perfil Desktop</button>
-      <button type="button" class="setup-btn" data-setup-prof="completo">📱 Completo + Emulador</button>
-      <button type="button" class="setup-btn" data-setup-prof="reparar">🩺 Reparar JAVA/SDK</button>
-      <button type="button" class="setup-btn" id="btnSetupRefresh">↻ Atualizar Status</button>
-      <button type="button" class="setup-btn primary" id="btnSetupRunSel">⚡ Iniciar Etapas Selecionadas</button>
-    </div>
-    <div class="setup-list" id="setupList"></div>
-    <pre class="setup-log" id="setupLog">Clique em "▶ Iniciar Etapa" em qualquer linha acima ou selecione várias caixas e clique em "⚡ Iniciar Etapas Selecionadas".</pre>
-  </div>
-</div>
 </body>
 </html>
