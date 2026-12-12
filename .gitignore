@@ -35,6 +35,7 @@ build_tmp/
 **/build_tmp/
 **/build-output/
 **/output_cli/
+workspace/build_wallpaper/
 workspace/jobs/*
 !workspace/jobs/.gitkeep
 .gradle/

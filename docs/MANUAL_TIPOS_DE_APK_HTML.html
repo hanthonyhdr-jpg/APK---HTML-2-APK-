@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="Manual prático dos tipos de APK que você pode criar com HTML no HeroJuvicks WebToAPK Studio." />
+<title>Manual de Tipos de APK — O que dá para criar com HTML | HeroJuvicks Studio</title>
+<style>
+  :root {
+    --bg: #070b12;
+    --panel: #101724;
+    --panel2: #162033;
+    --line: #23314c;
+    --txt: #e6edf7;
+    --mut: #94a3b8;
+    --acc: #38bdf8;
+    --ok: #4ade80;
+    --warn: #fbbf24;
+    --err: #fb7185;
+    --violet: #a78bfa;
+    --grad: linear-gradient(135deg, #38bdf8, #22c55e);
+    --mono: Consolas, "Cascadia Code", "SFMono-Regular", monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 92px; }
+
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    background:
+      radial-gradient(1000px 560px at 50% -12%, rgba(56, 189, 248, .14), transparent 70%),
+      radial-gradient(800px 500px at 110% 18%, rgba(74, 222, 128, .07), transparent 65%),
+      var(--bg);
+    color: var(--txt);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: var(--acc); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+    outline: 2px solid var(--acc); outline-offset: 3px; border-radius: 6px;
+  }
+
+  #progress {
+    position: fixed; top: 0; left: 0; height: 3px; width: 0%;
+    background: var(--grad); z-index: 120;
+    box-shadow: 0 0 18px rgba(56, 189, 248, .55);
+  }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 60;
+    background: rgba(7, 11, 18, .84);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar-inner {
+    max-width: 1280px; margin: 0 auto; padding: 11px 22px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+  .logo {
+    width: 42px; height: 42px; flex: none; border-radius: 12px;
+    display: grid; place-items: center;
+    background: var(--grad); color: #04130a;
+    font: 800 15px/1 var(--mono);
+    box-shadow: 0 8px 24px rgba(34, 197, 94, .22);
+  }
+  .brand strong { display: block; color: #fff; font-size: 13.5px; letter-spacing: .2px; }
+  .brand span { display: block; color: var(--mut); font-size: 11.5px; }
+
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    border: 1px solid var(--line); border-radius: 10px;
+    padding: 9px 14px; font: 700 12.5px/1 "Segoe UI", system-ui, sans-serif;
+    background: var(--panel2); color: var(--txt); cursor: pointer;
+    transition: .15s;
+  }
+  .btn:hover { border-color: var(--acc); transform: translateY(-1px); }
+  .btn.primary { border: 0; background: var(--grad); color: #04130a; }
+  .btn:active { transform: scale(.98); }
+
+  .layout {
+    max-width: 1280px; margin: 0 auto;
+    padding: 24px 22px 84px;
+    display: grid; grid-template-columns: 258px minmax(0, 1fr);
+    gap: 24px; align-items: start;
+  }
+
+  .sidebar {
+    position: sticky; top: 84px;
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 14px; padding: 14px;
+  }
+  .sidebar h2 {
+    margin: 2px 6px 10px; font-size: 10.5px; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--mut);
+  }
+  .sidebar nav { display: flex; flex-direction: column; gap: 2px; }
+  .sidebar a {
+    display: block; padding: 7px 9px; border-radius: 8px;
+    color: #c7d5e8; font-size: 12.5px; border-left: 2px solid transparent;
+  }
+  .sidebar a:hover { background: var(--panel2); text-decoration: none; }
+  .sidebar a.active {
+    background: rgba(56, 189, 248, .10);
+    border-left-color: var(--acc); color: #fff;
+  }
+  .sidebar .note {
+    margin-top: 12px; padding: 10px;
+    border: 1px solid var(--line); border-radius: 10px;
+    background: rgba(56, 189, 248, .05);
+    color: var(--mut); font-size: 11.5px; line-height: 1.45;
+  }
+  .sidebar .note b { color: var(--acc); }
+
+  main { min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+  section { scroll-margin-top: 92px; }
+
+  .hero {
+    position: relative; overflow: hidden;
+    background: linear-gradient(145deg, var(--panel), #0d1522 60%, #0b1a18);
+    border: 1px solid var(--line); border-radius: 18px;
+    padding: 30px;
+  }
+  .hero::after {
+    content: ""; position: absolute; width: 340px; height: 340px;
+    right: -120px; top: -150px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(34, 197, 94, .18), transparent 65%);
+    pointer-events: none;
+  }
+  .eyebrow {
+    margin: 0 0 8px; color: var(--ok); font: 800 11px/1 var(--mono);
+    letter-spacing: .16em; text-transform: uppercase;
+  }
+  .hero h1 {
+    margin: 0; max-width: 820px;
+    font-size: clamp(25px, 4vw, 39px); line-height: 1.12;
+    letter-spacing: -.8px; color: #fff;
+  }
+  .hero h1 em {
+    font-style: normal;
+    background: var(--grad); -webkit-background-clip: text; background-clip: text;
+    color: transparent;
+  }
+  .hero .lead { max-width: 780px; margin: 14px 0 0; color: #b9c7da; font-size: 14.5px; }
+  .hero .lead b { color: #fff; }
+
+  .stats {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 9px; margin-top: 20px; position: relative; z-index: 1;
+  }
+  .stat {
+    background: rgba(22, 32, 51, .8); border: 1px solid var(--line);
+    border-radius: 12px; padding: 12px 13px;
+  }
+  .stat b { display: block; color: #fff; font-size: 21px; line-height: 1.1; }
+  .stat span { display: block; margin-top: 3px; color: var(--mut); font-size: 11.5px; }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 16px; padding: 22px;
+  }
+  .card > h2, .section-title {
+    margin: 0 0 6px; color: #fff; font-size: 20px; line-height: 1.25;
+    letter-spacing: -.3px;
+  }
+  .section-sub { margin: 0 0 16px; color: var(--mut); font-size: 13.5px; }
+  .card h3 { margin: 18px 0 8px; color: #fff; font-size: 15px; }
+  .card p { margin: 9px 0; }
+  .muted { color: var(--mut); }
+  .small { font-size: 12.5px; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+  .lvl {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 9px; border-radius: 999px;
+    font: 700 10.5px/1 var(--mono); white-space: nowrap;
+  }
+  .lvl::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .lvl.verde { color: var(--ok); background: rgba(74, 222, 128, .11); border: 1px solid rgba(74, 222, 128, .34); }
+  .lvl.amarelo { color: var(--warn); background: rgba(251, 191, 36, .10); border: 1px solid rgba(251, 191, 36, .32); }
+  .lvl.vermelho { color: var(--err); background: rgba(251, 113, 133, .10); border: 1px solid rgba(251, 113, 133, .32); }
+
+  .callout {
+    margin: 14px 0; padding: 13px 15px;
+    border-radius: 12px; border: 1px solid var(--line);
+    background: var(--panel2); font-size: 13px;
+  }
+  .callout b { color: #fff; }
+  .callout.ok { border-color: rgba(74, 222, 128, .28); background: rgba(34, 197, 94, .06); }
+  .callout.warn { border-color: rgba(251, 191, 36, .28); background: rgba(245, 158, 11, .06); }
+  .callout.err { border-color: rgba(251, 113, 133, .28); background: rgba(244, 63, 94, .06); }
+
+  .flow {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    margin: 16px 0 4px;
+  }
+  .flow span {
+    padding: 8px 11px; border-radius: 9px;
+    background: var(--panel2); border: 1px solid var(--line);
+    font: 700 11.5px/1 var(--mono); color: #cfe7ff;
+  }
+  .flow i { color: var(--acc); font-style: normal; font-weight: 800; }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+
+  .toolbar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap; margin: 4px 0 14px;
+  }
+  .filters { display: flex; gap: 7px; flex-wrap: wrap; }
+  .filter {
+    border: 1px solid var(--line); border-radius: 9px;
+    padding: 7px 10px; background: var(--panel2); color: var(--mut);
+    font: 700 11.5px/1 "Segoe UI", system-ui, sans-serif; cursor: pointer;
+  }
+  .filter:hover { border-color: var(--acc); color: #fff; }
+  .filter.active { border-color: var(--acc); background: rgba(56, 189, 248, .12); color: #fff; }
+  .filter span { opacity: .65; margin-left: 3px; }
+  .search-wrap { flex: 1; min-width: 230px; max-width: 380px; }
+  .search-wrap input {
+    width: 100%; padding: 9px 12px; border-radius: 9px;
+    border: 1px solid var(--line); background: #0a111c; color: var(--txt);
+    font: 13px "Segoe UI", system-ui, sans-serif;
+  }
+  .search-wrap input::placeholder { color: #64748b; }
+  #resultCount { margin: 0 0 12px; color: var(--mut); font-size: 12px; }
+  #resultCount b { color: #fff; }
+
+  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+  .type-card {
+    position: relative; display: flex; flex-direction: column; gap: 8px;
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 14px; padding: 16px 16px 15px 19px;
+    overflow: hidden; transition: .16s;
+  }
+  .type-card::before {
+    content: ""; position: absolute; inset: 0 auto 0 0; width: 4px;
+    background: var(--line);
+  }
+  .type-card[data-level="verde"]::before { background: var(--ok); }
+  .type-card[data-level="amarelo"]::before { background: var(--warn); }
+  .type-card[data-level="vermelho"]::before { background: var(--err); }
+  .type-card:hover {
+    transform: translateY(-2px); border-color: #355078;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, .28);
+  }
+  .type-card.is-hidden { display: none; }
+  .card-top { display: flex; gap: 10px; align-items: flex-start; }
+  .card-icon {
+    width: 36px; height: 36px; flex: none; border-radius: 10px;
+    display: grid; place-items: center; font-size: 18px;
+    background: var(--panel2); border: 1px solid var(--line);
+  }
+  .card-title { margin: 0; color: #fff; font-size: 14.5px; line-height: 1.25; }
+  .card-badges { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 5px; }
+  .tag {
+    display: inline-block; padding: 3px 6px; border-radius: 5px;
+    background: var(--panel2); border: 1px solid var(--line);
+    color: var(--mut); font: 700 9.5px/1 var(--mono);
+  }
+  .type-card p { margin: 0; color: #b9c7da; font-size: 12.5px; }
+  .meta { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--mut); }
+  .meta b { color: #cfe7ff; font-weight: 700; }
+  .caution {
+    margin-top: auto; padding: 8px 10px; border-radius: 8px;
+    background: rgba(251, 191, 36, .06); border: 1px solid rgba(251, 191, 36, .18);
+    color: #fde68a; font-size: 11.5px; line-height: 1.45;
+  }
+  .caution.err { background: rgba(251, 113, 133, .06); border-color: rgba(251, 113, 133, .18); color: #fecdd3; }
+  .empty {
+    display: none; padding: 28px; text-align: center;
+    border: 1px dashed var(--line); border-radius: 12px;
+    color: var(--mut); font-size: 13px;
+  }
+
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+  table { width: 100%; border-collapse: collapse; min-width: 720px; font-size: 12.5px; }
+  th {
+    text-align: left; padding: 10px 12px; background: var(--panel2);
+    color: #fff; font-size: 11px; text-transform: uppercase; letter-spacing: .06em;
+    border-bottom: 1px solid var(--line); white-space: nowrap;
+  }
+  td { padding: 9px 12px; border-top: 1px solid var(--line); vertical-align: top; color: #c7d5e8; }
+  tbody tr:nth-child(even) { background: rgba(255, 255, 255, .014); }
+  tbody tr:hover { background: rgba(56, 189, 248, .035); }
+  td b { color: #fff; }
+  .yes { color: var(--ok); font-weight: 700; }
+  .part { color: var(--warn); font-weight: 700; }
+  .no { color: var(--err); font-weight: 700; }
+
+  .steps { display: flex; flex-direction: column; gap: 8px; counter-reset: step; }
+  .step {
+    display: flex; gap: 10px; align-items: flex-start;
+    padding: 12px 14px; border-radius: 10px;
+    background: var(--panel2); border: 1px solid var(--line);
+  }
+  .step::before {
+    counter-increment: step; content: counter(step);
+    width: 24px; height: 24px; flex: none; border-radius: 7px;
+    display: grid; place-items: center;
+    background: rgba(56, 189, 248, .14); color: var(--acc);
+    font: 800 11px/1 var(--mono);
+  }
+  .step b { color: #fff; display: block; font-size: 13px; }
+  .step span { display: block; color: var(--mut); font-size: 12px; }
+
+  .code-block {
+    margin: 10px 0; background: #05080f;
+    border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
+  }
+  .code-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 7px 11px; background: rgba(56, 189, 248, .07);
+    border-bottom: 1px solid var(--line);
+    color: var(--acc); font: 700 10.5px/1 var(--mono);
+    text-transform: uppercase; letter-spacing: .06em;
+  }
+  .code-head button {
+    border: 1px solid var(--line); border-radius: 6px;
+    background: var(--panel2); color: var(--mut); cursor: pointer;
+    padding: 4px 7px; font: 700 10px/1 var(--mono);
+  }
+  .code-head button:hover { color: #fff; border-color: var(--acc); }
+  pre { margin: 0; padding: 12px 13px; overflow-x: auto; }
+  pre code { font: 12px/1.55 var(--mono); color: #cbd5e1; white-space: pre; }
+
+  .checklist { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 7px; }
+  .checklist li {
+    display: flex; gap: 9px; align-items: flex-start;
+    padding: 9px 11px; border-radius: 8px;
+    background: var(--panel2); border: 1px solid var(--line);
+    color: #c7d5e8; font-size: 12.5px;
+  }
+  .checklist li::before {
+    content: "☐"; color: var(--acc); font-size: 15px; line-height: 1.1;
+  }
+
+  details.faq {
+    background: var(--panel2); border: 1px solid var(--line);
+    border-radius: 10px; padding: 11px 14px; margin-bottom: 7px;
+  }
+  details.faq summary { cursor: pointer; color: #fff; font-size: 13px; font-weight: 600; }
+  details.faq p { margin: 8px 0 0; color: var(--mut); font-size: 12.5px; }
+
+  footer {
+    text-align: center; color: var(--mut); font-size: 11.5px;
+    padding: 6px 0 20px; border-top: 1px solid var(--line); margin-top: 4px;
+  }
+  footer b { color: #cfe7ff; }
+
+  .back-top {
+    position: fixed; right: 18px; bottom: 18px; z-index: 80;
+    width: 42px; height: 42px; border-radius: 50%;
+    border: 1px solid var(--line); background: var(--panel2);
+    color: var(--txt); cursor: pointer; font-size: 17px;
+    display: grid; place-items: center;
+    opacity: 0; pointer-events: none; transform: translateY(8px);
+    transition: .18s; box-shadow: 0 10px 30px rgba(0, 0, 0, .35);
+  }
+  .back-top.show { opacity: 1; pointer-events: auto; transform: none; }
+  .back-top:hover { border-color: var(--acc); }
+
+  @media (max-width: 1060px) {
+    .layout { grid-template-columns: 1fr; padding: 18px 16px 70px; }
+    .sidebar { position: static; }
+    .sidebar nav { flex-direction: row; flex-wrap: wrap; }
+    .sidebar a { border-left: 0; border: 1px solid var(--line); }
+    .sidebar a.active { border-color: var(--acc); }
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cards { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 720px) {
+    .topbar-inner { padding: 10px 14px; }
+    .brand span { display: none; }
+    .actions .btn { padding: 8px 10px; font-size: 11.5px; }
+    .hero, .card { padding: 18px; }
+    .stats, .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .search-wrap { max-width: none; }
+  }
+
+  @media print {
+    :root {
+      --bg: #fff; --panel: #fff; --panel2: #f5f7fa; --line: #d5dbe5;
+      --txt: #111827; --mut: #4b5563; --acc: #0f766e;
+      --ok: #15803d; --warn: #b45309; --err: #be123c;
+    }
+    body { background: #fff; color: #111827; }
+    #progress, .topbar, .sidebar, .toolbar, .search-wrap, #resultCount, .empty, .back-top, .code-head button {
+      display: none !important;
+    }
+    .layout { display: block; max-width: 100%; padding: 0; }
+    main { gap: 12px; }
+    .hero, .card, .type-card, .callout, .step, .code-block, details.faq, .stat {
+      background: #fff !important; border-color: #d5dbe5 !important;
+      box-shadow: none !important;
+    }
+    .hero { border: 0 !important; padding: 0 0 10px; }
+    .hero::after { display: none; }
+    .hero h1, .card > h2, .section-title, .card h3, .card-title, .step b, td b,
+    .callout b, .hero .lead b, .stat b, .meta b, .caution b, footer b {
+      color: #111827 !important;
+    }
+    .hero h1 em {
+      color: #0f766e !important; -webkit-text-fill-color: #0f766e;
+      background: none;
+    }
+    .hero .lead, .type-card p, .meta, .muted, .section-sub, td, .step span,
+    .callout, .caution, .small, footer {
+      color: #374151 !important;
+    }
+    .eyebrow { color: #0f766e !important; }
+    .flow span {
+      background: #f3f4f6 !important; border-color: #d1d5db !important;
+      color: #111827 !important;
+    }
+    .flow i { color: #0f766e !important; }
+    .lvl.verde { color: #166534 !important; background: #f0fdf4 !important; border-color: #86efac !important; }
+    .lvl.amarelo { color: #92400e !important; background: #fffbeb !important; border-color: #fcd34d !important; }
+    .lvl.vermelho { color: #9f1239 !important; background: #fff1f2 !important; border-color: #fda4af !important; }
+    .tag { color: #334155 !important; background: #f1f5f9 !important; border-color: #cbd5e1 !important; }
+    .yes { color: #15803d !important; }
+    .part { color: #b45309 !important; }
+    .no { color: #be123c !important; }
+    .callout.ok { background: #f0fdf4 !important; border-color: #86efac !important; }
+    .callout.warn { background: #fffbeb !important; border-color: #fcd34d !important; }
+    .callout.err { background: #fff1f2 !important; border-color: #fda4af !important; }
+    .caution { background: #fffbeb !important; border-color: #fcd34d !important; color: #78350f !important; }
+    .caution.err { background: #fff1f2 !important; border-color: #fda4af !important; color: #881337 !important; }
+    .checklist li {
+      color: #374151 !important; background: #f8fafc !important;
+      border-color: #d5dbe5 !important;
+    }
+    .checklist li::before { color: #0f766e !important; }
+    details.faq summary { color: #111827 !important; }
+    .stat { background: #f8fafc !important; }
+    .step::before { background: #e0f2fe !important; color: #0369a1 !important; }
+    .code-head {
+      background: #f1f5f9 !important; border-color: #d5dbe5 !important;
+      color: #0f766e !important;
+    }
+    .table-wrap { overflow: visible; }
+    table { min-width: 0; font-size: 10.5px; }
+    th, td { padding: 6px 8px; }
+    th { background: #f3f4f6 !important; color: #111827 !important; }
+    pre { overflow: visible; }
+    pre code {
+      color: #111827 !important;
+      white-space: pre-wrap; overflow-wrap: anywhere;
+    }
+    a { color: #0f766e !important; }
+    .hero, .type-card, .callout, .step, .code-block, details.faq, .stat, tr {
+      break-inside: avoid;
+    }
+    .card { break-inside: auto; }
+    h2, h3 { break-after: avoid; }
+    .type-card { page-break-inside: avoid; }
+    .cards { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .legend { margin-top: 10px; }
+  }
+</style>
+</head>
+<body>
+<div id="progress" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="logo">HJ</div>
+      <div>
+        <strong>HeroJuvicks Studio</strong>
+        <span>Manual de tipos de APK</span>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn primary" id="btnPrint" type="button">🖨️ Salvar PDF</button>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <h2>Neste manual</h2>
+    <nav id="toc">
+      <a href="#visao-geral">1. Visão geral</a>
+      <a href="#como-ler">2. Como ler o manual</a>
+      <a href="#catalogo">3. Catálogo de tipos</a>
+      <a href="#matriz">4. Matriz de recursos</a>
+      <a href="#decisao">5. Árvore de decisão</a>
+      <a href="#formatos">6. Formatos de APK</a>
+      <a href="#motores">7. Motores do Studio</a>
+      <a href="#receitas">8. Receitas de build</a>
+      <a href="#playstore">9. Play Store</a>
+      <a href="#seguranca">10. Segurança</a>
+      <a href="#checklist">11. Checklist</a>
+      <a href="#glossario">12. Glossário</a>
+      <a href="#faq">13. Perguntas frequentes</a>
+    </nav>
+    <div class="note">
+      <b>v1.0</b> · Atualizado em 10/12/2026.<br />
+      Baseado no motor <code>bkp/index.js</code> e no motor novo <code>index_wallpaper.js</code>.
+    </div>
+  </aside>
+
+  <main id="conteudo">
+    <section class="hero" id="visao-geral">
+      <p class="eyebrow">Manual prático · v1.0</p>
+      <h1>O que você pode criar com <em>HTML</em>?</h1>
+      <p class="lead">
+        O HeroJuvicks Studio transforma HTML, CSS e JavaScript em um APK Android com
+        <b>WebView nativo + pontes Java</b>. Este manual mostra, sem promessa mágica, o que
+        funciona no fluxo atual, o que exige plugin ou código nativo e o que simplesmente
+        não vale a pena tentar por esse caminho.
+      </p>
+      <div class="stats">
+        <div class="stat"><b>25</b><span>tipos de app mapeados</span></div>
+        <div class="stat"><b>12</b><span>viáveis no fluxo atual</span></div>
+        <div class="stat"><b>10</b><span>viáveis com ajustes</span></div>
+        <div class="stat"><b>3</b><span>inviáveis no fluxo atual</span></div>
+      </div>
+      <div class="legend">
+        <span class="lvl verde">Viável no fluxo atual</span>
+        <span class="lvl amarelo">Viável com ajustes</span>
+        <span class="lvl vermelho">Inviável no fluxo atual</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <p class="eyebrow">1. Visão geral</p>
+      <h2 class="section-title">O Studio não é uma máquina de qualquer app</h2>
+      <p class="section-sub">Ele é um empacotador de apps WebView com poderes nativos. Entender essa fronteira é o que separa um projeto viável de uma dor de cabeça.</p>
+
+      <div class="flow" aria-label="Fluxo de build">
+        <span>index.html</span><i>→</i>
+        <span>Motor Node</span><i>→</i>
+        <span>Capacitor 6</span><i>→</i>
+        <span>Projeto Android</span><i>→</i>
+        <span>Gradle</span><i>→</i>
+        <span>APK</span>
+      </div>
+
+      <p>
+        O seu HTML vira a interface do app. O motor cria um projeto Android, copia os arquivos
+        para dentro dele, injeta ícone, splash, permissões e pontes Java, e manda o Gradle
+        compilar. O resultado é um APK instalável, que abre o seu conteúdo em tela cheia,
+        sem depender de um navegador externo.
+      </p>
+
+      <div class="grid-3">
+        <div class="callout ok">
+          <b>Verde:</b> o app é basicamente interface + dados + rede. O fluxo HTML resolve.
+        </div>
+        <div class="callout warn">
+          <b>Amarelo:</b> depende de hardware, SDK ou segundo plano. Precisa de plugin/ponte.
+        </div>
+        <div class="callout err">
+          <b>Vermelho:</b> exige privilégio de sistema ou desempenho nativo extremo. Outro caminho.
+        </div>
+      </div>
+
+      <div class="callout">
+        <b>A regra de ouro:</b> se a pergunta for “isso é uma tela que conversa com uma API ou
+        com um banco local?”, provavelmente é verde. Se for “isso precisa controlar o Android
+        por dentro?”, provavelmente é vermelho.
+      </div>
+    </section>
+
+    <section class="card" id="como-ler">
+      <p class="eyebrow">2. Como ler o manual</p>
+      <h2 class="section-title">Cada ficha tem três informações decisivas</h2>
+      <p class="section-sub">O nível de viabilidade é sempre em relação ao fluxo atual do Studio — não ao que o HTML “em teoria” conseguiria com bibliotecas externas.</p>
+      <div class="grid-3">
+        <div class="callout"><b>Precisa de</b><br />O que o app consome: internet, câmera, GPS, Bluetooth, banco local, backend...</div>
+        <div class="callout"><b>Exemplos</b><br />Casos reais que se encaixam naquela família e ajudam a visualizar o escopo.</div>
+        <div class="callout"><b>Cuidado</b><br />O que costuma quebrar, pesar no APK, exigir política da Play Store ou confundir o usuário.</div>
+      </div>
+      <p class="small muted">
+        Um app marcado como amarelo não é “impossível”: é um app que precisa de uma ponte Java,
+        de um plugin do Capacitor ou de um serviço nativo. O custo está em desenvolver e testar
+        essa integração, não em escrever a tela.
+      </p>
+    </section>
+
+    <section class="card" id="catalogo">
+      <p class="eyebrow">3. Catálogo de tipos</p>
+      <h2 class="section-title">25 famílias de app, do mais simples ao caso especial</h2>
+      <p class="section-sub">Filtre por viabilidade ou busque pelo tipo de app. Os níveis refletem o motor atual: <code>bkp</code> para apps comuns e <code>index_wallpaper</code> para papel de parede.</p>
+
+      <div class="toolbar">
+        <div class="filters" role="group" aria-label="Filtrar por viabilidade">
+          <button class="filter active" type="button" data-filter="all">Tudo <span>25</span></button>
+          <button class="filter" type="button" data-filter="verde">Verde <span>12</span></button>
+          <button class="filter" type="button" data-filter="amarelo">Amarelo <span>10</span></button>
+          <button class="filter" type="button" data-filter="vermelho">Vermelho <span>3</span></button>
+        </div>
+        <div class="search-wrap">
+          <input id="search" type="search" placeholder="Buscar: câmera, GPS, chat, jogo..." aria-label="Buscar tipo de app" />
+        </div>
+      </div>
+      <p id="resultCount" aria-live="polite">Mostrando <b>25</b> de 25 tipos.</p>
+
+      <div class="cards" id="cards">
+        <article class="type-card" data-level="verde" data-tags="conteudo portfolio apresentacao site blog catalogo manual evento institucional">
+          <div class="card-top">
+            <div class="card-icon">🌐</div>
+            <div>
+              <h3 class="card-title">Conteúdo, portfólio e apresentações</h3>
+              <div class="card-badges"><span class="lvl verde">Viável</span><span class="tag">bkp</span></div>
+            </div>
+          </div>
+          <p>Site institucional, portfólio, catálogo digital, manual do produto, guia de evento, apresentação comercial e material de vendas empacotados como app.</p>
+          <div class="meta"><span><b>Precisa:</b> HTML/CSS/JS; internet apenas para conteúdo externo.</span><span><b>Exemplos:</b> app da empresa, portfólio, guia de evento, catálogo PDF.</span></div>
+          <div class="caution"><b>Cuidado:</b> atualizar conteúdo exige recompilar ou puxar de uma API; vídeos grandes aumentam o APK.</div>
+        </article>
+
+        <article class="type-card" data-level="verde" data-tags="formulario checklist produtividade inspecao pesquisa ordem servico inventario notas calculadora">
+          <div class="card-top">
+            <div class="card-icon">📋</div>
+            <div>
+              <h3 class="card-title">Formulários, checklists e produtividade</h3>
+              <div class="card-badges"><span class="lvl verde">Viável</span><span class="tag">bkp</span></div>
+            </div>
+          </div>
+          <p>Inspeções, pesquisas, checklists, ordens de serviço, cadastros, anotações, inventário e calculadoras com dados salvos no próprio aparelho.</p>
+          <div class="meta"><span><b>Precisa:</b> localStorage/IndexedDB; câmera ou arquivo para anexos; PDF/CSV para exportar.</span><span><b>Exemplos:</b> checklist de manutenção, vistoria, pesquisa de campo, controle de estoque.</span></div>
+          <div class="caution"><b>Cuidado:</b> limpar os dados do app apaga tudo; sincronização entre aparelhos exige backend.</div>
+        </article>
+
+        <article class="type-card" data-level="verde" data-tags="dashboard painel monitoramento bi grafico status servidor industrial energia">
+          <div class="card-top">
+            <div class="card-icon">📊</div>
+            <div>
+              <h3 class="card-title">Dashboards e painéis de monitoramento</h3>
+              <div class="card-badges"><span class="lvl verde">Viável</span><span class="tag">bkp</span></div>
+            </div>
+          </div>
+          <p>Painéis de métricas, status de servidores, BI, telemetria, consumo de energia e acompanhamento de processos em tempo quase real.</p>
+          <div class="meta"><span><b>Precisa:</b> HTTP/WebSocket, biblioteca de gráficos, internet e, para tela sempre ligada, wake lock.</span><span><b>Exemplos:</b> painel de fábrica, status de API, dashboard financeiro, monitor de sensores.</span></div>
+          <div class="caution"><b>Cuidado:</b> atualização contínua em segundo plano exige foreground service; proteja o painel com autenticação.</div>
+        </article>
+
+        <article class="type-card" data-level="verde" data-tags="corporativo interno offline crm erp rh estoque manutencao campo vendas sync">
+          <div class="card-top">
+            <div class="card-icon">🏢</div>
+            <div>
+              <h3 class="card-title">Apps corporativos internos e offline-first</h3>
+              <div class="card-badges"><span class="lvl verde">Viável</span><span class="tag">bkp</span></div>
+            </div>
+          </div>
+          <p>Ferramentas internas de CRM/ERP, estoque, manutenção, RH, ponto, vendas externas e coleta de dados que precisam funcionar sem sinal.</p>
+          <div class="meta"><span><b>Precisa:</b> armazenamento local, sincronização, câmera/GPS/código de barras, SSO e distribuição via MDM.</span><span><b>Exemplos:</b> app de manutenção, contagem de estoque, comprovante de entrega, força de vendas.</span></div>
+          <div class="caution"><b>Cuidado:</b> segurança e LGPD, conflitos de sincronização e distribuição controlada não são “só HTML”.</div>
+        </article>
+
+        <article class="type-card" data-level="verde" data-tags="catalogo cardapio vendas whatsapp loja pedido fidelidade cupom delivery">
+          <div class="card-top">
+            <div class="card-icon">🛍️</div>
+            <div>
+              <h3 class="card-title">Catálogos, cardápios e vendas por WhatsApp</h3>
+              <div class="card-badges"><span class="lvl verde">Viável</span><span class="tag">bkp</span></div>
+            </div>
+          </div>
+          <p>Catálogo de produtos, cardápio digital, lista de preços, carrinho simples, pedido via WhatsApp, cartão fidelidade e cupons.</p>
+          <div class="meta"><span><b>Precisa:</b> imagens otimizadas, carrinho local e link do WhatsApp; backend se quiser pedidos centralizados.</span><span><b>Exemplos:</b> cardápio de restaurante, catálogo de cosmetics, orçamento rápido, fidelidade de loja.</span></div>
+          <div class="caution"><b>Cuidado:</b> pagamento nativo e assinatura exigem gateway/SDK; bens digitais têm regras próprias na Play Store.</div>
+        </article>
+
+        <article class="type-card" data-level="verde" data-tags="educacao curso treinamento quiz flashcard simulado onboarding certificado">
+          <div class="card-top">
+            <div class="card-icon">🎓</div>
+            <div>
+              <h3 class="card-title">Educação, cursos e treinamento</h3>
+              <div class="card-badges"><span class="lvl verde">Viável</span><span class="tag">bkp</span></div>
+            </div>
+          </div>
+          <p>Cursos, apostilas, flashcards, simulados, trilhas de onboarding e treinamento corporativo com progresso salvo no aparelho.</p>
+          <div class="meta"><span><b>Precisa:</b> conteúdo offline, armazenamento de progresso, PDF e, opcionalmente, vídeo e backend.</span><span><b>Exemplos:</b> curso de capacitação, simulado, onboarding de funcionários, guia de estudo.</span></div>
+          <div class="caution"><b>Cuidado:</b> vídeo pesado/DRM e certificados válidos exigem backend e, às vezes, player nativo.</div>
+        </article>
+
+        <article class="type-card" data-level="verde" data-tags="financas dinheiro orcamento despesa investimento conta calculadora juros meta">
+          <div class="card-top">
+            <div class="card-icon">💰</div>
+            <div>
+              <h3 class="card-title">Finanças pessoais e calculadoras</h3>
+              <div class="card-badges"><span class="lvl verde">Viável</span><span class="tag">bkp</span></div>
+            </div>
+          </div>
+          <p>Controle de gastos, orçamento, metas, contas a pagar, calculadora de juros, simulador de investimento e organização financeira pessoal.</p>
+          <div class="meta"><span><b>Precisa:</b> banco local, gráficos, exportação CSV/PDF e, opcionalmente, biometria para bloquear o app.</span><span><b>Exemplos:</b> app de despesas, orçamento familiar, calculadora de financiamento, lembrete de contas.</span></div>
+          <div class="caution"><b>Cuidado:</b> integração bancária exige API, compliance e segurança; nunca coloque chaves ou senhas no HTML.</div>
+        </article>
+
+        <article class="type-card" data-level="verde" data-tags="saude fitness treino dieta agua sono meditacao habito sintoma gestacao bem-estar">
+          <div class="card-top">
+            <div class="card-icon">💚</div>
+            <div>
+              <h3 class="card-title">Saúde, fitness e hábitos</h3>
+              <div class="card-badges"><span class="lvl verde">Viável</span><span class="tag">bkp</span></div>
+            </div>
+          </div>
+          <p>Treinos, dietas, controle de água, sono, meditação, diário de sintomas, hábitos e acompanhamento de gestação com dados locais.</p>
+          <div class="meta"><span><b>Precisa:</b> timers, notificações, gráficos e armazenamento; sensores/Health Connect para passos e batimentos.</span><span><b>Exemplos:</b> ficha de treino, lembrete de água, timer de meditação, diário de hábitos.</span></div>
+          <div class="caution"><b>Cuidado:</b> alegações médicas, privacidade e dados sensíveis exigem cuidado; sensores em segundo plano pedem integração nativa.</div>
+        </article>
+
+        <article class="type-card" data-level="verde" data-tags="jogo 2d quiz puzzle cartas tabuleiro plataforma educativo gamificacao phaser canvas">
+          <div class="card-top">
+            <div class="card-icon">🎮</div>
+            <div>
+              <h3 class="card-title">Jogos 2D, quizzes e gamificação</h3>
+              <div class="card-badges"><span class="lvl verde">Viável</span><span class="tag">bkp</span></div>
+            </div>
+          </div>
+          <p>Quiz, jogo da memória, puzzle, cartas, tabuleiro, plataforma 2D, jogo educativo e treinamentos gamificados com Canvas ou Phaser.</p>
+          <div class="meta"><span><b>Precisa:</b> Canvas/WebGL, áudio, vibração e armazenamento de progresso; assets leves.</span><span><b>Exemplos:</b> quiz de vendas, jogo educativo, memória, desafio de onboarding.</span></div>
+          <div class="caution"><b>Cuidado:</b> não é caminho para 3D/AAA; o limite de 15 MB por arquivo e a performance em celular antigo pesam.</div>
+        </article>
+
+        <article class="type-card" data-level="verde" data-tags="kiosk totem signage museu evento check-in cardapio digital tela cheia">
+          <div class="card-top">
+            <div class="card-icon">🖥️</div>
+            <div>
+              <h3 class="card-title">Kiosk, totem e signage</h3>
+              <div class="card-badges"><span class="lvl verde">Viável</span><span class="tag">wake lock</span></div>
+            </div>
+          </div>
+          <p>Totem de atendimento, cardápio em tela, museu, evento, check-in, apresentação em looping e painel de comunicação interna.</p>
+          <div class="meta"><span><b>Precisa:</b> tela cheia, wake lock, auto-start e, para travar o aparelho, device owner ou MDM.</span><span><b>Exemplos:</b> totem de restaurante, guia de museu, check-in de evento, menu board.</span></div>
+          <div class="caution"><b>Cuidado:</b> “kiosk de verdade” não é só fullscreen; bloquear botões e reiniciar exige configuração nativa/MDM.</div>
+        </article>
+
+        <article class="type-card" data-level="verde" data-tags="wallpaper papel de parede ao vivo tema foto relogio personalizacao live wallpaper">
+          <div class="card-top">
+            <div class="card-icon">🖼️</div>
+            <div>
+              <h3 class="card-title">Papel de parede ao vivo e personalização</h3>
+              <div class="card-badges"><span class="lvl verde">Viável</span><span class="tag">index_wallpaper</span></div>
+            </div>
+          </div>
+          <p>Papel de parede animado em HTML, troca de foto estática, temas, relógio/telemetria e combinações de design com HUD.</p>
+          <div class="meta"><span><b>Precisa:</b> motor <code>index_wallpaper</code>, permissões de wallpaper, galeria e um serviço de wallpaper.</span><span><b>Exemplos:</b> Wallpaper Vivo, relógio ao vivo, pacote de temas, trocador de foto.</span></div>
+          <div class="caution"><b>Cuidado:</b> consome bateria; no Android 9+ app e wallpaper usam WebViews separados; foto estática substitui o modo ao vivo.</div>
+        </article>
+
+        <article class="type-card" data-level="verde" data-tags="utilitario ferramenta calculadora conversor timer cronometro lanterna bussola regra nivel metronomo qr pdf">
+          <div class="card-top">
+            <div class="card-icon">🧰</div>
+            <div>
+              <h3 class="card-title">Utilitários e ferramentas</h3>
+              <div class="card-badges"><span class="lvl verde">Viável</span><span class="tag">bkp</span></div>
+            </div>
+          </div>
+          <p>Calculadora, conversor de unidades, cronômetro, timer, gerador de QR, lista de compras, metrônomo, régua e ferramentas de apoio.</p>
+          <div class="meta"><span><b>Precisa:</b> Web APIs para o básico; câmera, flash, sensores e arquivos podem exigir ponte/plugin.</span><span><b>Exemplos:</b> conversor, timer de cozinha, lanterna, gerador de QR, checklist rápida.</span></div>
+          <div class="caution"><b>Cuidado:</b> lanterna, bússola e sensores variam por aparelho; teste em hardware real, não só no emulador.</div>
+        </article>
+
+        <article class="type-card" data-level="amarelo" data-tags="controle remoto automacao tv lg webos mqtt arduino esp smart home iot rede">
+          <div class="card-top">
+            <div class="card-icon">🎛️</div>
+            <div>
+              <h3 class="card-title">Controles remotos e automação</h3>
+              <div class="card-badges"><span class="lvl amarelo">Com ajustes</span><span class="tag">bkp</span></div>
+            </div>
+          </div>
+          <p>Controle de TV, PC, Arduino/ESP, MQTT, HTTP, casa inteligente e painéis de automação. A ponte WebOS já existe no motor.</p>
+          <div class="meta"><span><b>Precisa:</b> WebSocket/HTTP; bridge WebOS para LG; BLE/USB para hardware; permissões de rede local.</span><span><b>Exemplos:</b> controle LG, dashboard MQTT, painel de casa, controle de PC.</span></div>
+          <div class="caution"><b>Cuidado:</b> CORS, mixed content, descoberta em rede e permissões de Wi-Fi variam por Android; IR exige hardware.</div>
+        </article>
+
+        <article class="type-card" data-level="amarelo" data-tags="gps mapa localizacao rastreamento rota entrega campo geofencing turismo navegacao">
+          <div class="card-top">
+            <div class="card-icon">📍</div>
+            <div>
+              <h3 class="card-title">GPS, mapas e rastreamento</h3>
+              <div class="card-badges"><span class="lvl amarelo">Com ajustes</span><span class="tag">HeroGps</span></div>
+            </div>
+          </div>
+          <p>Rotas, entregas, inspeção em campo, geofencing, turismo, check-in por localização e rastreamento enquanto o app está aberto.</p>
+          <div class="meta"><span><b>Precisa:</b> permissão de localização, HeroGps/geolocation, mapas online e foreground service para segundo plano.</span><span><b>Exemplos:</b> app de entrega, rota de vendas, guia turístico, inspeção georreferenciada.</span></div>
+          <div class="caution"><b>Cuidado:</b> localização em segundo plano é restrita na Play Store; mapas offline e API key exigem SDK específico.</div>
+        </article>
+
+        <article class="type-card" data-level="amarelo" data-tags="camera qr code scanner ocr documento digitalizacao foto watermark entrega">
+          <div class="card-top">
+            <div class="card-icon">📷</div>
+            <div>
+              <h3 class="card-title">Câmera avançada, QR Code e OCR</h3>
+              <div class="card-badges"><span class="lvl amarelo">Com ajustes</span><span class="tag">plugin/Java</span></div>
+            </div>
+          </div>
+          <p>Leitor de QR/código de barras, digitalização de documentos, OCR, foto com marca d’água e comprovante de entrega com imagem.</p>
+          <div class="meta"><span><b>Precisa:</b> CameraX ou plugin de câmera, ML Kit para QR/OCR e permissões de câmera/armazenamento.</span><span><b>Exemplos:</b> scanner de estoque, leitor de nota, digitalizador, checklist com foto.</span></div>
+          <div class="caution"><b>Cuidado:</b> a câmera básica via <code>input capture</code> serve para fotos simples; scanner profissional e OCR pedem código nativo.</div>
+        </article>
+
+        <article class="type-card" data-level="amarelo" data-tags="audio voz musica podcast radio meditacao gravacao tts fala player">
+          <div class="card-top">
+            <div class="card-icon">🎧</div>
+            <div>
+              <h3 class="card-title">Áudio, voz, música e podcast</h3>
+              <div class="card-badges"><span class="lvl amarelo">Com ajustes</span><span class="tag">HeroSpeech</span></div>
+            </div>
+          </div>
+          <p>Player de música/podcast, rádio, meditação guiada, gravação de voz, comandos por voz e leitura de texto (TTS).</p>
+          <div class="meta"><span><b>Precisa:</b> áudio HTML5, HeroSpeech para ditado, TTS nativo e foreground service para tocar em segundo plano.</span><span><b>Exemplos:</b> podcast, rádio, player de audiolivro, comando de voz, meditação.</span></div>
+          <div class="caution"><b>Cuidado:</b> WebView pausa em segundo plano; música contínua exige serviço e MediaSession; DRM é outro nível.</div>
+        </article>
+
+        <article class="type-card" data-level="amarelo" data-tags="video streaming curso player hls drm signage apresentacao youtube">
+          <div class="card-top">
+            <div class="card-icon">🎬</div>
+            <div>
+              <h3 class="card-title">Vídeo, streaming e cursos em vídeo</h3>
+              <div class="card-badges"><span class="lvl amarelo">Com ajustes</span><span class="tag">plugin/Java</span></div>
+            </div>
+          </div>
+          <p>Catálogo de vídeos, player, curso online, transmissão de evento, treinamento em vídeo e apresentação em looping.</p>
+          <div class="meta"><span><b>Precisa:</b> HTML5/HLS.js, internet, fullscreen e wake lock; download offline e DRM pedem ExoPlayer/nativo.</span><span><b>Exemplos:</b> curso em vídeo, catálogo de filmes, evento ao vivo, treinamento interno.</span></div>
+          <div class="caution"><b>Cuidado:</b> 4K, DRM, legendas avançadas e download offline são caros; vídeos grandes estouram o limite de 15 MB por arquivo.</div>
+        </article>
+
+        <article class="type-card" data-level="amarelo" data-tags="bluetooth ble usb nfc hardware impressora arduino serial balanca plc modbus">
+          <div class="card-top">
+            <div class="card-icon">🔌</div>
+            <div>
+              <h3 class="card-title">Bluetooth, USB, NFC e hardware</h3>
+              <div class="card-badges"><span class="lvl amarelo">Com ajustes</span><span class="tag">plugin/Java</span></div>
+            </div>
+          </div>
+          <p>Sensores BLE, impressoras térmicas, Arduino, USB serial, etiquetas NFC, balanças, PLCs e equipamentos industriais.</p>
+          <div class="meta"><span><b>Precisa:</b> plugin BLE, Java <code>UsbManager</code>, plugin NFC e permissões específicas; teste em hardware real.</span><span><b>Exemplos:</b> impressora de pedido, sensor de temperatura, leitor NFC, balança USB.</span></div>
+          <div class="caution"><b>Cuidado:</b> cada protocolo é um mundo; Bluetooth clássico e USB quase sempre pedem ponte Java sob medida.</div>
+        </article>
+
+        <article class="type-card" data-level="amarelo" data-tags="chat comunidade push notificacao mensagem forum feed suporte fcm">
+          <div class="card-top">
+            <div class="card-icon">💬</div>
+            <div>
+              <h3 class="card-title">Chat, comunidade e push notifications</h3>
+              <div class="card-badges"><span class="lvl amarelo">Com ajustes</span><span class="tag">FCM</span></div>
+            </div>
+          </div>
+          <p>Chat, fórum, feed, mensagens, comunidade, suporte e notificações. A interface é HTML; o tempo real e o push vêm de fora.</p>
+          <div class="meta"><span><b>Precisa:</b> backend/WebSocket, autenticação, FCM para push, upload de arquivos e moderação.</span><span><b>Exemplos:</b> chat de suporte, comunidade, feed de notícias, mensagens internas.</span></div>
+          <div class="caution"><b>Cuidado:</b> push em segundo plano não é “HTML puro”; exige Firebase/plugin e infraestrutura de backend.</div>
+        </article>
+
+        <article class="type-card" data-level="amarelo" data-tags="ecommerce loja pagamento pix assinatura checkout carrinho gateway play billing">
+          <div class="card-top">
+            <div class="card-icon">💳</div>
+            <div>
+              <h3 class="card-title">E-commerce, pagamentos e assinaturas</h3>
+              <div class="card-badges"><span class="lvl amarelo">Com ajustes</span><span class="tag">gateway</span></div>
+            </div>
+          </div>
+          <p>Loja, carrinho, checkout, Pix, doações, assinaturas e produtos digitais. O catálogo é fácil; o pagamento é a parte sensível.</p>
+          <div class="meta"><span><b>Precisa:</b> backend, gateway de pagamento, checkout web/Pix e Play Billing para bens digitais.</span><span><b>Exemplos:</b> loja de cosméticos, pedidos, assinatura de conteúdo, doação.</span></div>
+          <div class="caution"><b>Cuidado:</b> nunca embuta chave secreta no APK; regras da Play Store para bens digitais e compliance antifraude são obrigatórias.</div>
+        </article>
+
+        <article class="type-card" data-level="amarelo" data-tags="widget notificacao quick settings tile atalho tela inicial remoteviews">
+          <div class="card-top">
+            <div class="card-icon">🧩</div>
+            <div>
+              <h3 class="card-title">Widgets, notificações e Quick Settings</h3>
+              <div class="card-badges"><span class="lvl amarelo">Com ajustes</span><span class="tag">HeroWidget</span></div>
+            </div>
+          </div>
+          <p>Widget na tela inicial, notificação persistente com ações, atalhos e tile de configurações rápidas. O motor já tem a ponte de widgets.</p>
+          <div class="meta"><span><b>Precisa:</b> HeroWidget, layout nativo em RemoteViews e canais de notificação; o widget não é um mini WebView.</span><span><b>Exemplos:</b> widget de informações, ação rápida, notificação de status, tile de automação.</span></div>
+          <div class="caution"><b>Cuidado:</b> widgets têm layout limitado e são atualizados por código nativo; não espere liberdade total de HTML ali.</div>
+        </article>
+
+        <article class="type-card" data-level="amarelo" data-tags="ia inteligencia artificial chatbot ml machine learning traducao recomendacao ocr generativa">
+          <div class="card-top">
+            <div class="card-icon">🤖</div>
+            <div>
+              <h3 class="card-title">IA generativa e machine learning</h3>
+              <div class="card-badges"><span class="lvl amarelo">Com ajustes</span><span class="tag">API/ML Kit</span></div>
+            </div>
+          </div>
+          <p>Chatbot, tradução, recomendação, OCR, resumo e geração de conteúdo. A IA em nuvem é uma chamada de API; a local exige SDK.</p>
+          <div class="meta"><span><b>Precisa:</b> backend para esconder chaves, internet e, para on-device, ML Kit/TFLite.</span><span><b>Exemplos:</b> assistente, tradutor, OCR, recomendador, gerador de textos.</span></div>
+          <div class="caution"><b>Cuidado:</b> chave de API no HTML é chave vazada; custo, latência e privacidade precisam de backend e política clara.</div>
+        </article>
+
+        <article class="type-card" data-level="vermelho" data-tags="ar vr realidade aumentada virtual 3d jogo 3d arcore unity">
+          <div class="card-top">
+            <div class="card-icon">🥽</div>
+            <div>
+              <h3 class="card-title">AR, VR e 3D pesado</h3>
+              <div class="card-badges"><span class="lvl vermelho">Inviável</span><span class="tag">nativo</span></div>
+            </div>
+          </div>
+          <p>Realidade aumentada real, realidade virtual, jogos 3D e experiências com modelos tridimensionais complexos.</p>
+          <div class="meta"><span><b>Precisa:</b> ARCore, Unity/Unreal/Godot, GPU e, para VR, SDK específico de headset.</span><span><b>Alternativas:</b> Unity, Godot, Unreal ou app nativo com ARCore.</span></div>
+          <div class="caution err"><b>Por que não:</b> WebXR não é confiável no WebView e o desempenho de 3D pesado não compete com engine nativa.</div>
+        </article>
+
+        <article class="type-card" data-level="vermelho" data-tags="editor video audio imagem cad renderizacao ffmpeg processamento pesado">
+          <div class="card-top">
+            <div class="card-icon">🎞️</div>
+            <div>
+              <h3 class="card-title">Editores de vídeo, áudio e criação pesada</h3>
+              <div class="card-badges"><span class="lvl vermelho">Inviável</span><span class="tag">nativo</span></div>
+            </div>
+          </div>
+          <p>Edição de vídeo, mixagem de áudio, edição profissional de imagem, CAD e processamento de mídia em tempo real.</p>
+          <div class="meta"><span><b>Precisa:</b> FFmpeg/nativo, aceleração de hardware, codecs e, muitas vezes, um desktop.</span><span><b>Alternativas:</b> app nativo, FFmpeg, SDK de edição ou ferramenta web fora do APK.</span></div>
+          <div class="caution err"><b>Por que não:</b> WebView não é ambiente para processamento pesado de mídia; o custo e a experiência ficam piores que o nativo.</div>
+        </article>
+
+        <article class="type-card" data-level="vermelho" data-tags="vpn launcher acessibilidade accessibility device admin root sistema md mdm">
+          <div class="card-top">
+            <div class="card-icon">🛡️</div>
+            <div>
+              <h3 class="card-title">VPN, launcher, acessibilidade e apps de sistema</h3>
+              <div class="card-badges"><span class="lvl vermelho">Inviável</span><span class="tag">sistema</span></div>
+            </div>
+          </div>
+          <p>VPN, substituto da tela inicial, automação de outros apps, administrador de dispositivo, app de sistema e root.</p>
+          <div class="meta"><span><b>Precisa:</b> VpnService, intent HOME, AccessibilityService, DeviceAdminReceiver ou assinatura de plataforma.</span><span><b>Alternativas:</b> Android Studio/nativo, Android Enterprise/MDM ou AOSP.</span></div>
+          <div class="caution err"><b>Por que não:</b> são APIs de sistema, com políticas rígidas da Play Store e riscos de segurança; não cabem no fluxo WebView atual.</div>
+        </article>
+
+      </div>
+
+      <div class="empty" id="empty">Nenhum tipo encontrado com esse filtro. Tente outra palavra.</div>
+    </section>
+    <section class="card" id="matriz">
+      <p class="eyebrow">4. Matriz de recursos</p>
+      <h2 class="section-title">O que o WebView resolve sozinho — e o que precisa de ponte</h2>
+      <p class="section-sub">Use esta tabela para descobrir o custo técnico de cada recurso antes de prometer um prazo. “Parcial” significa que funciona no básico, mas não na versão profissional.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Recurso</th><th>No WebView</th><th>Como fazer</th><th>Observação</th></tr>
+          </thead>
+          <tbody>
+            <tr><td colspan="4" style="background:#162033;color:#fff;font-weight:700">Rede e dados</td></tr>
+            <tr><td><b>HTTP, HTTPS, WebSocket</b></td><td class="yes">Sim</td><td>JavaScript nativo</td><td>Permissão de internet; HTTPS sempre que possível.</td></tr>
+            <tr><td><b>MQTT</b></td><td class="part">Parcial</td><td>MQTT sobre WebSocket ou ponte Java</td><td>Depende do broker e da porta liberada.</td></tr>
+            <tr><td><b>Banco local</b></td><td class="yes">Sim</td><td>localStorage / IndexedDB</td><td>Limpar dados do app apaga tudo; SQLite exige plugin.</td></tr>
+            <tr><td><b>Push notification</b></td><td class="part">Parcial</td><td>FCM + plugin + backend</td><td>Não é HTML puro; precisa de serviço e credenciais.</td></tr>
+            <tr><td><b>Sincronização offline</b></td><td class="yes">Sim</td><td>Fila local + API</td><td>Trate conflitos e idempotência no backend.</td></tr>
+
+            <tr><td colspan="4" style="background:#162033;color:#fff;font-weight:700">Mídia</td></tr>
+            <tr><td><b>Câmera básica</b></td><td class="part">Parcial</td><td><code>input type="file" capture</code></td><td>Serve para foto simples; pouco controle de qualidade.</td></tr>
+            <tr><td><b>Câmera avançada</b></td><td class="no">Não direto</td><td>CameraX / plugin / Java</td><td>Permissão de câmera; foco, flash e ráfaga exigem nativo.</td></tr>
+            <tr><td><b>Microfone</b></td><td class="part">Parcial</td><td>getUserMedia / HeroSpeech</td><td>Permissão de gravação; ruído e formato variam.</td></tr>
+            <tr><td><b>Áudio em segundo plano</b></td><td class="no">Não direto</td><td>Foreground service + MediaSession</td><td>Sem serviço, o Android pausa o WebView.</td></tr>
+            <tr><td><b>Vídeo / HLS</b></td><td class="yes">Sim</td><td>HTML5 + HLS.js</td><td>DRM e download offline pedem ExoPlayer/nativo.</td></tr>
+            <tr><td><b>Text-to-speech</b></td><td class="part">Parcial</td><td>Web Speech ou ponte nativa</td><td>Vozes e idiomas dependem do aparelho.</td></tr>
+
+            <tr><td colspan="4" style="background:#162033;color:#fff;font-weight:700">Localização e sensores</td></tr>
+            <tr><td><b>GPS em primeiro plano</b></td><td class="yes">Sim</td><td>HeroGps / geolocation</td><td>Permissão de localização; precisão varia.</td></tr>
+            <tr><td><b>GPS em segundo plano</b></td><td class="no">Não direto</td><td>Foreground service</td><td>Política restrita na Play Store; battery optimization.</td></tr>
+            <tr><td><b>Mapas online</b></td><td class="yes">Sim</td><td>Mapa web / iframe / tiles</td><td>API key e internet; cuidado com limites de uso.</td></tr>
+            <tr><td><b>Mapas offline</b></td><td class="no">Não direto</td><td>SDK de mapas / tiles locais</td><td>Peso alto e licenciamento específico.</td></tr>
+            <tr><td><b>Sensores (acelerômetro etc.)</b></td><td class="part">Parcial</td><td>DeviceMotion / plugin</td><td>Disponibilidade e calibração variam por aparelho.</td></tr>
+            <tr><td><b>Passos / saúde</b></td><td class="no">Não direto</td><td>Health Connect / plugin</td><td>Permissões sensíveis e política de saúde.</td></tr>
+
+            <tr><td colspan="4" style="background:#162033;color:#fff;font-weight:700">Conectividade e hardware</td></tr>
+            <tr><td><b>Bluetooth LE</b></td><td class="no">Não direto</td><td>Plugin BLE / Java</td><td>Permissões de Bluetooth e localização em versões antigas.</td></tr>
+            <tr><td><b>Bluetooth clássico</b></td><td class="no">Não direto</td><td>Java</td><td>Pareamento e protocolos específicos do equipamento.</td></tr>
+            <tr><td><b>USB</b></td><td class="no">Não direto</td><td><code>UsbManager</code> / Java</td><td>Permissão de USB host; testar no hardware real.</td></tr>
+            <tr><td><b>NFC</b></td><td class="no">Não direto</td><td>Plugin / Java</td><td>Permissão NFC; leitura/escrita depende do tag.</td></tr>
+            <tr><td><b>Varredura Wi-Fi</b></td><td class="part">Parcial</td><td>Plugin / permissões</td><td>Android 13+ tem permissão de dispositivos Wi-Fi próximos.</td></tr>
+
+            <tr><td colspan="4" style="background:#162033;color:#fff;font-weight:700">Sistema</td></tr>
+            <tr><td><b>Notificações locais</b></td><td class="yes">Sim, com plugin</td><td>Local Notifications</td><td>Permissão de notificação no Android 13+.</td></tr>
+            <tr><td><b>Widgets</b></td><td class="yes">No motor</td><td>HeroWidget + RemoteViews</td><td>O widget é nativo, não um mini WebView.</td></tr>
+            <tr><td><b>Papel de parede</b></td><td class="yes">No motor</td><td><code>index_wallpaper</code></td><td>SET_WALLPAPER / BIND_WALLPAPER; battery.</td></tr>
+            <tr><td><b>Biometria</b></td><td class="yes">Com plugin</td><td>capacitor-native-biometric</td><td>USE_BIOMETRIC; nem todo aparelho tem sensor.</td></tr>
+            <tr><td><b>Wake lock</b></td><td class="yes">No motor</td><td>HeroGps / tela ativa</td><td>Consome bateria; use só quando necessário.</td></tr>
+            <tr><td><b>Kiosk / lock task</b></td><td class="no">Não direto</td><td>Device owner / MDM</td><td>Exige provisionamento corporativo.</td></tr>
+            <tr><td><b>Auto-start no boot</b></td><td class="no">Com plugin/Java</td><td>BootReceiver</td><td>RECEIVE_BOOT_COMPLETED; fabricantes restringem.</td></tr>
+            <tr><td><b>Instalar outro APK</b></td><td class="no">Não direto</td><td>Intent + permissão</td><td>REQUEST_INSTALL_PACKAGES; política da Play Store.</td></tr>
+            <tr><td><b>Contatos, calendário, SMS</b></td><td class="no">Não direto</td><td>Plugins + permissões</td><td>Permissões restritas e declaração na Play Store.</td></tr>
+            <tr><td><b>Acessibilidade</b></td><td class="no">Não</td><td>AccessibilityService</td><td>Não cabe no fluxo atual; política rígida.</td></tr>
+            <tr><td><b>VPN</b></td><td class="no">Não</td><td>VpnService</td><td>Serviço nativo e revisão de segurança.</td></tr>
+            <tr><td><b>Device admin</b></td><td class="no">Não</td><td>DeviceAdminReceiver</td><td>Android Enterprise/MDM.</td></tr>
+            <tr><td><b>Root / app de sistema</b></td><td class="no">Não</td><td>Assinatura de plataforma</td><td>Impossível sem root ou chave do fabricante.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout warn">
+        <b>Resumo:</b> o WebView é forte em interface, formulários, dados e rede. Ele é fraco em
+        hardware de baixo nível, segundo plano agressivo e processamento pesado. É essa fronteira
+        que define se o projeto é verde, amarelo ou vermelho.
+      </div>
+    </section>
+
+    <section class="card" id="decisao">
+      <p class="eyebrow">5. Árvore de decisão</p>
+      <h2 class="section-title">Seis perguntas antes de começar</h2>
+      <p class="section-sub">Responda na ordem. A primeira resposta “sim” que exigir privilégio de sistema já muda o caminho.</p>
+      <div class="steps">
+        <div class="step"><div><b>É basicamente tela + dados + rede?</b><span>Formulários, catálogos, dashboards, cursos, finanças, checklists. Então é verde: o fluxo HTML resolve.</span></div></div>
+        <div class="step"><div><b>Precisa de câmera avançada, Bluetooth, USB, NFC ou impressora?</b><span>É amarelo: procure um plugin do Capacitor ou escreva uma ponte Java. Teste no hardware real.</span></div></div>
+        <div class="step"><div><b>Precisa rodar com a tela desligada ou em segundo plano?</b><span>É amarelo-escuro: exige foreground service, notificação persistente e tratamento de bateria.</span></div></div>
+        <div class="step"><div><b>Precisa de 3D, vídeo pesado, edição ou ML em tempo real?</b><span>É vermelho: o caminho natural é Unity, Godot, ExoPlayer, FFmpeg ou SDK nativo.</span></div></div>
+        <div class="step"><div><b>Precisa controlar outros apps, ser VPN, launcher ou administrador?</b><span>É vermelho: são APIs de sistema com políticas próprias. Não tente pelo WebView.</span></div></div>
+        <div class="step"><div><b>Vai publicar na Play Store?</b><span>Planeje assinatura release, AAB, target API recente, política de privacidade e declaração de permissões.</span></div></div>
+      </div>
+      <div class="callout ok">
+        <b>Dica:</b> muitos projetos “vermelhos” podem ser híbridos. Um app HTML para o painel e
+        um módulo nativo para o recurso pesado funciona melhor do que forçar tudo dentro do WebView.
+      </div>
+    </section>
+    <section class="card" id="formatos">
+      <p class="eyebrow">6. Formatos de APK</p>
+      <h2 class="section-title">APK debug, release, AAB: o que sai do Studio</h2>
+      <p class="section-sub">“Criar o APK” e “publicar o app” são etapas diferentes. O Studio entrega a primeira com facilidade; a segunda exige configuração extra.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Formato</th><th>Para que serve</th><th>O Studio gera?</th><th>Observação</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><b>APK debug</b></td><td>Teste, uso interno e instalação por sideload</td><td class="yes">Sim</td><td>Assinado com a chave de debug do PC; não serve para a Play Store.</td></tr>
+            <tr><td><b>APK release</b></td><td>Distribuição otimizada</td><td class="part">Parcial</td><td>O motor executa <code>assembleRelease</code>, mas não configura keystore; pode sair unsigned.</td></tr>
+            <tr><td><b>APK unsigned</b></td><td>Base para assinatura manual</td><td class="part">Sim, no release</td><td>Precisa de <code>keytool</code> + <code>apksigner</code> antes de instalar em produção.</td></tr>
+            <tr><td><b>AAB</b></td><td>Publicação na Play Store</td><td class="no">Não</td><td>Exige <code>bundleRelease</code> e configuração de assinatura no Gradle.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>Atualização e versionamento</h3>
+      <ul class="small muted" style="margin:8px 0 0;padding-left:20px">
+        <li>Mantenha o mesmo <code>app.id</code> para atualizar; mudar o ID cria outro app.</li>
+        <li>Aumente <code>app.version</code> a cada envio; o motor calcula o <code>versionCode</code>.</li>
+        <li>A assinatura precisa ser a mesma da versão anterior. A chave de debug muda de PC para PC.</li>
+      </ul>
+      <div class="callout warn">
+        <b>Para publicar:</b> o caminho seguro é configurar um keystore fixo, gerar AAB assinado,
+        testar em aparelho real e revisar as políticas da Play Store. O APK debug atual é ótimo
+        para testar, mas não é um artefato de loja.
+      </div>
+    </section>
+
+    <section class="card" id="motores">
+      <p class="eyebrow">7. Motores do Studio</p>
+      <h2 class="section-title">O motor certo muda o que o APK consegue fazer</h2>
+      <p class="section-sub">O backend lista automaticamente todo arquivo <code>bundler/index*.js</code>. O motor escolhido define quais pontes e permissões entram no projeto Android.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Motor</th><th>Quando usar</th><th>O que adiciona</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><b><code>bkp/index.js</code></b></td><td>Apps comuns, conteúdo, dashboards, controles e utilitários</td><td>WebOS, voz, GPS, widgets, notificações e pontes industriais.</td></tr>
+            <tr><td><b><code>index_wallpaper.js</code></b></td><td>Papel de parede ao vivo, temas e troca de foto</td><td><code>LiveWallpaperService</code>, <code>HeroWallpaper</code>, permissões de wallpaper e galeria.</td></tr>
+            <tr><td><b><code>index_seuapp.js</code></b></td><td>Projeto que precisa de uma ponte nova</td><td>O que você implementar em Java/plugin, mantendo o motor padrão intacto.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout">
+        <b>Regra de ouro dos motores:</b> não altere o <code>bkp/index.js</code> para um projeto
+        específico. Copie para um novo <code>index_*.js</code>, implemente a ponte e crie um
+        <code>.bat</code> de build próprio. Assim o motor padrão continua estável para os outros apps.
+      </div>
+      <h3>O que não entra no APK</h3>
+      <ul class="small muted" style="margin:8px 0 0;padding-left:20px">
+        <li>Arquivos acima de <b>15 MB</b> são ignorados pelo motor.</li>
+        <li>Pastas como <code>node_modules</code>, <code>.git</code>, <code>build</code>, <code>dist</code>, <code>.venv</code> e <code>workspace</code> não são copiadas.</li>
+        <li>Extensões executáveis e de pacote, como <code>.exe</code>, <code>.apk</code>, <code>.aab</code> e <code>.zip</code>, não entram como recurso do app.</li>
+        <li>O template atual fixa <code>minSdk 22</code> (Android 5.1+) e <code>targetSdk 34</code>; confira o alvo exigido pela Play Store antes de publicar.</li>
+      </ul>
+      <p class="small muted">
+        Na interface, o seletor de motor só mostra os arquivos encontrados pelo backend. Se você
+        criou um motor novo, atualize a página com <b>F5</b> ou reinicie o servidor.
+      </p>
+    </section>
+
+    <section class="card" id="receitas">
+      <p class="eyebrow">8. Receitas de build</p>
+      <h2 class="section-title">Comandos prontos para os casos mais comuns</h2>
+      <p class="section-sub">Substitua os caminhos pelos seus. O primeiro build baixa dependências e pode demorar alguns minutos.</p>
+
+      <h3>App comum, via CLI</h3>
+      <div class="code-block">
+        <div class="code-head"><span>PowerShell</span><button class="copy" type="button">Copiar</button></div>
+        <pre><code>node bundler\bkp\index.js --input "C:\apps\meu-app" --output "C:\apps\saida" --workdir "C:\apps\build_meuapp"</code></pre>
+      </div>
+
+      <h3>Wallpaper Vivo, via CLI</h3>
+      <div class="code-block">
+        <div class="code-head"><span>PowerShell</span><button class="copy" type="button">Copiar</button></div>
+        <pre><code>node bundler\index_wallpaper.js --input "examples\wallpaper-vivo" --output "examples\output_wallpaper" --workdir "workspace\build_wallpaper"</code></pre>
+      </div>
+
+      <h3>Build pela interface</h3>
+      <div class="steps">
+        <div class="step"><div><b>Abra o Studio</b><span><code>PAINEL_DE_CONTROLE.bat</code> → [2] Desktop, ou <code>ABRIR_JANELA.bat</code>.</span></div></div>
+        <div class="step"><div><b>Envie o projeto</b><span>HTML único ou ZIP com <code>index.html</code> na raiz; preencha nome, ID e versão.</span></div></div>
+        <div class="step"><div><b>Escolha o motor</b><span><code>bkp</code> para apps comuns; <code>index_wallpaper</code> para papel de parede.</span></div></div>
+        <div class="step"><div><b>Gere o APK</b><span>Acompanhe o log e pegue o arquivo em <code>APKpronto/</code>.</span></div></div>
+      </div>
+
+      <h3>Instalar e abrir no aparelho</h3>
+      <div class="code-block">
+        <div class="code-head"><span>ADB</span><button class="copy" type="button">Copiar</button></div>
+        <pre><code>adb install -r "C:\apps\saida\app-debug.apk"
+adb shell monkey -p com.suaempresa.meuapp -c android.intent.category.LAUNCHER 1</code></pre>
+      </div>
+
+      <h3>Testar no emulador</h3>
+      <div class="code-block">
+        <div class="code-head"><span>Prompt de comando</span><button class="copy" type="button">Copiar</button></div>
+        <pre><code>setup\scripts\TESTE_APK_EMULADOR.bat "examples\output_wallpaper\app-debug.apk"</code></pre>
+      </div>
+
+      <h3>Criar um motor novo (sem tocar no bkp)</h3>
+      <div class="code-block">
+        <div class="code-head"><span>PowerShell</span><button class="copy" type="button">Copiar</button></div>
+        <pre><code>Copy-Item "bundler\bkp\index.js" "bundler\index_meuapp.js"
+# edite o novo motor, adicione a ponte Java e compile:
+node "bundler\index_meuapp.js" --input "examples\meu-app" --output "examples\output_meuapp" --workdir "workspace\build_meuapp"</code></pre>
+      </div>
+
+      <div class="callout warn">
+        <b>Não use o <code>BUILD_CLI.bat</code> para wallpaper:</b> ele está fixo no motor
+        <code>bkp</code>. Para o Wallpaper Vivo, use <code>BUILD_WALLPAPER.bat</code> ou o comando
+        com <code>index_wallpaper.js</code>.
+      </div>
+    </section>
+    <section class="card" id="playstore">
+      <p class="eyebrow">9. Play Store</p>
+      <h2 class="section-title">O que separa “APK que instala” de “app publicável”</h2>
+      <p class="section-sub">A Play Store não aceita o APK debug do Studio. Publicar exige outro pacote, outra assinatura e uma série de declarações.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Exigência</th><th>Situação no fluxo atual</th><th>O que fazer</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><b>AAB</b></td><td class="no">O Studio gera APK</td><td>Configurar <code>bundleRelease</code> no Gradle ou usar Android Studio.</td></tr>
+            <tr><td><b>Assinatura release</b></td><td class="no">Sem keystore configurado</td><td>Criar keystore fixo e configurar <code>signingConfig</code>.</td></tr>
+            <tr><td><b>Target API recente</b></td><td class="part">Template em target 34</td><td>Conferir o requisito vigente da Play Store e atualizar o projeto.</td></tr>
+            <tr><td><b>64-bit</b></td><td class="yes">Capacitor/Gradle moderno</td><td>Validar os ABIs no AAB final.</td></tr>
+            <tr><td><b>Política de privacidade</b></td><td class="no">Não é gerada</td><td>Publicar URL e declarar coleta de dados (Data Safety).</td></tr>
+            <tr><td><b>Permissões restritas</b></td><td class="part">Depende do app</td><td>Justificar localização em segundo plano, acessibilidade, SMS etc.</td></tr>
+            <tr><td><b>Bens digitais</b></td><td class="part">Depende do modelo</td><td>Usar Play Billing para conteúdo digital; bens físicos podem usar outro checkout.</td></tr>
+            <tr><td><b>Classificação etária</b></td><td class="no">Não é gerada</td><td>Preencher o questionário de conteúdo no Console.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout err">
+        <b>Não tente publicar o APK debug.</b> Ele é assinado com a chave de debug, é debuggable
+        e não atende aos requisitos de loja. Para uso interno, MDM ou sideload, ele serve muito bem.
+      </div>
+      <p class="small muted">
+        Categorias como saúde, finanças, jogos, apostas, segurança e crianças têm políticas
+        específicas. Verifique as regras atuais antes de investir no desenvolvimento.
+      </p>
+    </section>
+
+    <section class="card" id="seguranca">
+      <p class="eyebrow">10. Segurança e privacidade</p>
+      <h2 class="section-title">O APK é inspecionável — trate tudo como público</h2>
+      <p class="section-sub">Um APK pode ser descompactado e lido. HTML, JavaScript, URLs e strings dentro dele não são segredo.</p>
+
+      <div class="grid-2">
+        <div class="callout err">
+          <b>Nunca embuta:</b> chave de API, senha de banco, token permanente, segredo de gateway
+          ou credencial de administrador. Isso vale para HTML, JS, JSON e recursos.
+        </div>
+        <div class="callout ok">
+          <b>Faça assim:</b> o app chama o seu backend; o backend guarda o segredo e valida o
+          usuário. Use HTTPS e tokens de curta duração.
+        </div>
+      </div>
+
+      <h3>Checklist de segurança</h3>
+      <ul class="small muted" style="margin:8px 0 0;padding-left:20px">
+        <li>Use HTTPS; o motor habilita tráfego cleartext, então evite HTTP em produção.</li>
+        <li>Peça só as permissões necessárias; cada permissão é uma promessa ao usuário.</li>
+        <li>Não distribua APK debug: ele é debuggable e usa a chave de debug.</li>
+        <li>Dados locais somem ao desinstalar ou limpar o app; ofereça exportação/backup.</li>
+        <li>Se o app trata dados pessoais, aplique LGPD, política de privacidade e retenção mínima.</li>
+        <li>Atualize as dependências do motor e do Capacitor; vulnerabilidades conhecidas são reais.</li>
+        <li>Valide toda entrada no backend, não só no JavaScript do app.</li>
+      </ul>
+    </section>
+
+    <section class="card" id="checklist">
+      <p class="eyebrow">11. Checklist</p>
+      <h2 class="section-title">Do HTML ao APK sem esquecer nada</h2>
+      <p class="section-sub">Use esta lista como roteiro de projeto. Ela vale tanto para um app simples quanto para um app corporativo.</p>
+
+      <h3>Antes do build</h3>
+      <ul class="checklist">
+        <li>O app tem um <code>index.html</code> e todos os caminhos são relativos.</li>
+        <li>O HTML foi testado no navegador, inclusive offline e em tela pequena.</li>
+        <li>O <code>app.json</code> tem nome, ID único e versão definidos.</li>
+        <li>As permissões realmente necessárias estão listadas.</li>
+        <li>Imagens e vídeos estão otimizados; nenhum arquivo passa de 15 MB.</li>
+        <li>O app não depende de segredo embutido no HTML.</li>
+        <li>O comportamento offline (se necessário) foi definido.</li>
+      </ul>
+
+      <h3>Durante o build</h3>
+      <ul class="checklist">
+        <li>O motor escolhido é o correto para o tipo de app.</li>
+        <li>O <code>--workdir</code> está limpo e não é compartilhado com outro build em paralelo.</li>
+        <li>O log não mostra erro de JDK, Android SDK ou permissão.</li>
+        <li>O APK foi gerado na pasta esperada.</li>
+      </ul>
+
+      <h3>Depois do build</h3>
+      <ul class="checklist">
+        <li>Instalou e abriu em aparelho real, não só no emulador.</li>
+        <li>Testou câmera, GPS, Bluetooth ou outro hardware usado.</li>
+        <li>Testou rotação, teclado, botão voltar e modo escuro.</li>
+        <li>Testou sem internet e com internet lenta.</li>
+        <li>Conferiu o consumo de bateria e memória em uso prolongado.</li>
+        <li>Testou atualização por cima da versão anterior com o mesmo ID e assinatura.</li>
+      </ul>
+
+      <h3>Para publicar</h3>
+      <ul class="checklist">
+        <li>Keystore release criado e guardado com backup seguro.</li>
+        <li>AAB assinado gerado e testado.</li>
+        <li>Target API e 64-bit em conformidade com a Play Store.</li>
+        <li>Política de privacidade, Data Safety e classificação etária preenchidos.</li>
+        <li>Permissões restritas justificadas; bens digitais com Play Billing.</li>
+        <li>Versão e notas de atualização revisadas.</li>
+      </ul>
+    </section>
+    <section class="card" id="glossario">
+      <p class="eyebrow">12. Glossário</p>
+      <h2 class="section-title">Os termos que aparecem no build</h2>
+      <p class="section-sub">Se você só lembrar de cinco, lembre destes: APK, WebView, motor, ponte e keystore.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Termo</th><th>O que é</th></tr></thead>
+          <tbody>
+            <tr><td><b>APK</b></td><td>Pacote Android instalável. É o arquivo que você envia para o celular.</td></tr>
+            <tr><td><b>AAB</b></td><td>Android App Bundle, formato que a Play Store usa para gerar APKs otimizados por aparelho.</td></tr>
+            <tr><td><b>WebView</b></td><td>Componente Android que renderiza HTML/CSS/JS dentro do app, sem abrir o Chrome.</td></tr>
+            <tr><td><b>Capacitor</b></td><td>Camada que cria o projeto Android, copia os arquivos web e expõe plugins nativos.</td></tr>
+            <tr><td><b>Gradle</b></td><td>Sistema de build que compila o projeto Android e produz o APK/AAB.</td></tr>
+            <tr><td><b>Motor</b></td><td>Script Node que orquestra tudo: copia, configura, injeta permissões e chama o Gradle.</td></tr>
+            <tr><td><b>Ponte</b></td><td>Interface JavaScript ↔ Java. Permite que o HTML chame recursos nativos.</td></tr>
+            <tr><td><b>Plugin</b></td><td>Módulo nativo pronto para uma função, como câmera, Bluetooth ou notificações.</td></tr>
+            <tr><td><b>Keystore</b></td><td>Arquivo que guarda a chave de assinatura do app. Sem ele, não há atualização segura.</td></tr>
+            <tr><td><b>minSdk / targetSdk</b></td><td>Versão mínima do Android suportada / versão para a qual o app foi adaptado.</td></tr>
+            <tr><td><b>Foreground service</b></td><td>Serviço com notificação persistente, usado para tarefas em segundo plano.</td></tr>
+            <tr><td><b>RemoteViews</b></td><td>Layout nativo usado em widgets e notificações; não é HTML.</td></tr>
+            <tr><td><b>FCM</b></td><td>Firebase Cloud Messaging, serviço de push notifications do Google.</td></tr>
+            <tr><td><b>ADB</b></td><td>Android Debug Bridge, ferramenta de linha de comando para instalar e testar apps.</td></tr>
+            <tr><td><b>Sideload</b></td><td>Instalar um APK fora da Play Store, manualmente ou por MDM.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" id="faq">
+      <p class="eyebrow">13. Perguntas frequentes</p>
+      <h2 class="section-title">Dúvidas que aparecem antes do primeiro build</h2>
+      <p class="section-sub">Respostas curtas, sem prometer o que o fluxo atual não entrega.</p>
+
+      <details class="faq"><summary>Dá para criar qualquer tipo de app com HTML?</summary><p>Não literalmente. Dá para criar uma variedade grande de apps de interface, dados e rede. Hardware avançado, segundo plano agressivo e recursos de sistema exigem plugin, ponte Java ou outro caminho.</p></details>
+      <details class="faq"><summary>Dá para fazer um jogo 3D?</summary><p>Não pelo WebView. Para 3D pesado, use Unity, Godot ou Unreal. O HTML serve para jogos 2D, quizzes e experiências casuais.</p></details>
+      <details class="faq"><summary>Dá para rodar em segundo plano?</summary><p>Com foreground service e notificação persistente. WebView sozinho é pausado pelo Android. Localização, música e sincronização contínua exigem serviço nativo e tratamento de bateria.</p></details>
+      <details class="faq"><summary>Dá para publicar na Play Store?</summary><p>Sim, mas não com o APK debug atual. É preciso keystore release, AAB assinado, target API recente, política de privacidade e conformidade com as políticas. O Studio não automatiza tudo isso.</p></details>
+      <details class="faq"><summary>Dá para usar Firebase, mapas ou pagamentos?</summary><p>Dá, com plugin/SDK e backend. Firebase push exige FCM; mapas exigem API key; pagamentos exigem gateway e, para bens digitais, Play Billing.</p></details>
+      <details class="faq"><summary>Dá para fazer VPN ou launcher?</summary><p>Não no fluxo atual. VPN usa VpnService; launcher usa intent HOME e implementação nativa. São apps de sistema, não WebView.</p></details>
+      <details class="faq"><summary>O APK é seguro?</summary><p>O APK é inspecionável. Nunca embuta segredos. Use HTTPS, backend para chaves, permissões mínimas e não distribua builds debug.</p></details>
+      <details class="faq"><summary>Qual motor devo usar?</summary><p><code>bkp</code> para apps comuns; <code>index_wallpaper</code> para papel de parede. Se precisar de uma ponte nova, crie um <code>index_*.js</code> separado.</p></details>
+      <details class="faq"><summary>Preciso de servidor?</summary><p>Só se o app precisar de dados compartilhados, login, pagamentos, push ou sincronização. Apps locais funcionam offline com localStorage/IndexedDB.</p></details>
+      <details class="faq"><summary>Por que meu arquivo sumiu do APK?</summary><p>O motor ignora arquivos acima de 15 MB e extensões como ZIP, EXE, APK e AAB. Reduza o arquivo ou ajuste o motor.</p></details>
+      <details class="faq"><summary>Quanto tempo leva o build?</summary><p>O primeiro pode levar de 3 a 6 minutos por causa do download do Gradle e das dependências. Os seguintes costumam levar cerca de 1 minuto.</p></details>
+    </section>
+
+    <footer>
+      <b>Manual de Tipos de APK</b> · HeroJuvicks WebToAPK Studio · v1.0 · 10/12/2026<br />
+      Baseado nos motores <code>bundler/bkp/index.js</code> e <code>bundler/index_wallpaper.js</code>.
+    </footer>
+  </main>
+</div>
+
+<button class="back-top" id="backTop" type="button" aria-label="Voltar ao topo">↑</button>
+
+<script>
+(function () {
+  'use strict';
+
+  var progress = document.getElementById('progress');
+  var backTop = document.getElementById('backTop');
+  var search = document.getElementById('search');
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.type-card'));
+  var filterButtons = Array.prototype.slice.call(document.querySelectorAll('.filter'));
+  var resultCount = document.getElementById('resultCount');
+  var empty = document.getElementById('empty');
+  var activeFilter = 'all';
+
+  function normalize(text) {
+    return (text || '').toString().toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
+
+  function updateCounts() {
+    var counts = { all: cards.length, verde: 0, amarelo: 0, vermelho: 0 };
+    cards.forEach(function (card) {
+      var level = card.getAttribute('data-level');
+      if (counts[level] !== undefined) counts[level] += 1;
+    });
+    filterButtons.forEach(function (btn) {
+      var key = btn.getAttribute('data-filter');
+      var span = btn.querySelector('span');
+      if (span && counts[key] !== undefined) span.textContent = counts[key];
+    });
+  }
+
+  function applyFilters() {
+    var query = normalize(search.value.trim());
+    var visible = 0;
+    cards.forEach(function (card) {
+      var levelOk = activeFilter === 'all' || card.getAttribute('data-level') === activeFilter;
+      var haystack = normalize(card.textContent + ' ' + (card.getAttribute('data-tags') || ''));
+      var queryOk = !query || haystack.indexOf(query) !== -1;
+      var show = levelOk && queryOk;
+      card.classList.toggle('is-hidden', !show);
+      if (show) visible += 1;
+    });
+    resultCount.innerHTML = 'Mostrando <b>' + visible + '</b> de ' + cards.length + ' tipos.';
+    empty.style.display = visible === 0 ? 'block' : 'none';
+  }
+
+  filterButtons.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      activeFilter = btn.getAttribute('data-filter');
+      filterButtons.forEach(function (b) {
+        b.classList.toggle('active', b === btn);
+      });
+      applyFilters();
+    });
+  });
+
+  search.addEventListener('input', applyFilters);
+  search.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') {
+      search.value = '';
+      applyFilters();
+    }
+  });
+
+  var tocLinks = Array.prototype.slice.call(document.querySelectorAll('#toc a'));
+  var sections = tocLinks.map(function (link) {
+    return document.querySelector(link.getAttribute('href'));
+  });
+
+  function updateActiveToc() {
+    var current = 0;
+    for (var i = 0; i < sections.length; i++) {
+      if (sections[i] && sections[i].getBoundingClientRect().top <= 130) current = i;
+    }
+    tocLinks.forEach(function (link, index) {
+      link.classList.toggle('active', index === current);
+    });
+  }
+
+  function onScroll() {
+    var doc = document.documentElement;
+    var max = doc.scrollHeight - window.innerHeight;
+    var pct = max > 0 ? (window.scrollY / max) * 100 : 0;
+    progress.style.width = Math.min(100, Math.max(0, pct)) + '%';
+    backTop.classList.toggle('show', window.scrollY > 600);
+    updateActiveToc();
+  }
+
+  var ticking = false;
+  window.addEventListener('scroll', function () {
+    if (ticking) return;
+    ticking = true;
+    window.requestAnimationFrame(function () {
+      onScroll();
+      ticking = false;
+    });
+  }, { passive: true });
+
+  backTop.addEventListener('click', function () {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  document.getElementById('btnPrint').addEventListener('click', function () {
+    window.print();
+  });
+
+  window.addEventListener('beforeprint', function () {
+    Array.prototype.slice.call(document.querySelectorAll('details.faq')).forEach(function (item) {
+      if (!item.open) {
+        item.dataset.wasClosed = '1';
+        item.open = true;
+      }
+    });
+  });
+
+  window.addEventListener('afterprint', function () {
+    Array.prototype.slice.call(document.querySelectorAll('details.faq[data-was-closed]')).forEach(function (item) {
+      item.open = false;
+      delete item.dataset.wasClosed;
+    });
+  });
+
+  function fallbackCopy(text, done) {
+    var area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    try { document.execCommand('copy'); done(); } catch (e) {}
+    document.body.removeChild(area);
+  }
+
+  Array.prototype.slice.call(document.querySelectorAll('.code-head .copy')).forEach(function (button) {
+    button.addEventListener('click', function () {
+      var block = button.closest('.code-block');
+      var code = block ? block.querySelector('pre code') : null;
+      if (!code) return;
+      var text = code.innerText;
+      function done() {
+        var original = button.textContent;
+        button.textContent = 'Copiado!';
+        setTimeout(function () { button.textContent = original; }, 1600);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(function () {
+          fallbackCopy(text, done);
+        });
+      } else {
+        fallbackCopy(text, done);
+      }
+    });
+  });
+
+  updateCounts();
+  applyFilters();
+  onScroll();
+})();
+</script>
+</body>
+</html>
+

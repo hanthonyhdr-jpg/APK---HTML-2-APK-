@@ -179,7 +179,21 @@ $contextMenu.MenuItems.Add($menuWeb) | Out-Null
 # Separador
 $contextMenu.MenuItems.Add((New-Object System.Windows.Forms.MenuItem "-")) | Out-Null
 
-# 2. Testar APK no Emulador (Totalmente seguro e sem janelas pretas)
+# 2. Abrir Emulador Android diretamente
+$menuAbrirEmu = New-Object System.Windows.Forms.MenuItem "Abrir Emulador Android"
+$menuAbrirEmu.Add_Click({
+    $sdk = if ($env:ANDROID_HOME) { $env:ANDROID_HOME } else { Join-Path $env:LOCALAPPDATA "Android\Sdk" }
+    $emu = Join-Path $sdk "emulator\emulator.exe"
+    if (Test-Path $emu) {
+        $notify.ShowBalloonTip(3000, "HeroJuvicks Studio", "Iniciando emulador HeroJuvicks_API34...", [System.Windows.Forms.ToolTipIcon]::Info)
+        Start-Process -FilePath $emu -ArgumentList "-avd HeroJuvicks_API34 -gpu auto -no-boot-anim" -WorkingDirectory $RootDir
+    } else {
+        $notify.ShowBalloonTip(3000, "HeroJuvicks Studio", "Emulador nao encontrado. Rode INSTALAR.bat (Etapa 7).", [System.Windows.Forms.ToolTipIcon]::Warning)
+    }
+})
+$contextMenu.MenuItems.Add($menuAbrirEmu) | Out-Null
+
+# 2.1 Testar APK no Emulador (Totalmente seguro e sem janelas pretas)
 $menuEmulador = New-Object System.Windows.Forms.MenuItem "Testar APK no Emulador"
 $menuEmulador.Add_Click({
     $batEmulador = Join-Path $ScriptDir "TESTE_APK_EMULADOR.bat"

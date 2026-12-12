@@ -465,7 +465,36 @@ function Ensure-AndroidSdk {
                 Write-Log "Criando AVD $($script:AvdName)..." "Cyan"
                 "no" | & $avdMgr create avd -n $script:AvdName -k "system-images;android-34;google_apis;x86_64" -d "pixel_6" --force
             }
-            Add-Result "Emulador Android (AVD)" "OK" $script:AvdName
+            $avdIni = Join-Path $env:USERPROFILE ".android\avd\$($script:AvdName).avd\config.ini"
+            if (Test-Path -LiteralPath $avdIni) {
+                $lines = Get-Content -LiteralPath $avdIni -Encoding UTF8
+                $desired = [ordered]@{
+                    "hw.gpu.enabled" = "yes"
+                    "hw.gpu.mode" = "auto"
+                    "hw.ramSize" = "3072"
+                    "vm.heapSize" = "512"
+                    "hw.cpu.ncore" = "4"
+                    "fastboot.forceFastBoot" = "yes"
+                    "fastboot.forceColdBoot" = "no"
+                }
+                $seen = @{}
+                $out = foreach ($ln in $lines) {
+                    if ($ln -match "^\s*([^=\s]+)\s*=") {
+                        $k = $Matches[1]
+                        if ($desired.Contains($k)) {
+                            $seen[$k] = $true
+                            "$k = $($desired[$k])"
+                            continue
+                        }
+                    }
+                    $ln
+                }
+                foreach ($k in $desired.Keys) {
+                    if (-not $seen.ContainsKey($k)) { $out += "$k = $($desired[$k])" }
+                }
+                [System.IO.File]::WriteAllLines($avdIni, $out)
+            }
+            Add-Result "Emulador Android (AVD)" "OK" "$($script:AvdName) (3 GB RAM + GPU hardware)"
         } else {
             Add-Result "Emulador Android (AVD)" "AVISO" "avdmanager/emulator nao disponivel"
         }

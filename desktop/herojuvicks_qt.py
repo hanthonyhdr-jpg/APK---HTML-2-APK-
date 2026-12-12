@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -555,6 +556,18 @@ class MainWindow(QMainWindow):
         browser_action.triggered.connect(self.open_in_browser)
         file_menu.addAction(browser_action)
 
+        emu_start_action = QAction("Abrir Emulador Android", self)
+        emu_start_action.triggered.connect(self.open_emulator)
+        file_menu.addAction(emu_start_action)
+
+        emu_test_action = QAction("Testar último APK no Emulador", self)
+        emu_test_action.triggered.connect(self.test_apk_emulator)
+        file_menu.addAction(emu_test_action)
+
+        emu_stop_action = QAction("Fechar Emulador Android", self)
+        emu_stop_action.triggered.connect(self.close_emulator)
+        file_menu.addAction(emu_stop_action)
+
         file_menu.addSeparator()
 
         quit_action = QAction("Sair", self)
@@ -616,6 +629,28 @@ class MainWindow(QMainWindow):
         browser_action = QAction("Abrir no navegador", menu)
         browser_action.triggered.connect(self.open_in_browser)
         menu.addAction(browser_action)
+
+        menu.addSeparator()
+
+        emu_open_action = QAction("Abrir Emulador Android", menu)
+        emu_open_action.triggered.connect(self.open_emulator)
+        menu.addAction(emu_open_action)
+
+        emu_test_action = QAction("Testar APK no Emulador", menu)
+        emu_test_action.triggered.connect(self.test_apk_emulator)
+        menu.addAction(emu_test_action)
+
+        emu_stop_action = QAction("Fechar Emulador Android", menu)
+        emu_stop_action.triggered.connect(self.close_emulator)
+        menu.addAction(emu_stop_action)
+
+        apks_action = QAction("Pasta dos APKs (APKpronto)", menu)
+        apks_action.triggered.connect(self.open_apks_folder)
+        menu.addAction(apks_action)
+
+        setup_action = QAction("Etapas de Instalação", menu)
+        setup_action.triggered.connect(self.open_installer)
+        menu.addAction(setup_action)
 
         menu.addSeparator()
 
@@ -855,15 +890,94 @@ class MainWindow(QMainWindow):
         self._status_label.style().polish(self._status_label)
 
     def open_manual(self) -> None:
-        manual = PROJECT_ROOT / "manual_instalacao.html"
-        if manual.exists():
-            QDesktopServices.openUrl(QUrl.fromLocalFile(str(manual)))
-        else:
-            QMessageBox.information(
+        for cand in (
+            PROJECT_ROOT / "LEIA-ME_INSTALACAO.html",
+            PROJECT_ROOT / "docs" / "GUIA_INSTALACAO.html",
+        ):
+            if cand.exists():
+                QDesktopServices.openUrl(QUrl.fromLocalFile(str(cand)))
+                return
+        QMessageBox.information(
+            self,
+            "Manual indisponível",
+            "Nenhum guia de instalação foi encontrado no projeto.",
+        )
+
+    def _sdk_dir(self) -> Path:
+        env = os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT")
+        if env and Path(env).exists():
+            return Path(env)
+        return Path(os.environ.get("LOCALAPPDATA", "")) / "Android" / "Sdk"
+
+    def open_emulator(self) -> None:
+        sdk = self._sdk_dir()
+        emu = sdk / "emulator" / ("emulator.exe" if os.name == "nt" else "emulator")
+        if not emu.exists():
+            QMessageBox.warning(
                 self,
-                "Manual indisponível",
-                "O arquivo manual_instalacao.html não foi encontrado.",
+                "Emulador não encontrado",
+                f"Não foi encontrado em:\n{emu}\n\nExecute INSTALAR.bat e marque a Etapa 7 (Emulador Android).",
             )
+            return
+        avd_name = "HeroJuvicks_API34"
+        try:
+            avd_dir = Path.home() / ".android" / "avd" / f"{avd_name}.avd"
+            if not avd_dir.exists():
+                out = subprocess.check_output([str(emu), "-list-avds"], text=True, stderr=subprocess.DEVNULL)
+                avds = [ln.strip() for ln in out.splitlines() if ln.strip()]
+                if not avds:
+                    QMessageBox.warning(self, "Nenhum AVD", "Nenhum dispositivo virtual (AVD) criado.")
+                    return
+                avd_name = avds[0]
+            subprocess.Popen(
+                [str(emu), "-avd", avd_name, "-gpu", "auto", "-no-boot-anim"],
+                cwd=str(PROJECT_ROOT),
+            )
+            if self._tray is not None:
+                self._tray.showMessage(APP_NAME, f"Iniciando emulador {avd_name}...", QSystemTrayIcon.MessageIcon.Information, 3000)
+            self.statusBar().showMessage(f"Iniciando emulador {avd_name}…", 4000)
+        except Exception as exc:
+            QMessageBox.warning(self, "Erro ao abrir emulador", str(exc))
+
+    def test_apk_emulator(self) -> None:
+        bat = PROJECT_ROOT / "setup" / "scripts" / "TESTE_APK_EMULADOR.bat"
+        if not bat.exists():
+            QMessageBox.warning(self, "Script ausente", f"Não encontrado: {bat}")
+            return
+        flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+        subprocess.Popen(["cmd.exe", "/c", str(bat), "--silent"], cwd=str(PROJECT_ROOT), creationflags=flags)
+        if self._tray is not None:
+            self._tray.showMessage(APP_NAME, "Iniciando emulador e instalando o APK mais recente...", QSystemTrayIcon.MessageIcon.Information, 3500)
+        self.statusBar().showMessage("Testando APK mais recente no emulador…", 4000)
+
+    def close_emulator(self) -> None:
+        sdk = self._sdk_dir()
+        adb = sdk / "platform-tools" / ("adb.exe" if os.name == "nt" else "adb")
+        flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+        if adb.exists():
+            try:
+                subprocess.run([str(adb), "emu", "kill"], timeout=5, creationflags=flags, capture_output=True)
+            except Exception:
+                pass
+        if os.name == "nt":
+            for proc_name in ("qemu-system-x86_64.exe", "emulator.exe", "crashpad_handler.exe"):
+                try:
+                    subprocess.run(["taskkill", "/F", "/T", "/IM", proc_name], timeout=5, creationflags=flags, capture_output=True)
+                except Exception:
+                    pass
+        if self._tray is not None:
+            self._tray.showMessage(APP_NAME, "Emulador Android encerrado.", QSystemTrayIcon.MessageIcon.Information, 2500)
+        self.statusBar().showMessage("Emulador Android encerrado.", 3000)
+
+    def open_apks_folder(self) -> None:
+        folder = PROJECT_ROOT / "APKpronto"
+        folder.mkdir(parents=True, exist_ok=True)
+        QDesktopServices.openUrl(QUrl.fromLocalFile(str(folder)))
+
+    def open_installer(self) -> None:
+        bat = PROJECT_ROOT / "INSTALAR.bat"
+        if bat.exists():
+            subprocess.Popen(["cmd.exe", "/c", str(bat)], cwd=str(PROJECT_ROOT))
 
     def open_devtools(self) -> None:
         if self._devtools is None:

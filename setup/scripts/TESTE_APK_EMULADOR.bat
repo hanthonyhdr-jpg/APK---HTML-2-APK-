@@ -69,8 +69,12 @@ echo.
 
 "%ADB%" devices | findstr /r /c:"emulator-.*device" >nul
 if errorlevel 1 (
-    echo Iniciando emulador %AVD% ...
-    start "" /min "%EMULATOR%" -avd "%AVD%" -no-snapshot -gpu auto
+    echo Iniciando emulador %AVD% ^(GPU hardware + Quick Boot^)...
+    set "AVD_INI=%USERPROFILE%\.android\avd\%AVD%.avd\config.ini"
+    if exist "!AVD_INI!" (
+        powershell -NoProfile -Command "$p='!AVD_INI!'; $c=Get-Content $p; $c=$c -replace '^hw\.gpu\.enabled\s*=.*','hw.gpu.enabled = yes' -replace '^hw\.gpu\.mode\s*=.*','hw.gpu.mode = auto'; [System.IO.File]::WriteAllLines($p, $c)" >nul 2>&1
+    )
+    start "" /min "%EMULATOR%" -avd "%AVD%" -gpu auto -no-boot-anim
 )
 echo Aguardando o dispositivo...
 set /a ESPERA=0

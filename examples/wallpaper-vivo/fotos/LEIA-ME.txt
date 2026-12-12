@@ -1,0 +1,25 @@
+FOTOS EMBUTIDAS (OPCIONAL)
+==========================
+
+1. Coloque seus arquivos aqui, por exemplo:
+   foto1.jpg
+   foto2.png
+
+2. Abra o index.html e procure por:
+
+   var BUNDLED_PHOTOS = [
+     // { nome: 'Minha foto', arquivo: 'public/fotos/foto1.jpg' }
+   ];
+
+3. Adicione uma linha por foto:
+
+   var BUNDLED_PHOTOS = [
+     { nome: 'Minha foto', arquivo: 'public/fotos/foto1.jpg' }
+   ];
+
+4. Compile o APK novamente. A secao "Fotos incluidas no app"
+   aparecera no gerenciador para aplicar a foto com um toque.
+
+Observacao: toda foto escolhida pela galeria do Android tambem
+funciona sem estar nesta pasta. Esta pasta serve apenas para
+fotos que voce quer levar dentro do APK.

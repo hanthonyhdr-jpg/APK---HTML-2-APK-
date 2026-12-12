@@ -1,0 +1,18 @@
+{
+  "app": {
+    "name": "Wallpaper Vivo",
+    "id": "com.herojuvicks.wallpapervivo",
+    "version": "1.0.0",
+    "wallpaper": true,
+    "wallpaperChanger": true
+  },
+  "android": {
+    "minSdkVersion": 24,
+    "targetSdkVersion": 34,
+    "permissions": ["internet", "wallpaper", "live_wallpaper"]
+  },
+  "build": {
+    "signed": false,
+    "minify": false
+  }
+}

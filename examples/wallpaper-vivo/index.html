@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#05070a">
+<title>Wallpaper Vivo</title>
+<script>
+  (function () {
+    var isWall = /android_asset/.test(location.href) || !!window.HeroWallpaperConfig;
+    document.documentElement.className = isWall ? 'wall-mode' : 'app-mode';
+  })();
+</script>
+<style>
+  :root {
+    --bg: #05070a;
+    --panel: #0a0f15;
+    --panel2: #0d141b;
+    --line: rgba(255, 255, 255, .08);
+    --line2: rgba(255, 255, 255, .16);
+    --txt: #eef6f1;
+    --muted: #8b9aa4;
+    --dim: #5d6b74;
+    --accent: #00e676;
+    --accent2: #7c5cff;
+    --mono: ui-monospace, "Roboto Mono", "SF Mono", Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background:
+      radial-gradient(900px 520px at 84% -12%, rgba(0, 230, 118, .09), transparent 62%),
+      radial-gradient(760px 540px at -12% 28%, rgba(124, 92, 255, .09), transparent 62%),
+      var(--bg);
+    color: var(--txt);
+    font-family: var(--sans);
+    overflow-x: hidden;
+  }
+  .hidden { display: none !important; }
+
+  /* ══════════════ APP MODE ══════════════ */
+  html.app-mode #wall { display: none; }
+  html.wall-mode #app { display: none; }
+  html.wall-mode, html.wall-mode body { overflow: hidden; background: #000; }
+
+  .top {
+    max-width: 580px;
+    margin: 0 auto;
+    padding: 20px 18px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; }
+  .logo {
+    width: 38px; height: 38px; border-radius: 12px;
+    display: grid; place-items: center;
+    color: var(--accent); font-size: 17px; font-weight: 700;
+    background: linear-gradient(145deg, rgba(0, 230, 118, .20), rgba(124, 92, 255, .18));
+    border: 1px solid rgba(0, 230, 118, .34);
+    box-shadow: inset 0 0 22px rgba(0, 230, 118, .14), 0 8px 24px -12px rgba(0, 230, 118, .5);
+  }
+  .brand h1 { margin: 0; font-size: 13px; letter-spacing: .18em; font-weight: 800; }
+  .brand p { margin: 3px 0 0; font-size: 10px; letter-spacing: .08em; color: var(--dim); }
+  .chip {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 8px 11px; border-radius: 999px;
+    border: 1px solid var(--line2);
+    background: rgba(255, 255, 255, .04);
+    font: 700 9px/1 var(--mono); letter-spacing: .14em; color: var(--muted);
+    white-space: nowrap;
+  }
+  .chip i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+
+  main { max-width: 580px; margin: 0 auto; padding: 12px 18px 54px; display: grid; gap: 14px; }
+  .card {
+    background: linear-gradient(180deg, rgba(255, 255, 255, .045), rgba(255, 255, 255, .015)), var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 16px;
+    box-shadow: 0 26px 60px -38px rgba(0, 0, 0, .95);
+  }
+  .eyebrow { margin: 0 0 6px; font: 700 9px/1 var(--mono); letter-spacing: .2em; color: var(--accent); }
+  h2 { margin: 0 0 8px; font-size: 20px; line-height: 1.18; letter-spacing: -.02em; font-weight: 800; }
+  h3 { margin: 0; font-size: 15px; letter-spacing: -.01em; }
+  .muted { margin: 0; font-size: 12px; line-height: 1.6; color: var(--muted); }
+
+  .hero { display: flex; align-items: center; gap: 18px; }
+  .phone {
+    position: relative;
+    flex: 0 0 172px;
+    width: 172px;
+    aspect-ratio: 9 / 19.2;
+    padding: 5px;
+    border-radius: 28px;
+    background: linear-gradient(160deg, #232d37, #05070a 70%);
+    border: 1px solid rgba(255, 255, 255, .14);
+    box-shadow: 0 32px 60px -30px rgba(0, 0, 0, .95), inset 0 1px 0 rgba(255, 255, 255, .12);
+  }
+  .phone::after {
+    content: '';
+    position: absolute; top: 9px; left: 50%; transform: translateX(-50%);
+    width: 42px; height: 5px; border-radius: 99px; background: #000; border: 1px solid rgba(255, 255, 255, .08);
+    z-index: 9;
+  }
+  .hero-info { flex: 1; min-width: 0; }
+  .hero-info .btn { margin-top: 13px; }
+  .hint { margin: 8px 0 0; font-size: 10px; line-height: 1.5; color: var(--dim); }
+  @media (max-width: 440px) {
+    .hero { flex-direction: column; align-items: stretch; }
+    .phone { align-self: center; }
+  }
+
+  .btn {
+    width: 100%; border: 0; border-radius: 14px; padding: 15px 16px;
+    font: 800 13px/1 var(--sans); letter-spacing: .01em; color: #041009;
+    background: linear-gradient(135deg, #00e676, #00c853);
+    box-shadow: 0 14px 34px -14px rgba(0, 230, 118, .65);
+    cursor: pointer; transition: transform .12s ease, filter .2s ease;
+  }
+  .btn:active { transform: scale(.98); }
+  .btn.ghost {
+    background: rgba(255, 255, 255, .055); color: var(--txt);
+    border: 1px solid var(--line2); box-shadow: none;
+  }
+  .btn[disabled] { opacity: .42; }
+
+  .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+  .badge {
+    flex: 0 0 auto; padding: 7px 10px; border-radius: 999px;
+    border: 1px solid rgba(0, 230, 118, .3);
+    background: rgba(0, 230, 118, .08);
+    color: var(--accent); font: 700 9px/1 var(--mono); letter-spacing: .1em;
+  }
+  .designs { display: flex; gap: 9px; overflow-x: auto; padding: 12px 0 6px; scrollbar-width: none; }
+  .designs::-webkit-scrollbar { display: none; }
+  .design-card {
+    flex: 0 0 80px; border: 1px solid var(--line); border-radius: 14px;
+    padding: 6px; background: rgba(255, 255, 255, .02);
+    color: var(--muted); cursor: pointer; transition: .2s ease;
+  }
+  .design-card.active {
+    border-color: rgba(0, 230, 118, .55); color: var(--txt);
+    box-shadow: 0 0 0 1px rgba(0, 230, 118, .16), 0 10px 26px -14px rgba(0, 230, 118, .55);
+  }
+  .sw { display: block; height: 52px; border-radius: 10px; margin-bottom: 7px; border: 1px solid rgba(255, 255, 255, .08); }
+  .design-card b { display: block; text-align: center; font-size: 9.5px; font-weight: 700; }
+
+  .switch-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    margin-top: 12px; padding-top: 13px; border-top: 1px solid var(--line);
+  }
+  .switch-row b { display: block; font-size: 12.5px; }
+  .switch-row small { display: block; margin-top: 3px; font-size: 10.5px; color: var(--dim); }
+  input.switch {
+    appearance: none; -webkit-appearance: none;
+    flex: 0 0 auto; width: 44px; height: 26px; border-radius: 99px;
+    background: rgba(255, 255, 255, .13); position: relative; cursor: pointer; transition: .2s;
+  }
+  input.switch::after {
+    content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px;
+    border-radius: 50%; background: #fff; transition: .2s;
+  }
+  input.switch:checked { background: var(--accent); }
+  input.switch:checked::after { transform: translateX(18px); }
+
+  .color-row { display: flex; gap: 10px; margin-top: 11px; align-items: stretch; }
+  .color-row .btn { flex: 1; }
+  input[type="color"] {
+    width: 56px; min-height: 49px; padding: 4px; cursor: pointer;
+    border: 1px solid var(--line2); border-radius: 12px; background: transparent;
+  }
+  .bundled-list { display: grid; gap: 8px; margin-top: 8px; }
+  .bundled-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px;
+    background: rgba(255, 255, 255, .025); font-size: 12px;
+  }
+  .bundled-item button {
+    border: 1px solid var(--line2); background: rgba(0, 230, 118, .1); color: var(--accent);
+    border-radius: 9px; padding: 7px 10px; font: 700 10px/1 var(--sans); cursor: pointer;
+  }
+
+  .status-card .dot { width: 9px; height: 9px; border-radius: 50%; background: #3a4650; margin-top: 5px; }
+  .status-card .dot.ok { background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+  .status-card .dot.bad { background: #ff4d5e; box-shadow: 0 0 12px #ff4d5e; }
+  .status-text { margin: 8px 0 0; font: 500 12px/1.55 var(--mono); color: var(--muted); }
+
+  .note {
+    padding: 15px 16px; border-radius: 18px;
+    border: 1px dashed rgba(124, 92, 255, .34);
+    background: rgba(124, 92, 255, .055);
+  }
+  .note b { font-size: 12.5px; }
+  .note p { margin: 7px 0 0; font-size: 11px; line-height: 1.65; color: var(--muted); }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 26px; z-index: 90;
+    transform: translate(-50%, 18px);
+    max-width: 88vw; padding: 12px 16px; border-radius: 12px;
+    background: #0f1a15; border: 1px solid rgba(0, 230, 118, .4);
+    color: #eafff3; font-size: 12px; text-align: center;
+    opacity: 0; pointer-events: none; transition: .25s ease;
+    box-shadow: 0 20px 44px -18px #000;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* ══════════════ WALLPAPER MODE ══════════════ */
+  .wall {
+    position: fixed; inset: 0; overflow: hidden;
+    background: #04060a; isolation: isolate;
+  }
+  #pvWall {
+    position: absolute; inset: 5px; border-radius: 23px;
+    z-index: 1; overflow: hidden;
+  }
+  .wall .bg { position: absolute; inset: 0; z-index: 0; transition: background 1s ease; }
+  .wall .blob {
+    position: absolute; width: 95%; aspect-ratio: 1; border-radius: 50%;
+    display: none; z-index: 1; will-change: transform, opacity;
+  }
+  .wall .grid { display: none; }
+  .wall .sun { display: none; }
+  .wall .waves { display: none; }
+  .wall .vignette {
+    position: absolute; inset: 0; z-index: 4; pointer-events: none;
+    background: radial-gradient(120% 92% at 50% 42%, transparent 42%, rgba(0, 0, 0, .55) 100%);
+  }
+  .wall .wp-content {
+    position: absolute; inset: 0; z-index: 5;
+    display: flex; flex-direction: column;
+    padding: calc(env(safe-area-inset-top, 0px) + 54px) 6vw calc(env(safe-area-inset-bottom, 0px) + 32px);
+    color: #fff; text-shadow: 0 2px 30px rgba(0, 0, 0, .5);
+  }
+  .wall .wp-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .live-chip {
+    display: inline-flex; align-items: center; gap: 7px;
+    font: 700 10px/1 var(--mono); letter-spacing: .22em; color: rgba(255, 255, 255, .72);
+  }
+  .live-chip i {
+    width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
+    box-shadow: 0 0 12px var(--accent); animation: pulse 2.2s infinite;
+  }
+  .battery { display: inline-flex; align-items: center; gap: 8px; font: 700 11px/1 var(--mono); color: rgba(255, 255, 255, .8); }
+  .battery-body {
+    position: relative; width: 34px; height: 15px; padding: 2px;
+    border: 1px solid rgba(255, 255, 255, .45); border-radius: 4px;
+  }
+  .battery-body::after {
+    content: ''; position: absolute; right: -4px; top: 4px; width: 2px; height: 5px;
+    border-radius: 0 2px 2px 0; background: rgba(255, 255, 255, .45);
+  }
+  .battery-fill { height: 100%; width: 0; border-radius: 2px; background: var(--accent); transition: width .6s ease, background .3s ease; }
+
+  .wall .wp-center { flex: 1; display: flex; flex-direction: column; justify-content: center; transform: translateY(-7vh); }
+  .wp-clock {
+    font-family: var(--sans); font-weight: 200;
+    font-size: clamp(66px, 17vw, 190px); line-height: .94; letter-spacing: -.065em;
+    font-variant-numeric: tabular-nums;
+  }
+  .wp-date {
+    margin-top: 1.2vh; font-weight: 500;
+    font-size: clamp(11px, 2.6vw, 20px); line-height: 1.4;
+    letter-spacing: .22em; text-transform: uppercase; color: rgba(255, 255, 255, .68);
+  }
+  .wp-charge {
+    display: inline-flex; align-items: center; gap: 7px; width: max-content;
+    margin-top: 14px; font: 700 10px/1 var(--mono); letter-spacing: .18em; color: var(--accent);
+  }
+  .wp-bottom { display: flex; align-items: flex-start; gap: 8px; flex-wrap: wrap; margin-top: 26px; }
+  .wp-chip {
+    min-width: 90px; padding: 10px 13px; border-radius: 12px;
+    background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .12);
+  }
+  .wp-chip small {
+    display: block; margin-bottom: 5px;
+    font: 700 8px/1 var(--mono); letter-spacing: .16em; color: rgba(255, 255, 255, .5);
+  }
+  .wp-chip b { font: 700 12px/1.25 var(--mono); color: rgba(255, 255, 255, .9); }
+  .wp-chip.wide { flex: 1; min-width: 150px; }
+
+  /* Design — Automático resolves at runtime, these are the concrete themes */
+  .wall.design-aurora .bg { background: linear-gradient(165deg, #03130d 0%, #04060a 45%, #0a0620 100%); }
+  .wall.design-aurora .blob { display: block; opacity: .92; }
+  .wall.design-aurora .b1 {
+    left: -36%; top: -26%;
+    background: radial-gradient(circle, rgba(0, 230, 118, .55), transparent 62%);
+    animation: drift1 16s ease-in-out infinite alternate;
+  }
+  .wall.design-aurora .b2 {
+    right: -42%; top: 4%;
+    background: radial-gradient(circle, rgba(0, 176, 255, .45), transparent 62%);
+    animation: drift2 21s ease-in-out infinite alternate;
+  }
+  .wall.design-aurora .b3 {
+    left: -2%; bottom: -42%;
+    background: radial-gradient(circle, rgba(124, 92, 255, .5), transparent 62%);
+    animation: drift3 26s ease-in-out infinite alternate;
+  }
+
+  .wall.design-neon .bg {
+    background:
+      radial-gradient(120% 72% at 50% 112%, rgba(0, 230, 118, .24), transparent 60%),
+      linear-gradient(180deg, #04010b, #02040a 64%, #00120c);
+  }
+  .wall.design-neon .grid {
+    display: block; position: absolute; z-index: 2;
+    left: -35%; right: -35%; bottom: -8%; height: 56%;
+    background-image:
+      linear-gradient(rgba(0, 230, 118, .42) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 230, 118, .42) 1px, transparent 1px);
+    background-size: 40px 40px;
+    transform: perspective(420px) rotateX(55deg);
+    transform-origin: 50% 100%;
+    animation: gridMove 3.6s linear infinite;
+    -webkit-mask-image: linear-gradient(transparent, #000 48%);
+    mask-image: linear-gradient(transparent, #000 48%);
+  }
+  .wall.design-neon .b1, .wall.design-neon .b3 { display: block; width: 72%; opacity: .4; }
+  .wall.design-neon .b1 {
+    left: -22%; top: -32%;
+    background: radial-gradient(circle, rgba(0, 230, 118, .5), transparent 60%);
+    animation: drift1 12s ease-in-out infinite alternate;
+  }
+  .wall.design-neon .b3 {
+    right: -26%; bottom: -34%; left: auto; top: auto;
+    background: radial-gradient(circle, rgba(124, 92, 255, .5), transparent 60%);
+    animation: drift2 15s ease-in-out infinite alternate;
+  }
+
+  .wall.design-ocean .bg { background: linear-gradient(180deg, #001019 0%, #03293c 56%, #00121c 100%); }
+  .wall.design-ocean .b2 {
+    display: block; left: -22%; top: -24%; width: 92%; opacity: .8;
+    background: radial-gradient(circle, rgba(0, 200, 255, .3), transparent 60%);
+    animation: drift2 24s ease-in-out infinite alternate;
+  }
+  .wall.design-ocean .waves { display: block; position: absolute; z-index: 2; left: -18%; right: -18%; bottom: -2%; height: 40%; }
+  .wall .waves span {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 100%;
+    border-radius: 46% 46% 0 0; background: rgba(0, 200, 255, .13);
+    animation: wave 9s ease-in-out infinite alternate;
+  }
+  .wall .waves span:nth-child(2) { height: 78%; background: rgba(0, 230, 190, .11); animation-duration: 12s; animation-delay: -3s; }
+  .wall .waves span:nth-child(3) { height: 55%; background: rgba(0, 120, 255, .16); animation-duration: 15s; animation-delay: -6s; }
+
+  .wall.design-sunset .bg { background: linear-gradient(180deg, #160822 0%, #3d1030 40%, #b8324a 68%, #ff7a45 88%, #ffc06b 100%); }
+  .wall.design-sunset .sun {
+    display: block; position: absolute; z-index: 1;
+    left: 50%; top: 53%; width: 44%; aspect-ratio: 1;
+    transform: translate(-50%, -50%); border-radius: 50%;
+    background: radial-gradient(circle, #ffe6a3 0%, #ffb05e 42%, rgba(255, 90, 50, 0) 72%);
+    box-shadow: 0 0 130px 44px rgba(255, 110, 60, .3);
+    animation: sunPulse 9s ease-in-out infinite alternate;
+  }
+  .wall.design-sunset .vignette { background: radial-gradient(100% 82% at 50% 48%, transparent 30%, rgba(22, 0, 26, .55) 100%); }
+
+  .wall.design-minimal .bg { background: radial-gradient(130% 92% at 86% -12%, #12222d, #04070a 62%); }
+  .wall.design-minimal .bg::after {
+    content: ''; position: absolute; left: 12%; right: 12%; top: 50%; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(0, 230, 118, .38), transparent);
+  }
+  .wall.design-minimal .vignette { background: linear-gradient(180deg, transparent 56%, rgba(0, 0, 0, .52)); }
+
+  .wall.design-mono .bg { background: #000; }
+  .wall.design-mono .vignette { background: none; }
+  .wall.design-mono .wp-clock,
+  .wall.design-mono .pv-clock {
+    color: transparent; -webkit-text-stroke: 1.5px rgba(255, 255, 255, .7); text-shadow: none;
+  }
+  .wall.design-mono .wp-date, .wall.design-mono .pv-date { color: rgba(255, 255, 255, .48); }
+  .wall.design-mono .wp-chip { background: transparent; border-color: rgba(255, 255, 255, .24); }
+
+  /* Preview content */
+  #pvWall .pv-content {
+    position: absolute; inset: 0; z-index: 5;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 15px 10px 11px;
+  }
+  .pv-top { display: flex; align-items: center; justify-content: space-between; font: 700 6.5px/1 var(--mono); color: rgba(255, 255, 255, .8); letter-spacing: .08em; }
+  .pv-live { color: var(--accent); font-size: 7px; }
+  .pv-center { text-align: center; }
+  .pv-clock { font: 200 29px/1 var(--sans); letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+  .pv-date { margin-top: 5px; font: 600 6px/1.45 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: rgba(255, 255, 255, .64); }
+  .pv-chips { display: flex; gap: 4px; justify-content: center; }
+  .pv-chips span {
+    padding: 4px 5px; border-radius: 4px;
+    background: rgba(255, 255, 255, .09); border: 1px solid rgba(255, 255, 255, .1);
+    font: 700 5.6px/1 var(--mono); color: rgba(255, 255, 255, .75);
+  }
+
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+  @keyframes drift1 { to { transform: translate(14%, 12%) scale(1.16); } }
+  @keyframes drift2 { to { transform: translate(-12%, 16%) scale(1.12); } }
+  @keyframes drift3 { to { transform: translate(10%, -14%) scale(1.18); } }
+  @keyframes gridMove { to { background-position: 0 42px, 42px 0; } }
+  @keyframes wave { to { transform: translateX(6%) translateY(-4%); } }
+  @keyframes sunPulse { to { transform: translate(-50%, -50%) scale(1.1); opacity: .9; } }
+
+  @media (orientation: landscape) {
+    .wall .wp-content { padding: calc(env(safe-area-inset-top, 0px) + 30px) 5vw calc(env(safe-area-inset-bottom, 0px) + 18px); }
+    .wp-clock { font-size: clamp(46px, 11vw, 118px); }
+    .wp-chip { padding: 8px 11px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .wall .blob, .wall .grid, .wall .waves span, .wall .sun, .live-chip i { animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════ GERENCIADOR (APP) ══════════════ -->
+<div id="app">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">◈</div>
+      <div>
+        <h1>WALLPAPER VIVO</h1>
+        <p>HeroJuvicks Studio · motor wallpaper</p>
+      </div>
+    </div>
+    <span class="chip"><i></i> NATIVO</span>
+  </header>
+
+  <main>
+    <section class="card hero">
+      <div class="phone">
+        <div id="pvWall" class="wall design-aurora">
+          <div class="bg"></div>
+          <div class="blob b1"></div>
+          <div class="blob b2"></div>
+          <div class="blob b3"></div>
+          <div class="grid"></div>
+          <div class="sun"></div>
+          <div class="waves"><span></span><span></span><span></span></div>
+          <div class="vignette"></div>
+          <div class="pv-content">
+            <div class="pv-top"><span class="pv-live">● AO VIVO</span><span>86%</span></div>
+            <div class="pv-center">
+              <div class="pv-clock" id="pvClock">09:41</div>
+              <div class="pv-date" id="pvDate">quinta-feira, 10 de dezembro</div>
+            </div>
+            <div class="pv-chips"><span>RAM 5.2 GB</span><span>128 GB</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-info">
+        <p class="eyebrow">PAPEL DE PAREDE AO VIVO</p>
+        <h2>Seu HTML direto na tela inicial.</h2>
+        <p class="muted">Relógio, bateria e telemetria reais renderizados pelo WebView do próprio APK. Sem serviços externos.</p>
+        <button class="btn" id="btnLive">Ativar papel de parede ao vivo</button>
+        <p class="hint">Abre o seletor do Android. Confirme “Definir papel de parede”.</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <p class="eyebrow">TEMA</p>
+          <h3>Escolha o visual</h3>
+        </div>
+        <span class="badge" id="designBadge">Automático</span>
+      </div>
+      <div class="designs" id="designs"></div>
+      <label class="switch-row" for="hudToggle">
+        <div>
+          <b>HUD de telemetria</b>
+          <small>Bateria, RAM, armazenamento e aparelho</small>
+        </div>
+        <input type="checkbox" id="hudToggle" class="switch">
+      </label>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <p class="eyebrow">FOTO ESTÁTICA</p>
+          <h3>Trocar por uma imagem</h3>
+        </div>
+      </div>
+      <p class="muted">Aplica na tela inicial e de bloqueio. A foto é processada no próprio aparelho, sem enviar nada para a internet.</p>
+      <button class="btn ghost" id="btnGallery" style="margin-top:12px">Escolher foto da galeria</button>
+      <div class="color-row">
+        <input type="color" id="colorPick" value="#0b1020" aria-label="Cor sólida">
+        <button class="btn ghost" id="btnColor">Definir cor sólida</button>
+      </div>
+      <div id="bundledWrap" class="hidden" style="margin-top:14px">
+        <p class="eyebrow">FOTOS INCLUÍDAS NO APP</p>
+        <div id="bundledList" class="bundled-list"></div>
+      </div>
+    </section>
+
+    <section class="card status-card">
+      <div class="card-head">
+        <div>
+          <p class="eyebrow">STATUS</p>
+          <h3>Último comando</h3>
+        </div>
+        <span class="dot" id="statusDot"></span>
+      </div>
+      <p class="status-text" id="statusText">Nenhum comando enviado ainda.</p>
+    </section>
+
+    <section class="note">
+      <b>Como funciona</b>
+      <p>O tema escolhido aqui é salvo dentro do APK e lido pelo serviço de papel de parede. A troca aparece em segundos, sem recompilar.</p>
+      <p>A foto da galeria é aplicada pelo Android de forma estática. Para voltar ao modo animado, toque em “Ativar papel de parede ao vivo”.</p>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+</div>
+
+<!-- ══════════════ PAPEL DE PAREDE (SERVIÇO) ══════════════ -->
+<div id="wall" class="wall design-aurora">
+  <div class="bg"></div>
+  <div class="blob b1"></div>
+  <div class="blob b2"></div>
+  <div class="blob b3"></div>
+  <div class="grid"></div>
+  <div class="sun"></div>
+  <div class="waves"><span></span><span></span><span></span></div>
+  <div class="vignette"></div>
+
+  <div class="wp-content">
+    <div class="wp-top">
+      <div class="live-chip"><i></i> AO VIVO</div>
+      <div class="battery">
+        <div class="battery-body"><div class="battery-fill" id="batFill"></div></div>
+        <span id="batText">--%</span>
+      </div>
+    </div>
+
+    <div class="wp-center">
+      <div class="wp-clock" id="wpClock">--:--</div>
+      <div class="wp-date" id="wpDate">carregando</div>
+      <div class="wp-charge hidden" id="chargeTag">⚡ CARREGANDO</div>
+      <div class="wp-bottom" id="wpHud">
+        <div class="wp-chip"><small>RAM</small><b id="ramText">--</b></div>
+        <div class="wp-chip"><small>ARMAZENAMENTO</small><b id="stoText">--</b></div>
+        <div class="wp-chip wide"><small>APARELHO</small><b id="devText">--</b></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var DESIGNS = [
+    { id: 'auto',    name: 'Automático', sw: 'linear-gradient(135deg,#00e676 0%,#00b0ff 52%,#7c5cff 100%)' },
+    { id: 'aurora',  name: 'Aurora',     sw: 'radial-gradient(circle at 20% 20%,#00e676,transparent 55%),radial-gradient(circle at 85% 30%,#00b0ff,transparent 55%),radial-gradient(circle at 50% 95%,#7c5cff,transparent 60%),#04060a' },
+    { id: 'neon',    name: 'Neon',       sw: 'linear-gradient(180deg,#04010b 40%,#00120c),repeating-linear-gradient(90deg,rgba(0,230,118,.45) 0 1px,transparent 1px 9px)' },
+    { id: 'ocean',   name: 'Oceano',     sw: 'linear-gradient(180deg,#001019,#03293c 60%,#00121c)' },
+    { id: 'sunset',  name: 'Sunset',     sw: 'linear-gradient(180deg,#160822,#b8324a 68%,#ffc06b)' },
+    { id: 'minimal', name: 'Minimal',    sw: 'radial-gradient(120% 90% at 85% 0%,#12222d,#04070a 65%)' },
+    { id: 'mono',    name: 'Mono',       sw: 'linear-gradient(180deg,#000,#000)' }
+  ];
+  var DESIGN_IDS = ['aurora', 'neon', 'ocean', 'sunset', 'minimal', 'mono'];
+
+  // Adicione fotos em examples/wallpaper-vivo/fotos/ e liste aqui.
+  // O caminho final dentro do APK é sempre "public/fotos/<arquivo>".
+  var BUNDLED_PHOTOS = [
+    // { nome: 'Minha foto', arquivo: 'public/fotos/foto1.jpg' }
+  ];
+
+  var $ = function (id) { return document.getElementById(id); };
+  var wall = $('wall');
+
+  function safe(fn, fallback) {
+    try { return fn(); } catch (e) { return fallback; }
+  }
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function fmtDateLong(d) {
+    return safe(function () {
+      return d.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' });
+    }, '');
+  }
+  function resolvedDesign(id) {
+    if (id && id !== 'auto') return id;
+    var h = new Date().getHours();
+    if (h >= 5 && h < 11) return 'aurora';
+    if (h >= 11 && h < 17) return 'ocean';
+    if (h >= 17 && h < 20) return 'sunset';
+    return 'neon';
+  }
+
+  // ── Telemetria empurrada pelo serviço de wallpaper a cada ~2s ──
+  window.updateMobileTelemetry = function (t) {
+    if (!t) return;
+    try {
+      if (t.battery) {
+        var p = Math.max(0, Math.min(100, Math.round(t.battery.percent || 0)));
+        var fill = $('batFill');
+        if (fill) {
+          fill.style.width = p + '%';
+          fill.style.background = p <= 15 ? '#ff4d5e' : (t.battery.isCharging ? '#00e676' : 'rgba(255,255,255,.9)');
+        }
+        var txt = $('batText');
+        if (txt) txt.textContent = p + '%';
+        var tag = $('chargeTag');
+        if (tag) tag.classList.toggle('hidden', !t.battery.isCharging);
+      }
+      if (t.ram) {
+        var ram = $('ramText');
+        if (ram) ram.textContent = (t.ram.usedMb / 1024).toFixed(1) + ' / ' + (t.ram.totalMb / 1024).toFixed(1) + ' GB';
+      }
+      if (t.storage) {
+        var sto = $('stoText');
+        if (sto) sto.textContent = t.storage.freeGb + ' GB livres';
+      }
+      if (t.device) {
+        var dev = $('devText');
+        if (dev) dev.textContent = t.device.model || '--';
+      }
+    } catch (e) {}
+  };
+
+  // ── Resultado das ações nativas (galeria / cor / asset) ──
+  window.HeroWallpaperResult = function (res) {
+    var ok = !!(res && res.ok);
+    var msg = (res && res.message) ? res.message : (ok ? 'Concluído.' : 'Falhou.');
+    if (document.documentElement.className !== 'app-mode') return;
+    var txt = $('statusText');
+    var dot = $('statusDot');
+    if (txt) txt.textContent = msg;
+    if (dot) dot.className = 'dot ' + (ok ? 'ok' : 'bad');
+    toast(msg);
+    if (ok && navigator.vibrate) safe(function () { navigator.vibrate(30); });
+  };
+
+  var toastTimer = null;
+  function toast(msg) {
+    var el = $('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 3200);
+  }
+
+  // ═══════════════════════════════════════════
+  //  MODO PAPEL DE PAREDE (LiveWallpaperService)
+  // ═══════════════════════════════════════════
+  function initWallMode() {
+    var design = '';
+    var hud = true;
+
+    function readConfig() {
+      try {
+        if (window.HeroWallpaperConfig) {
+          var d = window.HeroWallpaperConfig.getDesign();
+          if (typeof d === 'string' && d) design = d;
+          hud = !!window.HeroWallpaperConfig.isHudEnabled();
+        }
+      } catch (e) {}
+    }
+
+    function apply() {
+      var d = resolvedDesign(design || 'auto');
+      for (var i = 0; i < DESIGN_IDS.length; i++) wall.classList.remove('design-' + DESIGN_IDS[i]);
+      wall.classList.add('design-' + d);
+      var hudEl = $('wpHud');
+      if (hudEl) hudEl.classList.toggle('hidden', !hud);
+    }
+
+    function tick() {
+      var now = new Date();
+      var clock = $('wpClock');
+      var date = $('wpDate');
+      if (clock) clock.textContent = pad(now.getHours()) + ':' + pad(now.getMinutes());
+      if (date) date.textContent = fmtDateLong(now);
+    }
+
+    readConfig();
+    apply();
+    tick();
+    setInterval(tick, 1000);
+    setInterval(function () { readConfig(); apply(); }, 2500);
+    setInterval(function () {
+      if (!design || design === 'auto') apply();
+    }, 60000);
+  }
+
+  // ═══════════════════════════════════════════
+  //  MODO GERENCIADOR (app Capacitor)
+  // ═══════════════════════════════════════════
+  function initAppMode() {
+    var bridge = window.HeroWallpaper || null;
+    var liveBridge = window.Android || null;
+    var nativeOK = !!safe(function () {
+      return bridge && bridge.isSupported && bridge.isSupported();
+    }, false);
+
+    var currentDesign = 'auto';
+    var hudOn = true;
+
+    if (nativeOK) {
+      var saved = safe(function () { return bridge.getDesign(); }, '');
+      if (saved) currentDesign = saved;
+      hudOn = !!safe(function () { return bridge.isHudEnabled(); }, true);
+    } else {
+      currentDesign = safe(function () { return localStorage.getItem('wv_design') || 'auto'; }, 'auto');
+      hudOn = safe(function () { return localStorage.getItem('wv_hud') !== '0'; }, true);
+    }
+
+    var pvWall = $('pvWall');
+
+    function applyPreview() {
+      for (var i = 0; i < DESIGN_IDS.length; i++) pvWall.classList.remove('design-' + DESIGN_IDS[i]);
+      pvWall.classList.add('design-' + resolvedDesign(currentDesign));
+    }
+
+    function updateDesignUI() {
+      var cards = document.querySelectorAll('.design-card');
+      for (var i = 0; i < cards.length; i++) {
+        cards[i].classList.toggle('active', cards[i].getAttribute('data-design') === currentDesign);
+      }
+      var badge = $('designBadge');
+      if (badge) {
+        var found = null;
+        for (var j = 0; j < DESIGNS.length; j++) if (DESIGNS[j].id === currentDesign) found = DESIGNS[j];
+        badge.textContent = found ? found.name : currentDesign;
+      }
+    }
+
+    function selectDesign(id) {
+      currentDesign = id;
+      applyPreview();
+      updateDesignUI();
+      if (nativeOK) {
+        safe(function () { bridge.setDesign(id); });
+      }
+      safe(function () { localStorage.setItem('wv_design', id); });
+      var name = id;
+      for (var i = 0; i < DESIGNS.length; i++) if (DESIGNS[i].id === id) name = DESIGNS[i].name;
+      toast('Tema “' + name + '” ' + (nativeOK ? 'aplicado ao vivo.' : 'salvo na prévia.'));
+    }
+
+    // Cards de tema
+    var wrap = $('designs');
+    DESIGNS.forEach(function (d) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'design-card';
+      btn.setAttribute('data-design', d.id);
+      var sw = document.createElement('span');
+      sw.className = 'sw';
+      sw.style.background = d.sw;
+      var label = document.createElement('b');
+      label.textContent = d.name;
+      btn.appendChild(sw);
+      btn.appendChild(label);
+      btn.addEventListener('click', function () { selectDesign(d.id); });
+      wrap.appendChild(btn);
+    });
+
+    // HUD
+    var hudToggle = $('hudToggle');
+    hudToggle.checked = hudOn;
+    hudToggle.addEventListener('change', function () {
+      hudOn = hudToggle.checked;
+      if (nativeOK) safe(function () { bridge.setHudEnabled(hudOn); });
+      safe(function () { localStorage.setItem('wv_hud', hudOn ? '1' : '0'); });
+      toast(hudOn ? 'HUD ativado.' : 'HUD oculto.');
+    });
+
+    // Ações nativas
+    $('btnLive').addEventListener('click', function () {
+      if (liveBridge && liveBridge.setAsWallpaper) {
+        safe(function () { liveBridge.setAsWallpaper(); });
+        setStatus('Seletor de papel de parede aberto. Confirme no Android.', true);
+      } else {
+        toast('Recurso disponível apenas no APK.');
+      }
+    });
+
+    $('btnGallery').addEventListener('click', function () {
+      if (nativeOK) {
+        safe(function () { bridge.setFromGallery(); });
+        setStatus('Abrindo a galeria...', true);
+      } else {
+        toast('Recurso disponível apenas no APK.');
+      }
+    });
+
+    $('btnColor').addEventListener('click', function () {
+      if (nativeOK) {
+        safe(function () { bridge.setSolidColor($('colorPick').value); });
+      } else {
+        toast('Recurso disponível apenas no APK.');
+      }
+    });
+
+    function setStatus(text, ok) {
+      var t = $('statusText');
+      var d = $('statusDot');
+      if (t) t.textContent = text;
+      if (d) d.className = 'dot ' + (ok === false ? 'bad' : 'ok');
+    }
+
+    // Fotos embutidas (opcional)
+    if (BUNDLED_PHOTOS.length) {
+      $('bundledWrap').classList.remove('hidden');
+      var list = $('bundledList');
+      BUNDLED_PHOTOS.forEach(function (f) {
+        var row = document.createElement('div');
+        row.className = 'bundled-item';
+        var span = document.createElement('span');
+        span.textContent = f.nome || f.arquivo;
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = 'DEFINIR';
+        b.addEventListener('click', function () {
+          if (nativeOK) {
+            safe(function () { bridge.setFromAsset(f.arquivo); });
+          } else {
+            toast('Recurso disponível apenas no APK.');
+          }
+        });
+        row.appendChild(span);
+        row.appendChild(b);
+        list.appendChild(row);
+      });
+    }
+
+    if (!nativeOK) {
+      setStatus('Prévia no navegador: os botões nativos são ativados no APK.', false);
+    }
+
+    applyPreview();
+    updateDesignUI();
+
+    function tick() {
+      var now = new Date();
+      var c = $('pvClock');
+      var d = $('pvDate');
+      if (c) c.textContent = pad(now.getHours()) + ':' + pad(now.getMinutes());
+      if (d) d.textContent = fmtDateLong(now);
+    }
+    tick();
+    setInterval(tick, 1000);
+  }
+
+  var isWall = document.documentElement.classList.contains('wall-mode');
+  if (isWall) initWallMode();
+  else initAppMode();
+})();
+</script>
+</body>
+</html>
